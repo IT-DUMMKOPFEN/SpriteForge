@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprite Forge</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <canvas id="logo" width="86" height="11" role="img" aria-label="Sprite Forge" data-keep></canvas>
+  <span class="grow"></span>
+  <button id="undo" title="Rückgängig" aria-label="Rückgängig"><i data-keep>↶</i></button>
+  <button id="redo" title="Wiederholen" aria-label="Wiederholen"><i data-keep>↷</i></button>
+  <button id="open">Öffnen</button>
+  <button id="save">Projekt sichern</button>
+  <button id="export" class="hot">PNG speichern</button>
+  <button id="more">Exportieren …</button>
+  <div class="seg small" id="langs" role="group" aria-label="Sprache" data-keep></div>
+  <button id="help" aria-label="Anleitung"><i data-keep>?</i></button>
+  <div id="setup">
+  <div class="seg" id="sheets" role="group" aria-label="Was gezeichnet wird"></div>
+  <div class="seg" id="looks" role="group" aria-label="Stil der Figur"><span class="seg-label">Stil</span></div>
+  <div class="seg" id="modes" role="group" aria-label="Farbmodus"></div>
+  <div class="seg" id="res" role="group" aria-label="Größe der Figur"><span class="seg-label">Pixel</span></div>
+  <div class="seg" id="phases" role="group" aria-label="Bewegungsphasen"><span class="seg-label">Phasen</span></div>
+      <label class="check"><input type="checkbox" id="extras"> Treffer, Fallen, Nahkampf, Werfen</label>
+      <label class="check"><input type="checkbox" id="fight"> Kampf</label>
+      <label class="check"><input type="checkbox" id="objects"> Geschoss, Wurfobjekt</label>
+  </div>
+</header>
+<main>
+  <aside id="left">
+    <section id="fxpanel">
+      <h2>Explosionen</h2>
+      <button id="fxroll" class="hot big">Neue Form würfeln</button>
+      <div class="opt" style="margin-top:9px"><span>Farbe</span><select id="fxcolor" aria-label="Farbe der Explosionen"></select></div>
+      <p class="hint">22 Effekte mit 2, 4 oder 8 Phasen. Jedes Würfeln verteilt Funken, Rauch und Trümmer neu.</p>
+    </section>
+    <section>
+      <h2>Zufall</h2>
+      <div class="dice">
+        <button id="roll" class="hot big">Würfeln</button>
+        <select id="group" aria-label="Was gewürfelt wird"></select>
+      </div>
+      <label class="line">Seed <input id="seed" inputmode="numeric" maxlength="9" spellcheck="false"></label>
+      <p class="hint">Gleicher Seed, gleiche Schlösser: gleiche Figur. <button class="link" id="unlock">Alle Schlösser öffnen</button></p>
+    </section>
+    <section>
+      <h2>Vorlagen</h2>
+      <input id="find" type="search" placeholder="Suchen" aria-label="Vorlage suchen" spellcheck="false">
+      <div class="chips" id="groups"></div>
+      <div class="thumbs" id="thumbs"></div>
+    </section>
+    <section>
+      <h2>Figur</h2>
+      <div id="figure"></div>
+    </section>
+    <section>
+      <h2>Farben</h2>
+      <div id="colors"></div>
+    </section>
+  </aside>
+  <div id="stage">
+    <div class="bar">
+      <label class="line">Name <input id="name" maxlength="40" spellcheck="false"></label>
+      <label class="line">Tempo <input id="speed" type="range" min="0.25" max="2" step="0.05"></label>
+      <button id="play" aria-pressed="true">Pause</button>
+      <span class="grow"></span>
+      <div class="seg small" id="bgs" role="group" aria-label="Hintergrund der Vorschau"></div>
+    </div>
+    <div id="grid"></div>
+    <p class="hint" id="sheetinfo"></p>
+  </div>
+  <aside id="right">
+    <h2 id="edtitle">Pixel-Editor</h2>
+    <div id="strip"></div>
+    <div id="pad"><canvas id="ed" width="16" height="16"></canvas><div id="mesh"></div></div>
+    <div class="seg" id="tools" role="group" aria-label="Werkzeug"></div>
+    <div class="seg small" id="brush" role="group" aria-label="Pinselgröße"><span class="seg-label">Pinsel</span></div>
+    <div id="inks" role="group" aria-label="Zeichenfarbe"></div>
+    <label class="check"><input type="checkbox" id="both" checked> Gegenrichtung mitzeichnen</label>
+    <div class="btns">
+      <button id="copy">Frame kopieren</button><button id="paste">Einfügen</button>
+      <button id="reset">Frame zurücksetzen</button><button id="resetall">Alles zurücksetzen</button>
+    </div>
+    <p class="hint" id="edhint"></p>
+  </aside>
+</main>
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept=".spriteforge,.json" hidden>
+<dialog id="exp">
+  <h1>Exportieren</h1>
+  <div id="files"></div>
+  <div id="c64info">
+    <label class="check"><input type="checkbox" id="dedupe"> Doppelte Bilder nur einmal speichern</label>
+    <p class="hint">Die Tabellen im ASM zeigen dann auf die gemeinsamen Bilder.</p>
+    <p class="hint" id="spritecount" data-keep></p>
+  </div>
+  <form method="dialog" class="end"><button type="button" id="zip" class="hot">Alles als ZIP</button><button>Schließen</button></form>
+</dialog>
+<dialog id="dlg">
+  <div data-lang="de">
+    <h1>Kurzanleitung</h1>
+    <p>Vorlage anklicken oder <b>Würfeln</b>, dann links Körper, Kleidung und Farben ändern. Alle Bewegungen laufen in der Mitte mit. Ein geschlossenes Schloss hält den Wert beim Würfeln fest.</p>
+    <h3>Stil</h3>
+    <p><b>Comic</b> hat große Köpfe und klare Formen. <b>Real</b> zeichnet Menschen und menschenähnliche Figuren mit natürlichen Proportionen, am besten in 48x48 oder 64x64. Tiere, Schleime und kleine Roboter bleiben im Comic-Stil. Die Palette „Passend zur Figur“ stellt 16 Farben aus Haut, Haaren und Kleidung zusammen.</p>
+    <h3>Kampf und Explosionen</h3>
+    <p>Mit „Kampf“ kommen 15 Bewegungen für Karate- und Prügelspiele dazu. Oben links wechselst du zu den Explosionen, sie nutzen dieselben Farbmodi, Größen und Exporte.</p>
+    <h3>Farbmodi</h3>
+    <ul>
+      <li><b>1-Bit</b> und <b>1-Bit Dithering</b>: weiß auf schwarz</li>
+      <li><b>16 Farben</b>: durchsichtiger Hintergrund, Palette wählbar, flach (8-Bit) oder schattiert (16-Bit)</li>
+      <li><b>C64 Hires</b> und <b>C64 Hires Dithering</b>: eine Farbe, Figur 20x20 im 24x21-Sprite</li>
+      <li><b>C64 Multicolor</b>: drei Farben, jeder Bildpunkt ist zwei Pixel breit, Figur 20x20 im 24x21-Sprite</li>
+    </ul>
+    <h3>Größe</h3>
+    <p>1-Bit, 1-Bit Dithering und 16 Farben gibt es in 16x16, 32x32, 48x48 und 64x64 Pixel. Große Figuren haben mehr Details und eine feinere Schattierung. Die C64-Modi bleiben bei der Hardware-Größe 24x21.</p>
+    <h3>Gefüllter Schatten</h3>
+    <p>Gibt es bei 1-Bit und C64 Hires, jeweils auch mit Dithering. Er liegt als zweites Sprite unter der Figur, damit der Hintergrund des Levels nicht durchscheint. Mit Rand wird er rundum einen Pixel größer. Die Figur selbst wird dann durchsichtig statt schwarz hinterlegt. Mit dem Vorschau-Hintergrund „Test-Level“ siehst du die Wirkung.</p>
+    <p>Auf dem C64 belegt eine Figur mit Schatten zwei Hardware-Sprites. Die Figur braucht die kleinere Nummer.</p>
+    <h3>Pixel-Editor</h3>
+    <p>Bewegung in der Mitte anklicken, Frame wählen, zeichnen. Die rechte Maustaste löscht. Handarbeit gilt je Farbmodus, Größe und Phasenzahl. Eine neue Vorlage oder neues Würfeln entfernt sie, Rückgängig holt sie zurück.</p>
+    <p><kbd>B</kbd> Stift, <kbd>E</kbd> Radierer, <kbd>G</kbd> Füllen, <kbd>I</kbd> Pipette, <kbd>←</kbd> <kbd>→</kbd> Frame, <kbd>↑</kbd> <kbd>↓</kbd> Bewegung, <kbd>Leertaste</kbd> Pause, <kbd>Cmd/Strg</kbd> + <kbd>Z</kbd> Rückgängig, <kbd>S</kbd> Projekt sichern, <kbd>O</kbd> Öffnen</p>
+    <h3>C64-Daten</h3>
+    <p>Unter „Exportieren“ gibt es für 1-Bit (16x16) und C64 die Sprites als BIN (64 Byte je Sprite) und als ACME-Quelltext mit Farben und einer Tabelle je Bewegung. Byte 64 enthält die Spritefarbe, bei Multicolor ist zusätzlich Bit 7 gesetzt.</p>
+    <h3>Aufbau von PNG und BIN</h3>
+    <p>Eine Zeile je Bewegung, eine Spalte je Phase, ohne Rahmen und Abstand. Für „Leiter runter“ die Leiter-Bilder rückwärts abspielen. Reihenfolge der Zeilen:</p>
+  </div>
+  <div data-lang="en" hidden>
+    <h1>Quick guide</h1>
+    <p>Click a template or <b>Roll</b>, then change body, clothes and colors on the left. All animations play in the middle. A closed lock keeps that value when rolling.</p>
+    <h3>Style</h3>
+    <p><b>Comic</b> has big heads and clear shapes. <b>Realistic</b> draws humans and humanoid characters with natural proportions, best at 48x48 or 64x64. Animals, slimes and small robots stay in comic style. The “Match character” palette picks 16 colors from skin, hair and clothes.</p>
+    <h3>Combat and explosions</h3>
+    <p>“Combat” adds 15 animations for karate and brawler games. Switch to explosions at the top left, they use the same color modes, sizes and exports.</p>
+    <h3>Color modes</h3>
+    <ul>
+      <li><b>1-bit</b> and <b>1-bit dithering</b>: white on black</li>
+      <li><b>16 colors</b>: transparent background, choice of palette, flat (8-bit) or shaded (16-bit)</li>
+      <li><b>C64 hires</b> and <b>C64 hires dithering</b>: one color, 20x20 character in a 24x21 sprite</li>
+      <li><b>C64 multicolor</b>: three colors, every dot is two pixels wide, 20x20 character in a 24x21 sprite</li>
+    </ul>
+    <h3>Size</h3>
+    <p>1-bit, 1-bit dithering and 16 colors come in 16x16, 32x32, 48x48 and 64x64 pixels. Large characters have more detail and finer shading. The C64 modes stay at the hardware size of 24x21.</p>
+    <h3>Filled shadow</h3>
+    <p>Available for 1-bit and C64 hires, both with and without dithering. It sits below the character as a second sprite, so the level background does not show through. With the outline option it grows by one pixel on every side. The character itself then gets a transparent instead of a black background. The “Test level” preview background shows the effect.</p>
+    <p>On the C64 a character with a shadow takes two hardware sprites. The character needs the lower number.</p>
+    <h3>Pixel editor</h3>
+    <p>Click an animation in the middle, pick a frame, draw. The right mouse button erases. Manual edits belong to one color mode, size and phase count. A new template or a new roll removes them, undo brings them back.</p>
+    <p><kbd>B</kbd> pen, <kbd>E</kbd> eraser, <kbd>G</kbd> fill, <kbd>I</kbd> picker, <kbd>←</kbd> <kbd>→</kbd> frame, <kbd>↑</kbd> <kbd>↓</kbd> animation, <kbd>Space</kbd> pause, <kbd>Cmd/Ctrl</kbd> + <kbd>Z</kbd> undo, <kbd>S</kbd> save project, <kbd>O</kbd> open</p>
+    <h3>C64 data</h3>
+    <p>“Export” offers the sprites for 1-bit (16x16) and C64 modes as BIN (64 bytes per sprite) and as ACME source with colors and one table per animation. Byte 64 holds the sprite color, multicolor also sets bit 7.</p>
+    <h3>PNG and BIN layout</h3>
+    <p>One row per animation, one column per phase, no borders or gaps. For climbing down, play the ladder frames backwards. Row order:</p>
+  </div>
+  <ol id="rowlist"></ol>
+  <form method="dialog" class="end"><button class="hot">Schließen</button></form>
+</dialog>
+<script src="i18n.js"></script>
+<script src="core.js"></script>
+<script src="presets.js"></script>
+<script src="real.js"></script>
+<script src="fx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

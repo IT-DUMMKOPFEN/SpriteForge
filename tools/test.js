@@ -1,0 +1,34 @@
+// node tools/test.js - prueft Bildaufbau, Farbregeln, Schatten, Sprite-Daten, PNG und Uebersetzung
+const F=require('../ui/all.js'),I=require('../ui/i18n.js'),assert=require('assert');
+let n=0;const still=new Set(),kl=[];
+const chk=c=>{const cols=F.outColors(c),rows=F.rowsFor(c),{w,h}=F.field(c),L=w*h;
+ for(const r of rows)for(let f=0;f<c.phases;f++){const p=F.frame(c,r,f,{}),id=[c.kind,c.size,r.id,f,c.phases,c.mode].join(' ');n++;assert.equal(p.length,L);
+  assert(p.some(v=>v>=0&&(!F.isMono(c)||v===1)),'leer '+id);for(const v of p)assert(v>=-1&&v<cols.length);
+  if(F.isMono(c))assert.equal(p.includes(-1),c.shadow);
+  if(F.isC64(c))for(let y=0;y<h;y++)for(const x of[0,1,22,23])assert.equal(p[y*w+x],-1,'ausserhalb 20x20 '+id);
+  if(c.mode==='multi')for(let i=0;i<L;i+=2)assert.equal(p[i],p[i+1],'Doppelpixel');
+  if(r.dir==='L'){const q=F.frame(c,rows.find(z=>z.id===r.base+'R'),f,{});for(let y=0;y<h;y++)for(let x=0;x<w;x++)assert.equal(p[y*w+x],q[y*w+w-1-x]);}
+  if(F.hasShadow(c)){const s=F.shadow(c,r,f,{});for(let i=0;i<L;i++)if(p[i]>=0)assert(s[i]===0,'Schatten deckt nicht '+id);}}
+ for(const r of rows.filter(r=>r.dir!=='L')){const s=new Set();for(let f=0;f<c.phases;f++)s.add(F.frame(c,r,f,{}).join());if(s.size<2)still.add([c.kind,c.size,r.base,c.phases,c.mode].join(' '));}};
+(async()=>{
+for(const mode in F.MODES)for(const phases of[2,4,8]){const o={mode,phases,extras:true,objects:true,shadow:phases!==4,rim:phases===2,fight:phases===8};
+ if(o.shadow&&!F.canShadow({mode}))o.shadow=false;
+ const all=process.argv.includes('alles'),k=Object.keys(F.MODES).indexOf(mode)+phases/2;for(const [i,p] of F.PRESETS.entries())if(all||(i+k)%7===0)chk({...F.preset(p),...o});for(let s=1;s<=(all?60:10);s++)chk({...F.randomize(F.DEF,s,{},s%2?'alle':'tiere'),...o});}
+for(const mode in F.MODES)for(const ph of[2,4,8]){const c={...F.preset(F.PRESETS[1]),mode,phases:ph},{w,h}=F.field(c),b=Buffer.from(await F.png(F.sheet(c,{})));assert.equal(b.readUInt32BE(16),ph*w);assert.equal(b.readUInt32BE(20),21*h);}
+for(const res of[32,48,64])for(const mode of['bit','dither','color'])for(const [i,p] of F.PRESETS.entries())if((i+res)%(process.argv.includes('alles')?3:19)===0)chk({...F.preset(p),mode,res,phases:[2,4,8][i/3%3|0],extras:true,objects:true,shadow:mode!=='color'&&i%2===0,rim:i%4===0,outline:i%2===1,style:i%5?'16':'8'});
+for(const res of[32,48,64]){const c={...F.preset(F.PRESETS[1]),res},b=Buffer.from(await F.png(F.sheet(c,{})));assert.equal(b.readUInt32BE(16),8*res);assert.equal(b.readUInt32BE(20),21*res);}
+for(const [i,p] of F.PRESETS.entries()){const ms=Object.keys(F.MODES),mode=ms[i%6],res=[16,32,48,64][(i>>1)%4];chk({...F.preset(p),look:'real',palette:i%2?'auto':'c64',mode,res,phases:[8,4,2][i%3],extras:true,fight:true,objects:false,shadow:F.canShadow({mode})&&i%4===1,rim:i%8===1});}
+for(let s=1;s<=60;s++)chk({...F.randomize(F.DEF,s*7,{},'menschen'),look:'real',palette:'auto',mode:'color',res:48,phases:4,extras:true,fight:true});
+for(const k in F.OPT)for(const v in F.OPT[k])for(const r of F.ROWS.filter(r=>r.dir!=='L'&&!r.fx))F.frame({...F.DEF,[k]:v,face:Object.keys(F.facesOf(k==='kind'?v:'mensch'))[0],look:'real',res:32,palette:'auto'},r,3,{});
+let fxn=0;for(const mode in F.MODES)for(const res of[16,64])for(const q in process.argv.includes('alles')?F.FXCOLORS:{original:1})for(const phases of[2,4,8]){const c={...F.DEF,sheet:'fx',mode,res,fxcolor:q,phases,shadow:F.canShadow({mode})},L=F.outColors(c).length;for(const r of F.rowsFor(c)){let full=0;for(let f=0;f<phases;f++){const p=F.frame(c,r,f,{});fxn++;if(p.some(v=>v>0||v===0&&!F.isMono(c)))full++;for(const v of p)assert(v>=-1&&v<L);if(mode==='multi')for(let i=0;i<p.length;i+=2)assert.equal(p[i],p[i+1]);}assert(full>=phases-2,'leer '+r.id+mode+res);}}
+console.log(fxn+' Explosionsbilder geprueft');
+// Sprite-Daten zurueckrechnen
+for(const mode of['bit','dither','hires','hdither','multi']){const c={...F.preset(F.PRESETS[5]),mode,shadow:mode!=='multi',extras:true},sp=F.sprites(c,{},false),{w,h}=F.field(c),dx=F.isC64(c)?0:4,dy=F.isC64(c)?0:5;assert.equal(sp.front.length,29*8*64);
+ sp.table.forEach(t=>t.idx.forEach((ix,f)=>{const p=F.frame(c,t.row,f,{}),d=sp.front.subarray(ix*64);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=x+dx,B=d[(y+dy)*3+(X>>3)];if(mode==='multi'){const v=B>>(6-(X&6))&3;assert.equal(v-1,p[y*w+x]);}else assert.equal(B>>(7-(X&7))&1,p[y*w+x]>=0&&!(F.isMono(c)&&p[y*w+x]===0)?1:0);}}));
+ const u=F.sprites(c,{},true);assert(u.count<sp.count);u.table.forEach((t,a)=>t.idx.forEach((ix,f)=>assert.deepEqual(u.front.subarray(ix*64,ix*64+64),sp.front.subarray((a*8+f)*64,(a*8+f)*64+64))));}
+I.lang='en';Object.assign(I.EN,F.PRESET_EN);const all=[...F.PRESETS.flatMap(p=>[p.name,p.group]),...F.ROWS.map(r=>r.name),...Object.values(F.MODES),...F.C64_NAMES,...Object.values(F.FXCOLORS),...Object.values(F.RANDOM_GROUPS),...Object.values(F.PALETTES).map(p=>p.name),...Object.values(F.OPT).flatMap(Object.values),...Object.keys(F.OPT.kind).flatMap(k=>Object.values(F.facesOf(k)))];all.forEach(I.t);assert.equal([...I.miss].join('|'),'');
+for(const p of F.PRESETS)for(const k in p.o)assert(k==='face'?F.facesOf(p.o.kind||'mensch')[p.o[k]]:F.OPT[k][p.o[k]],p.name+' '+k);
+for(const k in F.OPT)for(const v in F.OPT[k])for(const mode in F.MODES)for(const r of F.ROWS)F.frame({...F.DEF,[k]:v,face:Object.keys(F.facesOf(k==='kind'?v:'mensch'))[0],mode},r,3,{});
+{const m=new Map();for(const p of F.PRESETS){const k=F.frame({...F.preset(p)},F.ROWS[1],2,{}).join();if(m.has(k))console.log('gleich aussehend:',p.name,m.get(k));m.set(k,p.name);}}
+assert.equal(new Set(F.PRESETS.map(p=>p.name)).size,F.PRESETS.length,'Name doppelt');
+console.log(n+' Frames geprueft,',F.PRESETS.length,'Vorlagen,',Object.keys(F.OPT.kind).length,'Arten');if(still.size)console.log('ohne sichtbare Bewegung:',still.size,[...still].slice(0,60).join(' | '));})().catch(e=>{console.error(e.stack);process.exit(1)});

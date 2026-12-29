@@ -1,0 +1,54 @@
+# Sprite Forge
+
+2D-Character-Editor für Pixel-Figuren und Explosionen. Vorlage wählen oder würfeln, anpassen, alle Bewegungen als PNG oder C64-Daten speichern.
+
+![Vorschau](bilder/vorschau.png)
+
+## Herunterladen
+
+Unter [Releases](../../releases) liegen die fertigen Pakete:
+
+| System | Datei |
+|---|---|
+| Windows 11 | `*-setup.exe` |
+| macOS (Apple Silicon) | `*.dmg` |
+| Linux | `*.AppImage` oder `*.deb` |
+| jeder Browser | `Sprite-Forge.html`, ohne Installation |
+
+Die Apps sind nicht signiert, deshalb fragt das System beim ersten Start nach:
+
+- **macOS:** Systemeinstellungen > Datenschutz & Sicherheit > „Dennoch öffnen“, oder im Terminal `xattr -dr com.apple.quarantine "/Applications/Sprite Forge.app"`
+- **Windows:** „Weitere Informationen“ > „Trotzdem ausführen“
+- **Linux:** AppImage ausführbar machen mit `chmod +x`
+
+## Funktionen
+
+- 422 Vorlagen, 43 Arten, Randomizer mit Schlössern und Seed
+- Comic-Stil und realer Stil mit natürlichen Proportionen
+- Laufen, Schießen, Knien, Krabbeln, Springen, Sterben, Leiter, dazu Treffer, Fallen, Nahkampf, Werfen
+- 15 Kampfbewegungen für Karate- und Prügelspiele
+- 22 Explosionen und Effekte
+- 16x16, 32x32, 48x48, 64x64 und C64-Sprites in 24x21, je 2, 4 oder 8 Phasen
+- 1-Bit, 1-Bit Dithering, 16 Farben, C64 Hires, C64 Hires Dithering, C64 Multicolor
+- Pixel-Editor, gefüllter Schatten, Export als PNG, BIN, ACME-Quelltext und ZIP
+- Deutsch und Englisch
+
+## Selbst bauen
+
+Node, Rust und die [Tauri-Voraussetzungen](https://v2.tauri.app/start/prerequisites/) installieren, dann:
+
+    npm install
+    npm run build
+
+Nur die HTML-Datei: `npm run html`. Tests: `npm test`, gründlich mit `npm run test:alles` (einige Minuten).
+
+GitHub Actions baut bei jedem Push auf `main` alle drei Systeme. Ein Tag wie `v0.6.0` legt zusätzlich ein Release an.
+
+## Aufbau
+
+- `ui/core.js` Comic-Stil, Tiere, Farbmodi, Schatten, PNG, BIN, ASM, ZIP
+- `ui/real.js` realer Stil: Skelett, Posen, Köpfe, Kleidung
+- `ui/fx.js` Explosionen
+- `ui/presets.js` Vorlagen als kurze Liste
+- `ui/i18n.js`, `ui/app.js`, `ui/index.html`, `ui/style.css` Oberfläche
+- `src-tauri/` App-Hülle, `tools/` Tests, HTML- und Icon-Bau

@@ -1,0 +1,14 @@
+{
+  "name": "sprite-forge",
+  "version": "0.6.0",
+  "private": true,
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri",
+    "test": "node tools/test.js",
+    "test:alles": "node tools/test.js alles",
+    "html": "node tools/build-html.js"
+  },
+  "devDependencies": { "@tauri-apps/cli": "^2" }
+}

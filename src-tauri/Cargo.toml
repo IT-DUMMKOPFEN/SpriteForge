@@ -1,0 +1,19 @@
+[package]
+name = "sprite-forge"
+version = "0.6.0"
+description = "2D-Character-Editor für Pixel-Figuren und Explosionen"
+authors = ["IT-DUMMKOPFEN"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+base64 = "0.22"
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
