@@ -92,6 +92,11 @@ Bodybuilder = Bodybuilder | c:maechtig h:igel t:frei b:badehose s:barfuss w:kein
 Basketballspieler = Basketball player | c:muskel h:afro a:stirnband t:trikot b:sport s:turn w:keine i:ball | Tkoow-w2
 Skifahrerin = Skier | x:w h:zoepfe a:muetze g:stirn t:pulli b:hose s:stiefel m:schal w:keine | snrwkrw2`,
 'Alltag und Mode': `
+Bäckerin = Baker woman | x:w h:kranz e:blau t:schuerze b:langrock s:schuhe w:keine | shUun-w2
+Barista = Barista | h:dutt f:dreitage t:schuerze b:hose s:turn w:keine | mk1kn-w2
+Hausangestellte im Schürzenkleid = Maid in apron dress | x:w h:bob a:haube e:violett t:schuerze b:falten n:over s:ballerina w:keine | skukk-u2
+Schmiedin = Blacksmith woman | x:w c:muskel h:pferd a:stirnband t:schuerze b:hose s:stiefel l:handschuh w:hammer | mrbkb-nn
+Tellerwäscher = Dishwasher | a:bandana h:kurz t:schuerze b:cargo s:turn w:keine | snw1kuU2
 Rock-Röhre = Rocker woman | x:w h:wild e:gruen t:leder b:minirock n:netz s:plateau m:choker r:gitarre w:keine | srkkk-r2
 Rocker = Rocker | c:maechtig h:vokuhila f:vollbart a:bandana t:leder b:hose s:stiefel m:kette w:keine | snkukr-2
 Punkerin = Punk woman | x:w h:iro e:violett t:netz b:minirock n:strumpf s:plateau m:choker w:keine | sgkrk-k2

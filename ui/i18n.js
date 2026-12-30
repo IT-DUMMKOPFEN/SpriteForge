@@ -4,6 +4,10 @@
 const EN = {};
 const add = s => s.trim().split('\n').forEach(l => { const i = l.indexOf('='); EN[l.slice(0, i).trim()] = l.slice(i + 1).trim(); });
 add(`
+Gehen links=Walk left
+Gehen rechts=Walk right
+Hemd mit Schürze=Shirt with apron
+Gehen, Treffer, Fallen, Nahkampf, Werfen=Walk, hit, fall, melee, throw
 32 Farben=32 colors
 64 Farben=64 colors
 Manga=Manga
@@ -266,10 +270,10 @@ Hellblau=Light blue
 Hellgrau=Light grey
 Stehen links=Idle left
 Stehen rechts=Idle right
-Laufen links=Walk left
-Laufen rechts=Walk right
-Laufen + Schießen links=Walk + shoot left
-Laufen + Schießen rechts=Walk + shoot right
+Laufen links=Run left
+Laufen rechts=Run right
+Laufen + Schießen links=Run + shoot left
+Laufen + Schießen rechts=Run + shoot right
 Stehen + Schießen links=Stand + shoot left
 Stehen + Schießen rechts=Stand + shoot right
 Knien links=Kneel left

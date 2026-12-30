@@ -124,6 +124,7 @@ const BASE = {
   fall: { name: 'Fallen/Landen', p: { 2: [0, 5], 4: [0, 2, 5, 7] }, fps: .9, once: true, extra: true },
   melee: { name: 'Nahkampf', p: { 2: [0, 3], 4: [0, 2, 3, 5] }, fps: 1.1, once: true, extra: true },
   throw: { name: 'Werfen', p: { 2: [2, 4], 4: [1, 2, 4, 6] }, fps: .9, once: true, extra: true },
+  gehen: { name: 'Gehen', p: { 2: [0, 2], 4: [0, 2, 4, 6] }, fps: .7, extra: true },
   stance: { name: 'Kampfstellung', p: { 2: [0, 3], 4: [0, 1, 3, 5] }, fps: .8, fight: true },
   punch: { name: 'Schlag stehend', p: { 2: [1, 3], 4: [0, 1, 3, 5] }, fps: 1.2, once: true, fight: true },
   upper: { name: 'Aufwärtshaken', p: { 2: [1, 4], 4: [0, 1, 3, 4] }, fps: 1.1, once: true, fight: true },
@@ -147,7 +148,7 @@ for (const k of ['idle', 'walk', 'walkshoot', 'shoot', 'kneel', 'kneelshoot', 'c
   for (const d of ['L', 'R']) ROWS.push({ id: k + d, base: k, dir: d, name: BASE[k].name + (d === 'L' ? ' links' : ' rechts') });
 ROWS.push({ id: 'climb', base: 'climb', dir: '', name: 'Leiter' });
 const FIGHTS = Object.keys(BASE).filter(k => BASE[k].fight);
-for (const k of ['hurt', 'fall', 'melee', 'throw', ...FIGHTS, 'shot', 'item']) for (const d of ['L', 'R']) ROWS.push({ id: k + d, base: k, dir: d, extra: BASE[k].extra, obj: BASE[k].obj, fight: BASE[k].fight, name: BASE[k].name + (d === 'L' ? ' links' : ' rechts') });
+for (const k of ['hurt', 'fall', 'melee', 'throw', 'gehen', ...FIGHTS, 'shot', 'item']) for (const d of ['L', 'R']) ROWS.push({ id: k + d, base: k, dir: d, extra: BASE[k].extra, obj: BASE[k].obj, fight: BASE[k].fight, name: BASE[k].name + (d === 'L' ? ' links' : ' rechts') });
 const FX = { feuerball: 'Feuerball', gross: 'Große Explosion', boden: 'Boden-Explosion', pilz: 'Pilzwolke', kette: 'Kettenexplosion', flamme: 'Flammensäule', muendung: 'Mündungsfeuer', funken: 'Funkenregen', treffer: 'Treffer-Stern', truemmer: 'Trümmer', rauch: 'Rauchwolke', staub: 'Staubwolke', welle: 'Druckwelle', plasma: 'Plasma-Explosion', blitz: 'Blitzschlag', eis: 'Eis-Splitter', gift: 'Giftwolke', wasser: 'Wasserfontäne', magie: 'Magie-Funkeln', sog: 'Schwarzes Loch', konfetti: 'Konfetti', pixel: 'Pixel-Zerfall' };
 const FXROWS = Object.keys(FX).map(k => ({ id: 'fx_' + k, base: 'fx_' + k, dir: '', fx: k, name: FX[k] })); for (const k in FX) BASE['fx_' + k] = { name: FX[k], p: { 2: [1, 4], 4: [0, 2, 4, 6] }, fps: 1, once: true };
 const rowsFor = c => c.sheet === 'fx' ? FXROWS : ROWS.filter(r => (!r.extra || c.extras) && (!r.obj || c.objects) && (!r.fight || c.fight));
@@ -163,7 +164,7 @@ const OPT = {
   hair: { glatze: 'Glatze', igel: 'Stoppeln', kurz: 'Kurz', scheitel: 'Seitenscheitel', topf: 'Topfschnitt', tolle: 'Tolle', sidecut: 'Sidecut', mittel: 'Mittellang', vokuhila: 'Vokuhila', lang: 'Lang', pony: 'Lang mit Pony', wellen: 'Lange Wellen', mega: 'Sehr lang', boden: 'Bodenlang', wild: 'Wilde Mähne', dread: 'Dreadlocks', zopf: 'Zopf', pferd: 'Hoher Pferdeschwanz', langzopf: 'Langer Flechtzopf', schwaenze: 'Zwei Zöpfe', knoten: 'Samurai-Knoten', turm: 'Turmfrisur', zoepfe: 'Geflochtene Zöpfe', dutt: 'Dutt', bob: 'Bob', locken: 'Locken', stachel: 'Stacheln', halb: 'Halbglatze', iro: 'Irokese', afro: 'Afro', held: 'Heldenmähne', asym: 'Asymmetrisch', doppeldutt: 'Zwei Dutts', seitzopf: 'Seitlicher Zopf', kranz: 'Flechtkranz' },
   hat: { keine: 'Keine', helm: 'Helm', raumhelm: 'Raumhelm', ritter: 'Ritterhelm', wikinger: 'Hörnerhelm', muetze: 'Mütze', cap: 'Kappe', hut: 'Hut', cowboy: 'Cowboyhut', zylinder: 'Zylinder', zauberhut: 'Zauberhut', krone: 'Krone', stirnband: 'Stirnband', kapuze: 'Kapuze', bauhelm: 'Bauhelm', koch: 'Kochmütze', schirm: 'Schirmmütze', barett: 'Barett', bandana: 'Kopftuch', turban: 'Turban', fez: 'Fez', sombrero: 'Sombrero', federhut: 'Federhut', pharao: 'Pharaonentuch', kopfhoerer: 'Kopfhörer', blumen: 'Blumenkranz', geweih: 'Geweih', schein: 'Heiligenschein', stroh: 'Strohhut', schleife: 'Haarschleife', santa: 'Weihnachtsmütze', tiara: 'Diadem', bade: 'Badekappe', haube: 'Häubchen', pilot: 'Fliegerkappe' },
   brille: { keine: 'Keine', brille: 'Brille', rund: 'Runde Brille', sonnen: 'Sonnenbrille', schutz: 'Schutzbrille', stirn: 'Schutzbrille auf der Stirn', drei: '3D-Brille', monokel: 'Monokel', cyber: 'Cyber-Visier', klappe: 'Augenklappe' },
-  top: { kurz: 'Kurzes Hemd', lang: 'Langes Hemd', frei: 'Freier Oberkörper', muskelshirt: 'Muskelshirt', anzug: 'Anzug', raumanzug: 'Raumanzug', ruestung: 'Rüstung', mantel: 'Mantel', weste: 'Weste', latz: 'Latzhose', streifen: 'Streifenhemd', warn: 'Warnweste', trikot: 'Trikot', gi: 'Karateanzug', tarn: 'Tarnhemd', fell: 'Felltop', mini: 'Minishirt (bauchfrei)', traeger: 'Trägertop', bikini: 'Bikini-Oberteil', badeanzug: 'Badeanzug', korsett: 'Korsett', bluse: 'Bluse', pulli: 'Rollkragenpullover', hoodie: 'Kapuzenpulli', jacke: 'Offene Jacke', leder: 'Lederjacke', matrose: 'Matrosenhemd', kimono: 'Kimono', toga: 'Toga', netz: 'Netzhemd' },
+  top: { kurz: 'Kurzes Hemd', lang: 'Langes Hemd', frei: 'Freier Oberkörper', muskelshirt: 'Muskelshirt', anzug: 'Anzug', raumanzug: 'Raumanzug', ruestung: 'Rüstung', mantel: 'Mantel', weste: 'Weste', latz: 'Latzhose', streifen: 'Streifenhemd', warn: 'Warnweste', trikot: 'Trikot', gi: 'Karateanzug', tarn: 'Tarnhemd', fell: 'Felltop', mini: 'Minishirt (bauchfrei)', traeger: 'Trägertop', bikini: 'Bikini-Oberteil', badeanzug: 'Badeanzug', korsett: 'Korsett', bluse: 'Bluse', pulli: 'Rollkragenpullover', hoodie: 'Kapuzenpulli', jacke: 'Offene Jacke', leder: 'Lederjacke', matrose: 'Matrosenhemd', kimono: 'Kimono', toga: 'Toga', netz: 'Netzhemd', schuerze: 'Hemd mit Schürze' },
   bottom: { hose: 'Hose', kurzhose: 'Kurze Hose', rock: 'Rock', kleid: 'Kleid', robe: 'Robe / langes Kleid', schurz: 'Lendenschurz', minirock: 'Minirock', falten: 'Faltenrock', langrock: 'Langer Rock', tutu: 'Tutu', hotpants: 'Hotpants', slip: 'Bikinihose', badehose: 'Badehose', leggings: 'Leggings', schlag: 'Schlaghose', cargo: 'Cargohose', sport: 'Jogginghose' },
   schuh: { schuhe: 'Schuhe', turn: 'Turnschuhe', stiefel: 'Stiefel', hoch: 'Hohe Stiefel', sandalen: 'Sandalen', absatz: 'Absatzschuhe', raketen: 'Raketenstiefel', barfuss: 'Barfuß', flip: 'Flip-Flops', ballerina: 'Ballerinas', plateau: 'Plateaustiefel', roll: 'Rollschuhe' },
   hand: { keine: 'Bloße Hände', handschuh: 'Handschuhe', box: 'Boxhandschuhe', bandage: 'Bandagen', lang: 'Lange Handschuhe', krallen: 'Krallen' },
@@ -177,7 +178,7 @@ const OPT = {
   bein: { keine: 'Keine', knie: 'Kniestrümpfe', over: 'Overknees', strumpf: 'Strumpfhose', netz: 'Netzstrümpfe', ringel: 'Ringelstrümpfe', stulpen: 'Stulpen', schoner: 'Knieschoner' }
 };
 /* Kleidung: s Aermel (0 keine, .35 kurz, .62 halb, 1 lang), haut freie Haut (1 Bauch, 2 nur Brustband, 3 Schultern), offen Hemd darunter sichtbar */
-const TOPS = { mini: { s: .35, haut: 1 }, traeger: { s: 0, haut: 3 }, bikini: { s: 0, haut: 2 }, badeanzug: { s: 0, haut: 3, suit: 1 }, korsett: { s: 0, haut: 3 }, bluse: { s: 1 }, pulli: { s: 1 }, hoodie: { s: 1, weit: .5 }, jacke: { s: 1, offen: 1 }, leder: { s: 1, offen: 1 }, matrose: { s: .62 }, kimono: { s: 1, weit: 1.3 }, toga: { s: 0 }, netz: { s: 1 } };
+const TOPS = { mini: { s: .35, haut: 1 }, traeger: { s: 0, haut: 3 }, bikini: { s: 0, haut: 2 }, badeanzug: { s: 0, haut: 3, suit: 1 }, korsett: { s: 0, haut: 3 }, bluse: { s: 1 }, pulli: { s: 1 }, hoodie: { s: 1, weit: .5 }, jacke: { s: 1, offen: 1 }, leder: { s: 1, offen: 1 }, matrose: { s: .62 }, kimono: { s: 1, weit: 1.3 }, toga: { s: 0 }, netz: { s: 1 }, schuerze: { s: .35 } };
 const PANTS = ['hose', 'leggings', 'schlag', 'cargo', 'sport'], SHORTS = ['kurzhose', 'hotpants', 'badehose', 'slip'], SKIRTS = ['rock', 'schurz', 'minirock', 'falten', 'tutu'], GOWNS = ['robe', 'langrock'];
 const gownMat = c => c.bottom === 'langrock' ? M.BOTTOM : M.TOP;
 const SHOWS_HIP = c => c.top !== 'raumanzug';
@@ -475,11 +476,12 @@ function dims(c) {
 
 /* ---------- Posen, Phase i = 0..7 ---------- */
 const foot = p => { p = ((p % 8) + 8) % 8; return p <= 4 ? [2.6 - p * 1.3, 0] : [-2.6 + (p - 4) * 1.3, -[0, 1, 2, 1][Math.floor(p - 4)]]; };
+const LONGARMS = ['gewehr', 'blaster', 'werfer', 'minigun', 'saege'];
 function pose(base, i, c, d) {
   const armed = c.weapon !== 'keine', L = d.torso;
   const o = { hy: 0, lean: 0, hdx: 0, hdy: 0, chest: 0, nf: [-.6, 0], ff: [.6, 0], nh: [0, L], fh: [2, L], w: 0, fx: 0, sway: 0, knee: 1 };
-  const carry = () => { if (armed) { o.nh = [3, Math.min(L - 1, 2)]; o.w = 1; if (['gewehr', 'blaster', 'bogen', 'werfer'].includes(c.weapon)) o.fh = [4, Math.min(L - 1, 2)]; } };
-  const aim = f => { o.nh = [4 - (f === 2 ? 1 : 0), 0]; o.fh = ['keine', 'gewehr', 'blaster', 'werfer'].includes(c.weapon) ? [4, 1] : [2, 2]; o.w = 2; o.fx = f; o.recoil = f === 2; };
+  const carry = () => { if (armed) { o.nh = [3, Math.min(L - 1, 2)]; o.w = 1; if (LONGARMS.includes(c.weapon) || c.weapon === 'bogen') o.fh = [4, Math.min(L - 1, 2)]; } };
+  const aim = f => { o.nh = [4 - (f === 2 ? 1 : 0), 0]; o.fh = c.weapon === 'keine' || LONGARMS.includes(c.weapon) ? [4, 1] : [2, 2]; o.w = 2; o.fx = f; o.recoil = f === 2; };
   const breath = () => { if (resOf(c) > 16) return; o.shy = [1, 1, 0, 0, 0, 0, 0, 1][i]; o.hdy = [1, 1, 1, 0, 0, 0, 0, 0][i]; };
   const SH = [0, 1, 2, 2, 0, 0, 0, 0], WS = [0, 1, 2, 0, 0, 1, 2, 0];
   switch (base) {
@@ -487,8 +489,11 @@ function pose(base, i, c, d) {
     case 'walk': case 'walkshoot': {
       o.nf = foot(i); o.ff = foot(i + 4); o.hy = i % 4 === 0 || i % 4 === 3 ? 1 : 0; o.lean = 1; o.sway = i % 4 < 2 ? 0 : -1;
       const s = [-1, -.7, 0, .7, 1, .7, 0, -.7][i]; o.nh = [s * 3, L - 1 - (Math.abs(s) > .8 ? 1 : 0)]; o.fh = [-s * 3 + 1, L - 1 - (Math.abs(s) > .8 ? 1 : 0)];
-      if (base === 'walkshoot') aim(WS[i]); else if (armed) { const f = o.fh; carry(); if (!['gewehr', 'blaster', 'werfer'].includes(c.weapon)) o.fh = f; }
+      if (base === 'walkshoot') aim(WS[i]); else if (armed) { const f = o.fh; carry(); if (!LONGARMS.includes(c.weapon)) o.fh = f; }
       break;
+    }
+    case 'gehen': { // ruhiger Schritt: aufrecht, kurze Schritte, Arme pendeln locker
+      const a = foot(i), q = foot(i + 4), z = v => [v[0] * .72, v[1] < -1 ? -1 : v[1]]; o.nf = z(a); o.ff = z(q); o.sway = i % 8 < 4 ? 0 : -1; const s = [-1, -.7, 0, .7, 1, .7, 0, -.7][i]; o.nh = [s * 1.7, L]; o.fh = [-s * 1.7 + 1, L]; if (armed) { const f = o.fh; carry(); if (!LONGARMS.includes(c.weapon)) o.fh = f; } break;
     }
     case 'shoot': aim(SH[i]); o.nf = [-1.4, 0]; o.ff = [1.4, 0]; if (o.recoil) o.lean = -1; break;
     case 'kneel': case 'kneelshoot':
@@ -711,7 +716,7 @@ function standing(c, o) {
     if (c.top === 'trikot' && k === 1) { b.set(e - 1, y, M.WHITE, P.TORSO); b.set(a, y, M.ACCENT, P.TORSO); }
     if (c.top === 'muskelshirt' && k === 0) { b.set(a, y, M.SKIN, P.TORSO); b.set(e, y, M.SKIN, P.TORSO); }
     if (TOPS[c.top]) topC(b, c, k, d.torso, a, e, y);
-    if (k === d.torso - 1 && (PANTS.includes(c.bottom) && c.bottom !== 'leggings' || c.bottom === 'kurzhose') && d.torso > 3 && !['raumanzug', 'mantel', 'latz', 'warn', 'kimono', 'hoodie', 'pulli', 'badeanzug'].includes(c.top)) b.row(y, a, e, M.ACCENT, P.TORSO);
+    if (k === d.torso - 1 && (PANTS.includes(c.bottom) && c.bottom !== 'leggings' || c.bottom === 'kurzhose') && d.torso > 3 && !['raumanzug', 'mantel', 'latz', 'warn', 'kimono', 'hoodie', 'pulli', 'badeanzug', 'schuerze'].includes(c.top)) b.row(y, a, e, M.ACCENT, P.TORSO);
     if (k === d.torso - 1 && (['slip', 'hotpants', 'badehose', 'leggings'].includes(c.bottom)) && c.top !== 'badeanzug' && c.top !== 'raumanzug') b.row(y, a, e, M.BOTTOM, P.TORSO);
     neckC(b, c, k, a, e, y, o.sway);
   }
@@ -721,6 +726,7 @@ function standing(c, o) {
   if (c.bottom === 'kleid') sk(Math.max(1, d.leg - 2), M.TOP);
   if (fullRobe) { sk(d.leg - 1, gownMat(c)); b.row(S - 1, CX - 1 + o.nf[0] * .7, CX + 1 + o.nf[0] * .7, m.shoe, P.NLEG); if (Math.abs(o.nf[0] - o.ff[0]) > 1) b.row(S - 1, CX - 1 + o.ff[0] * .7, CX + o.ff[0] * .7, m.shoe, P.FLEG, true); b.row(hipY, tx, tx + d.tw - 1, M.ACCENT, P.SKIRT); }
   if (c.top === 'mantel') sk(Math.max(1, d.leg - 2), M.TOP, true);
+  if (c.top === 'schuerze') for (let y = hipY - 1; y < hipY + Math.max(1, d.leg - 3); y++) for (let x = tx + d.tw - 2; x < tx + d.tw + 2; x++) if (b.m[y * S + x] && b.p[y * S + x] !== P.FARM && x < S) b.set(x, y, M.WHITE, P.SKIRT);
   putHead(b, c, hx, hy, ho, d.hs);
   // naher Arm und Waffe
   const hand = [Math.round(shx + o.nh[0]), Math.round(shy + o.nh[1])];
@@ -736,6 +742,7 @@ function topC(b, c, k, n, a, e, y) {
   const t = c.top, T = P.TORSO, SK = M.SKIN, A = M.ACCENT, h = TOPS[t].haut, all = m => b.row(y, a, e, m, T);
   if (h === 1 && k >= Math.max(2, Math.ceil(n * .55))) all(SK); if (h === 2 && k !== 1) { all(SK); if (!k) b.set(e - 1, y, M.TOP, T); } if (h === 3 && !k) { all(SK); if (t !== 'korsett') b.set(e - 1, y, M.TOP, T); }
   if (t === 'korsett' && k) b.set(e - 1, y, k % 2 ? M.WHITE : A, T); if (t === 'badeanzug' && k === 2) b.set(a, y, A, T);
+  if (t === 'schuerze' && k) { b.row(y, e - 1, e, M.WHITE, T); if (k === n - 1) b.set(a, y, M.WHITE, T); }
   if (TOPS[t].offen) { b.set(e, y, M.WHITE, T); if (e - a > 2) b.set(e - 1, y, t === 'leder' ? M.WHITE : A, T); if (t === 'leder' && !k) b.set(e - 1, y, M.WEAPON, T); }
   if (t === 'bluse') { if (!k) { b.set(e, y, SK, T); b.set(e - 1, y, M.WHITE, T); } else if (k % 2) b.set(e, y, M.WHITE, T); } if (t === 'pulli' && !k) b.row(y, a + 1, e, A, T);
   if (t === 'hoodie') { if (!k) b.set(a - 1, y, M.TOP, T); if (k === n - 2) b.row(y, e - 1, e, A, T); if (k === 1) b.set(e, y, M.WHITE, T); } if (t === 'matrose') { if (!k) { all(A); b.set(e, y, SK, T); } if (k === 1) b.set(e, y, M.RED, T); }
@@ -849,7 +856,7 @@ function creature(c, base, i) {
   const w2 = Math.sin(i / 8 * Math.PI * 2);
   switch (base) {
     case 'idle': a.h += br ? 0 : big || BIG ? -2 : -1; a.ph = 0; a.br = br; break;
-    case 'walk': a.ph = i; a.mv = 1; break;
+    case 'walk': case 'gehen': a.ph = i; a.mv = 1; break;
     case 'walkshoot': a.ph = i; a.mv = 1; a.fx = WS[i]; break;
     case 'shoot': a.fx = SH[i]; a.dx = SH[i] === 2 ? -1 : 0; break;
     case 'kneel': a.h = Math.max(6, Math.round(U * .75)) + (br ? 0 : big || k === 'schleim' ? -2 : -1); a.low = 1; a.br = br; break;

@@ -23,10 +23,10 @@ Die Apps sind nicht signiert, deshalb fragt das System beim ersten Start nach:
 
 ## Funktionen
 
-- 534 Vorlagen, 43 Arten, Randomizer mit Schlössern und Seed
+- 539 Vorlagen, 43 Arten, Randomizer mit Schlössern und Seed
 - Drei Stile: Comic, Real mit natürlichen Proportionen und Manga mit großen Augen und gezackten Haaren
-- Kleidung und Zubehör frei kombinierbar: 30 Oberteile, 18 Unterteile, 35 Frisuren, Schmuck, Strümpfe, Ohren, Hörner, Schweife, Flügel, Augenfarben
-- Laufen, Schießen, Knien, Krabbeln, Springen, Sterben, Leiter, dazu Treffer, Fallen, Nahkampf, Werfen
+- Kleidung und Zubehör frei kombinierbar: 31 Oberteile, 18 Unterteile, 35 Frisuren, Schmuck, Strümpfe, Ohren, Hörner, Schweife, Flügel, Augenfarben
+- Laufen, Schießen, Knien, Krabbeln, Springen, Sterben, Leiter, dazu Gehen, Treffer, Fallen, Nahkampf, Werfen
 - 15 Kampfbewegungen für Karate- und Prügelspiele
 - 22 Explosionen und Effekte
 - 16x16, 32x32, 48x48, 64x64 und C64-Sprites in 24x21, je 2, 4 oder 8 Phasen
