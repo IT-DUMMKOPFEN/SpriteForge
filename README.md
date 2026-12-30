@@ -43,7 +43,7 @@ Node, Rust und die [Tauri-Voraussetzungen](https://v2.tauri.app/start/prerequisi
 
 Nur die HTML-Datei: `npm run html`. Tests: `npm test`, gründlich mit `npm run test:alles` (einige Minuten).
 
-GitHub Actions baut bei jedem Push auf `main` alle drei Systeme. Ein Tag wie `v0.9.0` legt zusätzlich ein Release an.
+GitHub Actions baut bei jedem Push auf `main` alle drei Systeme. Ein Tag wie `v0.10.0` legt zusätzlich ein Release an.
 
 ## Aufbau
 
@@ -51,6 +51,7 @@ GitHub Actions baut bei jedem Push auf `main` alle drei Systeme. Ein Tag wie `v0
 - `ui/real.js` realer Stil und Manga: Skelett, Posen, Köpfe, Kleidung
 - `ui/fx.js` Explosionen
 - `ui/wesen.js` Tiere, Monster und kleine Roboter
+- `ui/palettes.js` 84 feste Paletten, Urheber siehe [PALETTEN.md](PALETTEN.md)
 - `ui/presets.js` Vorlagen als kurze Liste
 - `ui/i18n.js`, `ui/app.js`, `ui/index.html`, `ui/style.css` Oberfläche
 - `src-tauri/` App-Hülle, `tools/` Tests, HTML- und Icon-Bau

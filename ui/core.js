@@ -75,8 +75,9 @@ function ramp(hex, colors, skin) {
   const base = match(hex, colors, null, skin);
   if (colors[2] === '#813338' && colors.join() === PALETTES.c64.colors.join()) { const r = [C64_RAMP[base][0], base, C64_RAMP[base][1]]; rampCache.set(key, r); return r; }
   const q = lab(colors[base]);
-  let dark = nearest([q[0] * .72, q[1] * .9, q[2] * .9], colors, c => c[0] < q[0] - .04);
-  let light = nearest([q[0] + (1 - q[0]) * .42, q[1] * .85, q[2] * .85], colors, c => c[0] > q[0] + .04 && c[0] < q[0] + .4 && (Math.hypot(q[1], q[2]) > .025 || Math.hypot(c[1], c[2]) < .04)); // Schwarz und Grau leuchten nie farbig auf
+  const qc = Math.hypot(q[1], q[2]), kin = c => { const cc = Math.hypot(c[1], c[2]); return qc < .06 || cc < .045 || (q[1] * c[1] + q[2] * c[2]) / (qc * cc) > .3; }; // Schatten bleibt im Farbton, Gruen wird nicht orange
+  let dark = nearest([q[0] * .72, q[1] * .9, q[2] * .9], colors, c => c[0] < q[0] - .04 && kin(c));
+  let light = nearest([q[0] + (1 - q[0]) * .42, q[1] * .85, q[2] * .85], colors, c => c[0] > q[0] + .04 && c[0] < q[0] + .4 && kin(c) && (Math.hypot(q[1], q[2]) > .025 || Math.hypot(c[1], c[2]) < .04)); // Schwarz und Grau leuchten nie farbig auf
   if (dark < 0) dark = base; if (light < 0) light = base;
   const r = [dark, base, light]; rampCache.set(key, r); return r;
 }
@@ -1194,7 +1195,9 @@ function autoPal(c) {
   add(o.skin, .46); if (topOn) { add(o.top, 1.4); add(o.top, .36); } if (hairy) add(o.hair, 1.4); if (low) { add(o.bottom, 1.35); add(o.bottom, .34); } add('#c03030', 1); add(o.accent, .6); add(o.shoes, .55); add(o.weapon, .6); add(o.weapon, 1.4); for (const h of ['#5a5a66', '#a0a0ac', '#6a4226']) add(h, 1); while (out.length < 16) out.push('#000000'); autoMemo.set(key, out); return out;
 }
 const ownPal = c => { const n = depthOf(c), o = c.ownPalette.slice(0, n); while (o.length < n) o.push('#000000'); return o; };
-const colorsOf = c => { const d = depthOf(c); return c.palette === 'own' ? ownPal(c) : c.palette === 'auto' || !palFor(c.palette, d) ? autoPal(c) : palFor(c.palette, d); };
+// Feste Paletten aus palettes.js: gelten fuer alle Figuren, solange c.fix an ist
+const FIXPAL = { 16: [], 32: [], 64: [] }, FIXGROUPS = {}, fixedPal = c => c.fix && c.mode === 'color' ? FIXPAL[depthOf(c)].find(p => p.id === (c.fixed || {})[depthOf(c)]) || FIXPAL[depthOf(c)][0] : null;
+const colorsOf = c => { const d = depthOf(c), f = fixedPal(c); if (f) return f.colors; return c.palette === 'own' ? ownPal(c) : c.palette === 'auto' || !palFor(c.palette, d) ? autoPal(c) : palFor(c.palette, d); };
 // Tonleiter eines Teils fuer 32 und 64 Farben: v = Licht von etwa -2 bis 2
 const fineMemo = new Map();
 function fine(hex, cols, v, d) {
@@ -1504,7 +1507,7 @@ function zip(files) { // unkomprimiert, reicht fuer die kleinen Dateien
 const DEF = {
   kind: 'mensch', sex: 'm', size: 'gross', build: 'normal', age: 'erwachsen', brust: 'normal', hair: 'kurz', face: 'normal', hat: 'keine', top: 'kurz', bottom: 'hose', weapon: 'pistole', wurf: 'stein', back: 'keiner', brille: 'keine', schuh: 'schuhe', hand: 'keine', auge: 'braun', ohr: 'normal', schweif: 'keiner', schmuck: 'keiner', bein: 'keine',
   colors: { skin: '#e8b08a', hair: '#5a3a1a', top: '#3a6ad8', bottom: '#3a3a6a', shoes: '#4a2f1c', hat: '#8a5a2a', accent: '#f0c840', weapon: '#8a8a96' },
-  mode: 'color', style: '16', outline: true, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', fall: 'ruecken', sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
+  mode: 'color', style: '16', outline: true, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', fall: 'ruecken', fix: false, fixed: { 16: 'sweetie-16', 32: 'endesga-32', 64: 'resurrect-64' }, sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
 };
 const P_ = (group, name, o, colors) => ({ group, name, o, colors });
 const PRESETS = [
@@ -1641,6 +1644,6 @@ function randomize(cur, seed, locks, group) {
 }
 
 const hasBust = c => c.sex === 'w' && c.age !== 'jung' && c.size !== 'klein' && !isCreature(c.kind) && !['roboter', 'skelett'].includes(c.kind);
-const api = { hasBust, NEU, TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, resOf, field, isC64, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, ROWS: ROWS.concat(FXROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
+const api = { FIXPAL, FIXGROUPS, fixedPal, setFixed: (l, g) => { Object.assign(FIXPAL, l); Object.assign(FIXGROUPS, g); memoKey = ''; }, hasBust, NEU, TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, resOf, field, isC64, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, ROWS: ROWS.concat(FXROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Forge = api;
 })(typeof window !== 'undefined' ? window : globalThis);

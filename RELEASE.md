@@ -1,3 +1,9 @@
+**Neu in 0.10**
+
+- Feste Palette für alle Figuren: einschalten, Palette wählen, sie bleibt bei Vorlagen, Würfeln und Stilwechsel erhalten
+- 84 Paletten aus der Lospec Palette List: 27 mit 16, 29 mit 32 und 28 mit 64 Farben, von kräftig über Neon und Pastell bis zu Klassikern (Urheber in PALETTEN.md)
+- Schattentöne bleiben bei kleinen Paletten im Farbton des Teils
+
 **Neu in 0.9**
 
 - Comic-Stil komplett neu gezeichnet: große Köpfe in Dreiviertelansicht mit zwei Augen, Brauen und Ohren, kräftige Körper mit gut sichtbaren Händen, klare Flächen, dunkler Umriss
