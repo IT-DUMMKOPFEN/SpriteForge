@@ -28,6 +28,7 @@ Asymmetrisch=Asymmetric
 Zwei Dutts=Two buns
 Seitlicher Zopf=Side ponytail
 Flechtkranz=Braided crown
+Brust=Bust
 Zerberus=Cerberus
 Mantikor=Manticore
 Hydra=Hydra

@@ -14,9 +14,9 @@ const chk0=c=>{const L=F.outColors(c).length;for(const r of F.rowsFor(c))for(let
 (async()=>{
 for(const mode in F.MODES)for(const phases of[2,4,8]){const o={mode,phases,extras:true,objects:true,shadow:phases!==4,rim:phases===2,fight:phases===8};
  if(o.shadow&&!F.canShadow({mode}))o.shadow=false;
- const all=process.argv.includes('alles'),k=Object.keys(F.MODES).indexOf(mode)+phases/2;for(const [i,p] of F.PRESETS.entries())if(all||(i+k)%11===0)chk({...F.preset(p),...o});for(let s=1;s<=(all?60:10);s++)chk({...F.randomize(F.DEF,s,{},s%2?'alle':'tiere'),...o});}
+ const all=process.argv.includes('alles'),k=Object.keys(F.MODES).indexOf(mode)+phases/2;for(const [i,p] of F.PRESETS.entries())if(all||(i+k)%23===0)chk({...F.preset(p),...o});for(let s=1;s<=(all?60:5);s++)chk({...F.randomize(F.DEF,s,{},s%2?'alle':'tiere'),...o});}
 for(const mode in F.MODES)for(const ph of[2,4,8]){const c={...F.preset(F.PRESETS[1]),mode,phases:ph},{w,h}=F.field(c),b=Buffer.from(await F.png(F.sheet(c,{})));assert.equal(b.readUInt32BE(16),ph*w);assert.equal(b.readUInt32BE(20),21*h);}
-for(const res of[32,48,64])for(const mode of['bit','dither','color'])for(const [i,p] of F.PRESETS.entries())if((i+res)%(process.argv.includes('alles')?3:19)===0)chk({...F.preset(p),mode,res,phases:[2,4,8][i/3%3|0],extras:true,objects:true,shadow:mode!=='color'&&i%2===0,rim:i%4===0,outline:i%2===1,style:i%5?'16':'8'});
+for(const res of[32,48,64])for(const mode of['bit','dither','color'])for(const [i,p] of F.PRESETS.entries())if((i+res)%(process.argv.includes('alles')?3:37)===0)chk({...F.preset(p),mode,res,phases:[2,4,8][i/3%3|0],extras:true,objects:true,shadow:mode!=='color'&&i%2===0,rim:i%4===0,outline:i%2===1,style:i%5?'16':'8'});
 for(const res of[32,48,64]){const c={...F.preset(F.PRESETS[1]),res},b=Buffer.from(await F.png(F.sheet(c,{})));assert.equal(b.readUInt32BE(16),8*res);assert.equal(b.readUInt32BE(20),21*res);}
 for(const [i,p] of F.PRESETS.entries())if(process.argv.includes('alles')||i%4===0){const ms=Object.keys(F.MODES),mode=ms[(i/4|0)%6],res=[16,32,48,64][(i>>1)%4];chk({...F.preset(p),look:'real',palette:i%2?'auto':'c64',mode,res,phases:[8,4,2][i%3],extras:true,fight:true,objects:false,shadow:F.canShadow({mode})&&i%4===1,rim:i%8===1});}
 for(const [i,p] of F.PRESETS.entries())if(process.argv.includes('alles')||i%5===0){const ms=Object.keys(F.MODES),mode=ms[(i/5|0)%6],res=[64,48,32,16][(i>>1)%4];chk({...F.preset(p),look:'manga',palette:i%2?'auto':'c64',mode,res,phases:[2,8,4][i%3],extras:true,fight:true,objects:false,outline:i%3>0,shadow:F.canShadow({mode})&&i%4===1,rim:i%8===1});}
@@ -29,6 +29,9 @@ for(const depth of[32,64])chk0({...F.DEF,sheet:'fx',mode:'color',depth,res:64});
  X.forEach((kind,i)=>{for(const face of Object.keys(F.facesOf(kind)))for(const look of['real','manga'])for(const [j,res] of[16,32,48,64].entries())chk0({...F.DEF,kind,face,look,res,size:['klein','mittel','gross'][(i+j)%3],palette:'auto',depth:[16,32,64][j%3],phases:4,extras:true,fight:true,outline:look==='manga'});
   for(const mode of['bit','hires','hdither','multi'])chk({...F.DEF,kind,face:Object.keys(F.facesOf(kind))[0],look:F.NEU.includes(kind)?'comic':'real',mode,phases:4,extras:true,fight:true});});
  for(const k of F.NEU)assert(F.PRESETS.some(p=>p.o.kind===k),'keine Vorlage '+k);}
+// Brustgroesse wirkt nur bei erwachsenen Frauen in Mittel oder Gross
+for(const look of['comic','real','manga']){const g=o=>F.frame({...F.DEF,sex:'w',look,res:64,palette:'auto',weapon:'keine',...o},F.ROWS.find(r=>r.id==='idleR'),1,{}).join();const s=new Set(['klein','normal','gross'].map(brust=>g({brust})));assert.equal(s.size,3,'Brust '+look);
+ for(const o of[{age:'jung'},{size:'klein'},{sex:'m'}]){assert.equal(g({...o,brust:'klein'}),g({...o,brust:'gross'}));assert(!F.hasBust({...F.DEF,sex:'w',...o}));}}
 // Krabbeln: beide Einstellungen fuer Haare und Umhang ergeben andere Bilder, Stehen bleibt gleich
 for(const look of['comic','real','manga'])for(const o of[{hair:'mega'},{hair:'flechtpferd'},{hair:'zoepfe'},{back:'umhang'}]){const c={...F.DEF,look,res:64,palette:'auto',weapon:'keine',sex:'w',...o},g=(fall,id)=>F.frame({...c,fall},F.ROWS.find(r=>r.id===id),1,{}).join();assert.notEqual(g('ruecken','crawlR'),g('boden','crawlR'),look+JSON.stringify(o));assert.equal(g('ruecken','idleR'),g('boden','idleR'));}
 // Knappe Kleidung nie an jungen oder kleinen Menschen

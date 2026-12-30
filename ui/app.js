@@ -4,7 +4,7 @@
 const F = window.Forge, t = window.I18N.t, $ = id => document.getElementById(id);
 let FW = 16, FH = 16; // Ausgabefeld
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); kids.forEach(k => e.append(k)); return e; };
-const LABEL = { kind: 'Art', sex: 'Geschlecht', size: 'Größe', build: 'Körperbau', age: 'Alter', hair: 'Haare', face: 'Gesicht', hat: 'Kopfbedeckung', top: 'Oberteil', bottom: 'Unterteil', weapon: 'Waffe', wurf: 'Wurfobjekt', brille: 'Brille', schuh: 'Schuhe', hand: 'Hände', back: 'Rücken', auge: 'Augenfarbe', ohr: 'Ohren / Hörner', schweif: 'Schweif', schmuck: 'Hals und Schmuck', bein: 'Strümpfe' };
+const LABEL = { kind: 'Art', sex: 'Geschlecht', size: 'Größe', build: 'Körperbau', brust: 'Brust', age: 'Alter', hair: 'Haare', face: 'Gesicht', hat: 'Kopfbedeckung', top: 'Oberteil', bottom: 'Unterteil', weapon: 'Waffe', wurf: 'Wurfobjekt', brille: 'Brille', schuh: 'Schuhe', hand: 'Hände', back: 'Rücken', auge: 'Augenfarbe', ohr: 'Ohren / Hörner', schweif: 'Schweif', schmuck: 'Hals und Schmuck', bein: 'Strümpfe' };
 const UIMODES = { bit: F.MODES.bit, dither: F.MODES.dither, color: F.MODES.color, color32: '32 Farben', color64: '64 Farben', hires: F.MODES.hires, hdither: F.MODES.hdither, multi: F.MODES.multi };
 const setMode = k => change(() => { const c = st.c, m = /^color/.test(k) ? 'color' : k, d = +k.slice(5) || 16; c.mode = m; view.open = null; if (m !== 'color') return; if (c.palette === 'own' && c.ownPalette.length < d) { const o = c.ownPalette.slice(); for (const h of F.colorsOf({ ...c, depth: d, palette: 'auto' })) if (o.length < d && !o.includes(h)) o.push(h); while (o.length < d) o.push('#000000'); c.ownPalette = o; } c.depth = d; if (!F.palFor(c.palette, d)) c.palette = d > 16 || c.look !== 'comic' ? 'auto' : 'c64'; });
 const CLABEL = { skin: 'Haut / Körper', hair: 'Haare', top: 'Oberteil', bottom: 'Unterteil', shoes: 'Schuhe', hat: 'Kopfbedeckung', accent: 'Akzent', weapon: 'Waffe' };
@@ -38,11 +38,11 @@ const LOCK = ['<svg viewBox="0 0 16 16"><path d="M3.5 7.5h9v6h-9zM5.5 7.500V5a2.
 function lock(key, name) { const on = !!st.locks[key], b = el('button', { className: 'lock', title: t(on ? 'Wird beim Würfeln behalten' : 'Beim Würfeln behalten'), innerHTML: LOCK[+on], onclick: () => change(() => { on ? delete st.locks[key] : st.locks[key] = true; }) }); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', name + ': ' + t('festhalten')); return b; }
 const dropEdits = () => { const had = Object.keys(st.edits).length; st.edits = {}; return had; };
 const uses = k => {
-  const kd = st.c.kind; if (['kind', 'size', 'face'].includes(k)) return true; if (F.isCreature(kd)) return kd === 'minibot' && k === 'weapon' || k === 'wurf' || k === 'auge' && !['roboter'].includes(kd) && (st.c.look === 'manga' || F.NEU.includes(kd) && st.c.look === 'comic');
+  const kd = st.c.kind; if (['kind', 'size', 'face'].includes(k)) return true; if (k === 'brust') return F.hasBust(st.c); if (F.isCreature(kd)) return kd === 'minibot' && k === 'weapon' || k === 'wurf' || k === 'auge' && !['roboter'].includes(kd) && st.c.look !== 'real';
   if (k === 'brille') return F.GLASS_KINDS.includes(kd); if (k === 'hair') return ['mensch', 'goblin', 'monster', 'tier'].includes(kd); if (k === 'age' || k === 'auge') return kd === 'mensch' || k === 'auge' && kd === 'goblin'; if (kd === 'roboter' && ['ohr', 'schweif', 'bein'].includes(k)) return false; return true;
 };
 
-const setLook = k => change(() => { st.c.look = k; if (k !== 'comic' && st.c.palette === 'c64') st.c.palette = 'auto'; if (k === 'comic' && st.c.palette === 'auto' && F.depthOf(st.c) === 16) st.c.palette = 'c64'; if (k === 'manga') st.c.outline = true; });
+const setLook = k => change(() => { st.c.look = k; if (k !== 'comic' && st.c.palette === 'c64') st.c.palette = 'auto'; if (k === 'comic' && st.c.palette === 'auto' && F.depthOf(st.c) === 16) st.c.palette = 'c64'; if (k !== 'real') st.c.outline = true; });
 function figure() {
   const box = $('figure'); box.replaceChildren();
   for (const k of F.FIG) {

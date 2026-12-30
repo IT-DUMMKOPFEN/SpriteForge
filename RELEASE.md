@@ -1,3 +1,10 @@
+**Neu in 0.9**
+
+- Comic-Stil komplett neu gezeichnet: große Köpfe in Dreiviertelansicht mit zwei Augen, Brauen und Ohren, kräftige Körper mit gut sichtbaren Händen, klare Flächen, dunkler Umriss
+- Alle Bewegungen, Kleider, Frisuren, Tiere und Monster gibt es im neuen Comic-Stil; kleine Tiere in 16x16 und als C64-Sprite bleiben von Hand gesetzt
+- Brustgröße klein, normal oder groß bei erwachsenen Frauen
+- Handarbeit aus dem Pixel-Editor am alten Comic-Stil wird im neuen nicht angezeigt, sie bleibt in der Projektdatei erhalten
+
 **Neu in 0.8**
 
 - Tiere, Monster, kleine Aliens und kleine Roboter gibt es jetzt auch im Real- und Manga-Stil

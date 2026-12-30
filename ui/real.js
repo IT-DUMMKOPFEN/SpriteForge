@@ -34,15 +34,17 @@ class Pic {
 }
 
 /* ---------- Koerper ---------- */
+// Brustgroesse ist nur bei erwachsenen Figuren waehlbar, junge und kleine bleiben flach
+const bust = c => c.sex !== 'w' ? 0 : c.age === 'jung' || c.size === 'klein' ? .5 : { klein: .6, normal: 1, gross: 1.5 }[c.brust] || 1;
 function body(c, tiny) {
   const w = c.sex === 'w', kind = c.kind, b = { schlank: .84, normal: 1, muskel: 1.17, maechtig: 1.38 }[c.build] * (w ? .88 : 1), hatUp = F.headUp(c);
   let s = { gross: 1, mittel: .84, klein: .64 }[c.size], head = { gross: 1, mittel: .95, klein: .86 }[c.size]; if (c.age === 'jung') { s *= .88; }
   if (kind === 'goblin') { head *= 1.14; s *= .95; } if (kind === 'alien') head *= 1.12; if (kind === 'monster') head *= 1.12;
   if (hatUp > 1 && c.size === 'gross') s *= hatUp > 3 ? .85 : hatUp > 2 ? .9 : .94;
-  const mg = c.look === 'manga'; if (mg) { head *= tiny ? 1.95 : 1.74; s *= (tiny ? .78 : .86) * (hatUp > 3 ? .93 : hatUp > 1 ? .96 : 1); } const L = mg && !tiny ? 1.06 : 1, slim = mg ? .84 : 1;
+  const cm = c.look === 'comic', mg = cm || c.look === 'manga'; if (cm) { head *= tiny ? 2.72 : 2.46; s *= (tiny ? 1 : .96) * (hatUp > 3 ? .9 : hatUp > 1 ? .94 : 1); if (hatUp > 3) head *= .84; else if (hatUp > 2) head *= .9; else if (hatUp > 1) head *= .95; } else if (mg) { head *= tiny ? 1.95 : 1.74; s *= (tiny ? .78 : .86) * (hatUp > 3 ? .93 : hatUp > 1 ? .96 : 1); } const L = cm ? tiny ? .56 : .62 : mg && !tiny ? 1.06 : 1, slim = cm ? tiny ? 1.4 : 1.22 : mg ? .84 : 1;
   const thin = kind === 'skelett' ? .5 : 1, bw = b * s * slim;
-  return { w, s, b, head, kind, thin, mg, tiny, neck: (mg ? 2.5 : 1.9) * s, spine: 17 * s * (mg ? .94 : 1) * (b > 1.3 ? 1.04 : 1), thigh: 14.2 * s * L, shin: 13.4 * s * L, up: 10 * s, fo: 8.9 * s, foot: 5.4 * s * (w ? .9 : 1), ank: 1.7 * s,
-    rTh: [4.1 * bw * (w ? 1.1 : 1), 2.7 * bw], rSh: [2.5 * bw, 1.55 * bw], rUp: [2.35 * bw, 1.8 * bw], rFo: [1.9 * bw, 1.2 * bw], rHa: 1.75 * s * Math.min(b, 1.2), chest: 5.9 * s * mix(1, b, .85) * (w ? .92 : 1), waist: 4.3 * s * mix(1, b, .6) * (w ? .8 : 1) * (mg ? .88 : 1), hip: 4.7 * s * mix(1, b, .5) * (w ? 1.12 : 1), sh: s * mix(1, b, .8) * (w ? .88 : 1), rNe: 1.85 * bw * (mg ? .82 : 1) };
+  return { w, s, b, head, kind, thin, mg, cm, tiny, bust: bust(c), neck: (cm ? .9 : mg ? 2.5 : 1.9) * s, spine: 17 * s * (cm ? .76 : mg ? .94 : 1) * (b > 1.3 ? 1.04 : 1), thigh: 14.2 * s * L, shin: 13.4 * s * L, up: 10 * s * (cm ? .7 : 1), fo: 8.9 * s * (cm ? .66 : 1), foot: 5.4 * s * (w ? .9 : 1) * (cm ? 1.12 : 1), ank: 1.7 * s,
+    rTh: [4.1 * bw * (w ? 1.1 : 1), 2.7 * bw], rSh: [2.5 * bw, 1.55 * bw], rUp: [2.35 * bw, 1.8 * bw], rFo: [1.9 * bw, 1.2 * bw], rHa: 1.75 * s * Math.min(b, 1.2) * (cm ? tiny ? 1.6 : 1.35 : 1), chest: 5.9 * s * (cm ? 1.08 : 1) * mix(1, b, .85) * (w ? .92 : 1), waist: 4.3 * s * (cm ? 1.22 : 1) * mix(1, b, .6) * (w ? .8 : 1) * (mg ? .88 : 1), hip: 4.7 * s * (cm ? 1.1 : 1) * mix(1, b, .5) * (w ? 1.12 : 1), sh: s * mix(1, b, .8) * (w ? .88 : 1) * (cm ? tiny ? 1.4 : 1.16 : 1), rNe: 1.85 * bw * (mg ? .82 : 1) };
 }
 
 /* ---------- Posen: Winkel in Grad, 0 = haengt nach unten, + = nach vorn ----------
@@ -121,6 +123,7 @@ function solve(c, B, q) {
   if (armed && !q.aim && !q.swing) { if (TWO.includes(c.weapon)) { q.nS = 14; q.nE = 62; q.fS = 34; q.fE = 52; q.wa = 8; } else if ([...MELEE, 'bogen'].includes(c.weapon)) { q.nS = q.nS * .35 + 16; q.nE = 62; q.wa = ['stab', 'speer', 'sense', 'besen'].includes(c.weapon) ? 86 : c.weapon === 'bogen' ? 0 : 66; } else { q.nS = 18; q.nE = 58; q.wa = 6; } }
   if (q.aim && !TWO.includes(c.weapon) && c.weapon !== 'keine') { q.fS = q.fS * .2 + 4; q.fE = 40; }
   if (c.age === 'alt') { q.sp += 9; q.ch += 6; q.nk -= 9; } if (c.kind === 'affe' || c.kind === 'monster' || c.build === 'maechtig' && c.kind !== 'mensch') { q.sp += 6; q.ch += 6; q.nk -= 9; }
+  if (B.cm && armed && !q.aim && !q.swing) { if (['stab', 'speer', 'sense', 'besen'].includes(c.weapon)) q.wa = 84; else if (MELEE.includes(c.weapon)) q.wa = 40; if ([...MELEE, 'bogen'].includes(c.weapon)) { q.nS = q.nS * .6 + 24; q.nE = 48; } }
   const r = q.rot, U = a => [sin(a + r), -cos(a + r)], dir = a => [sin(a - r), cos(a - r)], add = (a, d, l) => [a[0] + d[0] * l, a[1] + d[1] * l], lift = q.br * .9 * B.s * (B.amp || 1);
   const X = 27 + q.x; J.P = [X, 0]; const u1 = U(q.sp), u2 = U(q.sp + q.ch), f1 = [cos(q.sp + r), sin(q.sp + r)], f2 = [cos(q.sp + q.ch + r), sin(q.sp + q.ch + r)]; Object.assign(J, { u1, u2, f1, f2, ang: q.sp + q.ch + r, ang1: q.sp + r });
   J.W = add(J.P, u1, B.spine * .42); J.C = add(J.W, u2, B.spine * .58 + lift * .7); J.chest = add(J.W, u2, B.spine * .3 + lift * .5);
@@ -162,9 +165,10 @@ function head(g, c, B, J, q, rear) {
   else if (kd === 'monster') { E(H, S, -.5, -.8, 4.5, 4.4); E(H, S, 2.2, 1.8, 3.3, 2.7, 6); }
   else if (kd === 'tier') { E(H, S, -.4, -.9, 4.4, 4.3); if (!back) E(H, S, f === 'katze' ? 2.6 : 3.6, 1.5, f === 'katze' ? 2.1 : 3.3, f === 'echse' ? 1.7 : 1.9, 6); }
   else if (kd === 'affe') { E(H, S, -.6, -1, 4.6, 4.4); if (!back) { E(H, M.ACCENT, 1.9, -.6, 2.3, 2.5); E(H, M.ACCENT, 2.4, 2, 2.7, 2.1); } }
+  else if (B.cm) { E(H, S, -.2, -.9, 4.6, 4.3); if (!back) g.poly(H, S, [at(-3.9, 0), at(4.35, -1), at(4.5, 1.6), at(4, 3.2), at(2.6, 4), at(-.6, 3.9), at(-2.6, 3), at(-3.6, 1.4)]); else E(H, S, 0, .8, 4, 3.2); }
   else if (B.mg) { E(H, S, -.3, -1.1, 4.3, 4.1); if (!back) g.poly(H, S, [at(-3.4, 0), at(4.1, -.6), at(4.15, 1.5), at(w ? 3.3 : 3.4, 3), at(2.1, w ? 4.2 : 4.6), at(1.2, w ? 4.2 : 4.6), at(-1.5, w ? 2.7 : 3.4)]); }
   else { E(H, S, -.35, -1.15, 4.05 * (kd === 'goblin' ? 1.1 : 1), 4.1); E(H, S, w ? 1 : .95, 1.75, w ? 2.55 : 2.95, w ? 2.95 : 3.15, w ? 14 : 8); if (!w && !back) E(H, S, 2, 3.4, 1.75, 1.3); }
-  const human = kd === 'mensch' || kd === 'goblin'; if (!back && B.mg && human) mangaFace(g, c, B, J, q, at, E, C, dot, h);
+  const human = kd === 'mensch' || kd === 'goblin'; if (!back && B.mg && human) (B.cm ? comicFace : mangaFace)(g, c, B, J, q, at, E, C, dot, h);
   else if (!back) {
     const eyeX = kd === 'tier' ? 1.7 : 2.05, eyeY = -.35;
     if (kd === 'mensch' || kd === 'goblin') { // Nase, Ohr
@@ -198,6 +202,23 @@ function head(g, c, B, J, q, rear) {
   }
   hair(g, c, B, J, q, rear, at, E, C, h, strand); ears(g, c, B, J, rear, at, E, C, h); if (c.schmuck === 'ohrringe' && kd !== 'roboter') { dot(M.FX, B.mg ? -1.5 : -1.1, B.mg ? 2.9 : 2.1, .9, 1.3, .8); } if (!back && !B.mg) glasses(g, c, at, E, C, dot, h, hurt); hats(g, c, B, J, q, rear, at, E, C, h);
 }
+/* ---------- Comic-Kopf: Dreiviertelansicht mit zwei Augen, kraeftigen Brauen und Ohr ---------- */
+function comicFace(g, c, B, J, q, at, E, C, dot, h) {
+  const S = M.SKIN, H = P.HEAD, f = c.face, D = M.DARK, w = B.w, shut = q.hurt || q.dead, gob = c.kind === 'goblin', one = f === 'einauge' || f === 'zyklop', on = { over: [H] }, big = g.N > 40, y0 = .75;
+  if (gob) { if (!c.ohr || c.ohr === 'normal') { C(P.HAT, S, -2.4, .6, 1.7, -8, -2.2, .2); C(P.HAT, S, -2.8, .5, .7, -6, -1.2, .2, { add: -1.4 }); } if (f === 'nase') C(H, S, 2.4, 1.6, 1, 6.6, 2.6, 1); } else { E(H, S, -2.4, 1.1, 1.15, 1.45, 0, { add: -.1 }); if (big) dot(0, -2.3, 1.2, .5, 1, -1.5, [S]); }
+  const spot = one ? [[2.2, y0, 2]] : [[.75, y0, 1], [3.35, y0, 0]]; if (shut) for (const [x, y] of spot) C(H, D, x - .6, y + .3, .24, x + .6, y + .3, .24, on); else g.eyes = spot.map(([x, y, k]) => ({ p: at(x, y), k }));
+  const hard = ['streng', 'boese', 'narbe', 'bemalt', 'hauer', 'cyborg'].includes(f), loud = q.fx || q.hit || q.slash, tilt = hard || loud || q.weapon && !w ? .35 : f === 'freundlich' || w ? -.12 : .08;
+  if (g.N > 28 && !one) { const b = gob ? S : M.HAIR, o = gob ? { over: [H], add: -1.3 } : { over: [H], add: -.5 }, r = (w ? .2 : .34) + (c.kind === 'goblin' ? .1 : 0), y = -.75; C(H, b, -.2, y - tilt, r, 1.6, y + tilt, r, o); C(H, b, 2.7, y + tilt, r, 4, y - tilt, r, o); }
+  if (big && !(gob && f === 'nase')) dot(0, 2.3, 1.7, .5, .6, -1, [S]);
+  if (shut) E(H, D, 2.1, 2.9, .5, .45); else if (loud) { E(H, D, 2.1, 2.8, 1, .7); if (big) E(H, M.RED, 2.2, 3.1, .6, .35); } else if (f === 'freundlich' || f === 'grinsen') { C(H, D, 1.2, 2.5, .2, 1.8, 2.9, .2); C(H, D, 1.8, 2.9, .2, 2.7, 2.8, .2); C(H, D, 2.7, 2.8, .2, 3.1, 2.4, .2); } else if (w && !gob) dot(M.RED, 2.1, 2.7, .9, .4, -.2, [S]); else dot(0, 2.1, 2.7, 1.4, .4, -2, [S]);
+  if (w && big && !gob && !shut) dot(M.RED, -.4, 2, .7, .4, 1.5, [S]);
+  if (gob && f !== 'nase' && !shut) for (const x of [1.2, 3]) dot(M.WHITE, x, 2.3, .6, .9);
+  if (f === 'narbe') C(H, M.RED, -.2, -1.6, .22, .2, 2.4, .22, on); if (f === 'bemalt') for (const y of [1.7, 2.5]) { C(H, M.RED, -1.2, y, .26, .3, y + .1, .26, on); C(H, M.RED, 3.4, y + .1, .26, 4.2, y, .26, on); } if (f === 'sommer') for (const [x, y] of [[-.3, 1.9], [.4, 2.2], [3.3, 2], [1.4, 1.8]]) dot(0, x, y, .4, .4, -1.2, [S]);
+  if (c.age === 'alt' && big) { dot(0, .3, 2, .9, .3, -1.1, [S]); dot(0, 1.8, -1.9, 2, .3, -1.1, [S]); }
+  if (f === 'zombie') { dot(M.RED, -.8, 2, 1.2, .8); C(H, D, .2, 2.9, .2, 1.4, 3.3, .2); } if (f === 'cyborg') { E(H, M.WEAPON, -.5, 0, 2.3, 2.5, 0, on); dot(M.RED, .6, .7, 1.2, 1.2, 1); if (g.eyes) g.eyes = g.eyes.filter(e => !e.k); } if (f === 'dreitage') E(H, S, 1, 3.4, 3.6, 1.7, 0, { over: [H], add: -.75 }); if (f === 'maske') E(H, M.ACCENT, .9, 3.2, 5, 1.9, 0, on);
+  if (f === 'vollbart' || f === 'bart') { g.poly(H, M.HAIR, [at(-2.6, .8), at(-1.4, 1.9), at(.6, 2), at(3.6, 1.8), at(4.5, 1.2), at(4.2, 4), at(2.8, 5.8), at(.8, 6), at(-1.4, 4.6)]); C(H, D, 1.5, 2.9, .24, 2.8, 2.9, .24); } if (f === 'kinnbart') { E(H, M.HAIR, 2.1, 4, 1.5, 1.2); C(H, M.HAIR, .9, 2.2, .3, 3.2, 2.2, .3, on); } if (f === 'schnurrbart') { C(H, M.HAIR, .5, 2.6, .35, 2, 2, .5); C(H, M.HAIR, 2, 2, .5, 3.7, 2.5, .35); }
+  const t = c.brille; if (t && t !== 'keine') { const A = M.ACCENT; if (t === 'stirn') { C(P.HAT, M.WEAPON, -4.4, -2.4, .5, 0, -2.9, .5); for (const x of [.8, 3.2]) E(P.HAT, A, x, -2.9, 1.3, 1.1); } else if (t === 'sonnen') { E(H, D, .7, .8, 1.5, 1.2); E(H, D, 3.4, .8, 1.1, 1.2); C(H, D, -2.4, .4, .28, 3.6, .3, .28); dot(M.WHITE, .3, .4, .7, .4); g.eyes = null; } else if (t === 'cyber') { C(H, M.WEAPON, -1.4, .7, 1.3, 4.2, .7, 1.3); C(H, A, -.4, .7, .7, 4.3, .7, .7, { add: 1 }); g.eyes = null; } else if (t === 'drei') { C(H, M.WHITE, -.8, .7, 1.4, 4, .7, 1.4); E(H, M.RED, .7, .7, 1.1, 1); E(H, M.BLUE, 3.3, .7, .9, 1); g.eyes = null; } else if (t === 'klappe') { C(H, D, -3.6, -2.4, .28, 4, .2, .28, on); E(H, D, .7, .8, 1.4, 1.4); if (g.eyes) g.eyes = g.eyes.filter(e => !e.k); } else { const m = t === 'brille' ? D : t === 'monokel' ? M.FX : t === 'schutz' ? M.WEAPON : A, ring = (x, r) => g.ell(H, m, at(x, y0), r * h, 1.45 * h, 0, { over: [H], clip: (X, Y) => (X / (r - .42) / h) ** 2 + (Y / 1.03 / h) ** 2 > 1 }); ring(.75, 1.5); if (t !== 'monokel') { ring(3.35, 1.15); C(H, m, -2.4, .4, .2, -.7, .5, .2, on); } } }
+}
 /* ---------- Manga-Kopf ---------- */
 function mangaFace(g, c, B, J, q, at, E, C, dot, h) {
   const S = M.SKIN, H = P.HEAD, f = c.face, D = M.DARK, w = B.w, tilt = Math.abs(((J.ha % 360) + 540) % 360 - 180) > 42, shut = q.hurt || q.dead || tilt, gob = c.kind === 'goblin', one = f === 'einauge';
@@ -221,15 +242,23 @@ const EYE = {
   2: { 1: ['K', 'p', 'i'], 0: ['K', 'p', 'i'], 2: ['KK', 'wp', 'wi'] },
   1: { 1: ['K', 'K'], 0: ['K', 'K'], 2: ['K', 'K'] }
 };
+// Comic-Augen: hoch und dunkel mit Lichtpunkt, unten schimmert die Augenfarbe
+const EYE_C = {
+  5: { 1: ['.pp', '.lp', 'Kpp', '.pi', '.ii'], 0: ['pp', 'lp', 'pp', 'ii', 'i.'], 2: ['wppw', 'wlpw', 'wppw', 'wiiw'] }, 4: { 1: ['pp', 'lp', 'pp', 'ii'], 0: ['pp', 'lp', 'pp', 'ii'], 2: ['wppw', 'wlpw', 'wppw', 'wiiw'] },
+  3: { 1: ['pp', 'lp', 'ii'], 0: ['pp', 'lp', 'ii'], 2: ['wpw', 'wpw', 'wiw'] }, 2: { 1: ['p', 'p'], 0: ['p', 'p'], 2: ['wp', 'wp'] }, 1: { 1: ['K', 'K'], 0: ['K', 'K'], 2: ['K', 'K'] }
+};
 function stampEyes(o, eyes, c, k, tiny) {
-  if (!eyes) return; const N = o.N, w = c.sex === 'w', lv = tiny ? 1 : N >= 62 ? w ? 5 : 4 : N >= 46 ? 3 : 2, hot = c.kind === 'goblin' || c.face === 'zombie', mat = { K: M.DARK, w: hot ? M.FX : M.WHITE, i: M.IRIS, p: M.DARK, l: M.WHITE };
+  if (!eyes) return; if (tiny && c.mode === 'multi' && eyes.length > 1) eyes = eyes.filter(e => e.k); const N = o.N, w = c.sex === 'w', lv = tiny ? 1 : N >= 62 ? w ? 5 : 4 : N >= 46 ? 3 : 2, hot = c.kind === 'goblin' || c.face === 'zombie', mat = { K: M.DARK, w: hot ? M.FX : M.WHITE, i: M.IRIS, p: M.DARK, l: M.WHITE };
   const put = (x, y, m, force) => { if (x < 0 || y < 0 || x >= N || y >= N) return; const i = y * N + x; if (o.p[i] !== P.HEAD || !(o.m[i] === M.SKIN || force && o.m[i] === M.HAIR)) return; o.m[i] = m; o.v[i] = 0; };
-  let last = -9; for (const e of eyes) { const g = EYE[lv][e.k], H = g.length, W = g[0].length; let x0 = Math.round(e.p[0] * k - W / 2), y0 = Math.round(e.p[1] * k - H / 2); if (tiny && !e.k && x0 <= last + 1) x0 = last + 2; last = x0; g.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '.') return; if (c.face === 'muede' && y === 1) ch = 'K'; put(x0 + x, y0 + y, mat[ch], y > 0 || lv > 3); })); if (e.g && lv > 1) for (let x = -1; x <= W; x++) put(x0 + x, y0 + H, e.g, 1); }
+  let last = -9; for (const e of eyes) { const g = (c.look === 'comic' ? EYE_C : EYE)[lv][e.k], H = g.length, W = g[0].length; let x0 = Math.round(e.p[0] * k - W / 2), y0 = Math.round(e.p[1] * k - H / 2); if (tiny && !e.k && x0 <= last + 1) x0 = last + 2; last = x0; g.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '.') return; if (c.face === 'muede' && y === 1) ch = 'K'; put(x0 + x, y0 + y, mat[ch], y > 0 || lv > 3); })); if (e.g && lv > 1) for (let x = -1; x <= W; x++) put(x0 + x, y0 + H, e.g, 1); }
 }
 // klare Flaechen wie in gezeichneten Serien: Licht, Grundton, ein harter Schatten; Haare behalten ein Glanzband
 function cel(o, c) {
   const soft = F.depthOf(c) > 16 ? .45 : .12; for (let i = 0; i < o.v.length; i++) { const m = o.m[i]; if (!m || m >= 9 && m <= 12) continue; const v = o.v[i], z = o.f[i] ? -.8 : m === M.HAIR ? v > .95 ? 1 : v < -.55 ? -.9 : 0 : v < -.62 ? -.95 : v > 1.12 && m !== M.SKIN ? .75 : 0; o.v[i] = z * (1 - soft) + Math.max(-1.6, Math.min(1.4, v)) * soft; } return o;
 }
+// Trennlinien: wo ein Koerperteil vor einem anderen liegt, bekommt der hintere eine dunkle Kante
+const plainTone = o => { for (let i = 0; i < o.v.length; i++) { const m = o.m[i], v = o.v[i]; o.v[i] = o.f[i] ? -.7 : m === M.SKIN ? 0 : m === M.HAIR || o.p[i] === P.HAT ? v < -1.1 ? -.6 : v > 1 ? .7 : 0 : v < -1.2 ? -.6 : 0; } return o; };
+function contour(o) { const { N, p, m, v } = o, dark = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (!m[i] || m[i] >= 9 && m[i] <= 12) continue; for (const j of [x ? i - 1 : i, x < N - 1 ? i + 1 : i, y ? i - N : i, y < N - 1 ? i + N : i]) if (m[j] && p[j] > p[i] && p[i] !== P.HEAD && p[i] !== P.HAT) { dark.push(i); break; } } for (const i of dark) v[i] = Math.min(v[i], -1.7); return o; }
 function mangaHair(g, c, B, J, q, at, E, C, h, covered) {
   const m = M.HAIR, H = P.HEAD, s = c.hair, w = B.w, long = ['lang', 'pony', 'mega', 'boden', 'wellen', 'wild', 'mittel', 'bob', 'vokuhila', 'seitzopf', 'asym', 'schwaenze', 'zoepfe'].includes(s);
   const shine = (u, v_, x, y) => { const X = (x - J.head[0]) / h, Y = (y - J.head[1]) / h, z = Y + 3 + Math.abs(((X * .8 + 40) % 1.6) - .8) * .9 + X * .12; return (Math.abs(z) < .62 && X > -4.4 && X < 3.4 ? 1.5 : 0) + Math.sin(X * 1.3 + Y * .4) * .12; }, t = { tex: shine };
@@ -274,7 +303,7 @@ function longHair(g, c, B, J, q, rear) { // hinter dem Kopf, vor dem Ruecken
   if (c.kind !== 'mensch' || COVER.includes(c.hat) && c.hat !== 'kapuze') return; const h = B.head, a = J.ha, at = (x, y) => [J.head[0] + (x * cos(a) - y * sin(a)) * h, J.head[1] + (x * sin(a) + y * cos(a)) * h], s = c.hair, k = h, A = P.HEAD, m = M.HAIR, x = rear ? 0 : -2.6, e = c.hat === 'keine' || c.hat === 'stirnband' || c.hat === 'krone' ? 0 : 1;
   const L = { mittel: [7, 3.4, 2.6], lang: [13, 3.5, 1.9], pony: [14, 3.5, 1.9], mega: [25, 3.8, 1.8], boden: [44, 4, 2.6], wellen: [17, 3.8, 2.4], wild: [13, 4.8, 2.4], vokuhila: [9, 2.8, 1.3], asym: [6, 3.2, 1.6] }[s];
   const four = q.crawl, down = four && c.fall === 'boden', path = four && !down ? onBack(J, B, 1.2) : null, hang = down ? { ...q, wind: 0 } : q;
-  if (L) { const p0 = down ? at(-1.4, 1.6) : at(x, .4), len = Math.min(L[0] * k, Math.max(6, V + 1.5 - L[2] * k - p0[1])), r0 = L[1] * k * (rear ? 1.25 : 1) * (four ? .8 : 1), r1 = L[2] * k * (four ? .7 : 1); if (path) strand2(g, A, m, [at(-1.5, -.6), at(-2.6, .4), ...path(at(-2.6, .6), Math.min(L[0] * k, 36), 10)], t => mix(r0, r1, t) * .8); else chain(g, A, m, p0, len, r0, r1, hang, { wave: s === 'wellen' ? 18 : 0 }); if (s === 'wild') for (let i = 0; i < 5; i++) g.cap(A, m, at(-3, -2 + i * 1.8), 1.3 * k, at(-7 - i % 2 * 1.4, -2.6 + i * 2.8), .2); }
+  if (L) { const p0 = down ? at(-1.4, 1.6) : at(x, .4), len = Math.min(L[0] * k * (B.cm && s !== 'boden' ? s === 'mega' ? .8 : .66 : 1), Math.max(6, V + 1.5 - L[2] * k - p0[1])), r0 = L[1] * k * (rear ? 1.25 : 1) * (four ? .8 : 1), r1 = L[2] * k * (four ? .7 : 1); if (path) strand2(g, A, m, [at(-1.5, -.6), at(-2.6, .4), ...path(at(-2.6, .6), Math.min(L[0] * k, 36), 10)], t => mix(r0, r1, t) * .8); else chain(g, A, m, p0, len, r0, r1, hang, { wave: s === 'wellen' ? 18 : 0 }); if (s === 'wild') for (let i = 0; i < 5; i++) g.cap(A, m, at(-3, -2 + i * 1.8), 1.3 * k, at(-7 - i % 2 * 1.4, -2.6 + i * 2.8), .2); }
   if (s === 'dread') for (let i = 0; i < 4; i++) { const b = at(x + 1.4 - i * 1.1, -.5 + i * .3); if (path) strand2(g, A, n => n % 3 === 1 ? M.ACCENT : m, [b, ...path(at(-2.6, .4 + i * .3), (15 - i) * k, 7).map(z => [z[0], z[1] - 1 + i * .8])], () => .85 * k, { tex: () => 0 }); else chain(g, A, n => n % 3 === 1 ? M.ACCENT : m, b, (15 - i) * k, .95 * k, .8 * k, { ...hang, ph: (q.ph || 0) + i }, { tex: () => 0 }); }
   const T = { zopf: [[-4, -.6], 12, 'glatt', 40, 1.7], pferd: [[-3.7, -3.6], 17, 'glatt', 84, 1.9], tiefpferd: [[-3.9, 1.4], 14, 'glatt', 24, 1.8], wellenpferd: [[-3.9, -1.8], 18, 'welle', 62, 2], krauspferd: [[-3.8, -2.6], 14, 'kraus', 76, 2], flechtpferd: [[-3.7, -3.6], 24, 'flecht', 80, 1.7], bubble: [[-3.8, -2.8], 21, 'bubble', 70, 1.9], langzopf: [[-3.6, 1.8], 25, 'flecht', 14, 1.6] }[s];
   if (T) { const p0 = rear ? at(0, T[0][1] * .7 + 1) : e ? at(-3.9, Math.max(1, T[0][1])) : at(...T[0]); pony(g, A, p0, Math.min(T[1] * k, Math.max(8, V + 3 - p0[1])), k, hang, { art: T[2], up: rear ? 0 : down ? 20 : e ? 24 : T[3], r: T[4], path: path && !rear ? path : null }); }
@@ -314,7 +343,7 @@ function hats(g, c, B, J, q, rear, at, E, C, h) {
   const T = c.hat, A = M.ACCENT, H = M.HAT, X = P.HAT; if (T === 'keine') return;
   const dome = (y, rx = 4.9, ry = 5, o) => E(X, H, -.35, -1.4, rx, ry, 0, { clip: (x, z) => z / h - 1.4 < y, ...o }), band = (y, m, r = .6, x0 = -4.9, x1 = 4.1) => C(X, m, x0, y + .3, r, x1, y - .1, r), brim = (y, a, b, r = .55, m = H) => C(X, m, a, y + .4, r, b, y, r), crown = (w0, w1, top, y, m = H) => g.poly(X, m, [at(-.3 - w0, y), at(-.3 + w0, y), at(-.3 + w1, top), at(-.3 - w1, top)], {});
   switch (T) {
-    case 'helm': dome(-.9, 5.2, 5.4); E(X, H, -2.4, .6, 2.7, 2.6, 0, { clip: x => x < .9 * h }); band(-1.4, A, .5, 1); break;
+    case 'helm': dome(-.9, 5.2, 5.4); if (rear) { E(X, H, -.35, -.2, 5.1, 4); break; } E(X, H, -2.4, .6, 2.7, 2.6, 0, { clip: x => x < .9 * h }); band(-1.4, A, .5, 1); break;
     case 'raumhelm': E(X, H, .1, -.4, 6.4, 6.3); if (!rear) { E(X, A, 2, -.6, 4.1, 3.9, 0, { add: .1 }); E(X, M.WHITE, 3.4, -2.6, 1, .7, 30); } C(X, H, -3, 5, 1.2, 3.4, 5, 1.2, { add: -.4 }); break;
     case 'ritter': E(X, H, .1, -.5, 5.2, 5.6); if (!rear) { C(X, M.DARK, .6, -.9, .55, 5, -.9, .55); for (let i = 0; i < 3; i++) C(X, M.DARK, 2 + i, 1.8, .25, 2 + i, 3.2, .25); } C(X, A, -1, -5.6, 1.3, -6, -6, 1.6); C(X, A, -6, -6, 1.6, -8.2, -2.4, .7); break;
     case 'wikinger': dome(-1.3, 5.1, 5.2); band(-1.6, A); for (const [x, z] of [[-2.6, -1], [2.6, 1]]) { C(X, M.WHITE, x, -4, 1.2, x + z * 2.6, -5.4, .9); C(X, M.WHITE, x + z * 2.6, -5.4, .9, x + z * 3, -8.4, .2); } break;
@@ -327,7 +356,7 @@ function hats(g, c, B, J, q, rear, at, E, C, h) {
     case 'krone': crown(4.3, 4.5, -5.2, -2.4); for (const x of [-4.2, -1.4, 1.2, 3.8]) C(X, H, x, -5, .9, x, -7.4, .3); E(X, A, 2, -3.6, .7, .7); break;
     case 'stirnband': band(-2.5, A, .75); C(X, A, -4.8, -1.8, .7, -8.4 + (q.wind ? -1 : 1), 1, .35); C(X, A, -4.8, -1.8, .6, -7 + (q.wind ? -2.4 : .8), 2.8, .3); break;
     case 'kapuze': E(X, H, -.9, -.8, 5.7, 6, 0, { clip: rear ? null : (x, y) => !(x / h > .9 && y / h > -2.7) }); C(X, H, -3.6, 3.6, 2.4, 1.4, 5.4, 1.5); if (!rear) C(X, H, 1.6, -5, .9, 3, -3.6, .7, { add: .4 }); break;
-    case 'bauhelm': dome(-1.8, 5.3, 5.5); C(X, A, -4, -4.6, .45, 3, -6, .45, { over: [X] }); brim(-2, -5.6, 7.4, .6); break;
+    case 'bauhelm': dome(-1.8, 5.3, 5.5); if (rear) { brim(-2, -5.8, 5.2, .6); break; } C(X, A, -4, -4.6, .45, 3, -6, .45, { over: [X] }); brim(-2, -5.6, 7.4, .6); break;
     case 'koch': crown(3.9, 4.2, -5.2, -2.4); E(X, H, -2.2, -7.4, 2.9, 2.6); E(X, H, 1.7, -7.6, 3, 2.7); E(X, H, -.2, -8.6, 2.8, 2.4); break;
     case 'schirm': dome(-2.6, 4.9, 5); E(X, H, -.2, -6, 5.6, 1.7, -4); band(-2.7, A, .7); if (!rear) { C(X, M.DARK, 2.8, -2.2, .6, 7, -1.4, .4); E(X, A, 3, -4.6, .8, .8); } break;
     case 'barett': E(X, H, -1.2, -4.9, 5.4, 2.3, -14); band(-3, H, .7); E(X, A, 2.8, -4, .8, .8); break;
@@ -435,6 +464,7 @@ function skirt(g, c, B, J, q, len, m, far) { // zwischen beiden Beinen gespannt,
   for (let i = 0; i <= n; i++) { const u = i / n, a = pt('n', Math.min(1, len)), b = pt('f', Math.min(1, len)); E.push([mix(b[0], a[0], u), mix(b[1], a[1], u)]); if (len > 1) { const a2 = pt('n', len), b2 = pt('f', len); F2.push([mix(b2[0], a2[0], u), mix(b2[1], a2[1], u)]); } }
   // Licht kommt vom ganzen Rock, nicht von jeder Bahn: vorn hell, hinten dunkel, dazu zwei weiche Falten
   const w = B.hip + 3 * B.s, cx = y => { const t = clamp((y - J.P[1]) / Math.max(4, E[0][1] - J.P[1]), 0, 1); return mix(J.P[0], (E[0][0] + E[n][0]) / 2, t); }, half = y => w + Math.abs(E[0][0] - E[n][0]) / 2 * clamp((y - J.P[1]) / Math.max(4, Math.abs(E[0][1] - J.P[1])), 0, 1.3), lit = (x, y) => { const s = clamp((x - cx(y)) / half(y), -1, 1), d = clamp((y - J.P[1]) / 10, 0, 1); return .1 + s * .55 - (s < -.55 ? .3 : 0) + (pleat ? (Math.floor((s + 1) * 4.5) % 2 ? .28 : -.28) * d : (Math.exp(-(((s - .1) / .1) ** 2)) * -.42 + Math.exp(-(((s + .42) / .1) ** 2)) * -.34) * d); };
+  if (B.cm && len <= 1 && !q.rot && !q.crawl && Math.max(E[0][1], E[n][1]) - J.P[1] > 3 * B.s) { const l = Math.min(E[0][0], E[n][0], J.P[0] - B.hip * .5), r = Math.max(E[0][0], E[n][0], J.P[0] + B.hip * .5), y = Math.max(E[0][1], E[n][1], J.P[1] + 5.4 * B.s) + 1.6 * B.s, f = (1.4 + len * 2) * B.s, pts = [[J.P[0] - B.hip * .9, J.P[1] - 2 * B.s], [J.P[0] + B.hip * .9, J.P[1] - 2 * B.s], [r + f, y - .8], [r + f * .4, y]]; pts.push([l - f * .4, y], [l - f, y - .8]); g.poly(P.SKIRT, m, pts, { add: -.05, tex: (x, z) => (pleat && Math.floor((x - l + f) / (1.9 * B.s)) % 2 ? -.8 : 0) - (x < J.P[0] - B.hip * .55 ? .5 : 0) }); return; }
   const o = to => ({ flat: 1, tex: (t, s, x, y) => lit(x, y) - hem(t, .3), to });
   for (let i = 0; i <= n; i++) g.cap(P.SKIRT, m, J.P, B.hip * .96, E[i], B.rTh[1] + 1.1 + len * .8, o(.97)); if (len > 1) for (let i = 0; i <= n; i++) g.cap(P.SKIRT, m, E[i], B.rTh[1] + 1.9, F2[i], B.rTh[1] + 2.3, o());
 }
@@ -445,7 +475,7 @@ function torso(g, c, B, J, q) {
   g.ell(T, low, p, B.hip + lo, B.hip * .88 + lo, ang1); g.cap(T, crop ? S : (a, b, x, y) => tarn ? cloth(a, b, x, y) : base, p, B.waist + lo, W, B.waist + lo * .8, { tex: folds, from: .12 });
   g.cap(T, crop ? S : tarn ? cloth : base, W, B.waist + lo, chest, B.chest * .9 + lo, { tex: folds }); g.ell(T, crop ? (a, b) => b < .55 ? M.TOP : S : cloth, chest, (B.chest + lo) * br, B.chest * 1.04 + lo, ang, { tex: folds }); g.cap(T, t === 'fell' || t === 'muskelshirt' ? S : tarn ? cloth : base, J.nS, 2.1 * B.sh, J.fS, 2.1 * B.sh, { add: .1 });
   const skin = t === 'frei' || crop, on = { over: [T] }, open = Q.haut === 3 || t === 'toga'; if (open || t === 'bikini') g.cap(T, S, J.nS, 2.15 * B.sh, J.fS, 2.15 * B.sh, { add: .1 });
-  if (B.w) for (const [x, z] of [[1.6, 0], [4.2, 1]]) g.ell(T, t === 'frei' ? M.TOP : tarn ? cloth : M.TOP, at(chest, x * s, .3 * s), 2.7 * s * br, 2.75 * s, ang, { add: z ? -.15 : 0 });
+  if (B.w) for (const [x, z] of [[1.6, 0], [4.2, 1]]) { const k = B.bust; g.ell(T, t === 'frei' ? M.TOP : tarn ? cloth : M.TOP, at(chest, (x + (k - 1) * 1.5 + (B.cm ? .7 : 0)) * s, (.3 - (k - 1) * .9) * s), 2.7 * s * br * k, 2.75 * s * k, ang, { add: z ? -.15 : 0 }); }
   if (skin && !B.w) for (const x of [.4, 3.8]) g.ell(T, Q.haut === 1 ? M.TOP : S, at(chest, x * s * B.b, 1.4 * s), 2.9 * s * B.b * br, 2.3 * s * B.b, ang, { add: x > 1 ? -.05 : .05 });
   if (skin && (B.b > 1.05 || B.w && B.b > .95) && g.N > 28) { g.cap(T, S, at(W, 2 * s, 3 * s), .3, at(p, 2.4 * s, 4 * s), .3, { add: -.9, over: [T] }); for (let i = 0; i < 2; i++) g.cap(T, S, at(W, .4 * s, 1.6 * s - i * 2.6 * s), .3, at(W, 3.8 * s, 1.6 * s - i * 2.6 * s), .3, { add: -.75, over: [T] }); }
   if (t === 'frei' && B.w) g.cap(T, M.TOP, at(chest, -4 * s, 0), .8, at(chest, 1 * s, 0), .8, { over: [T] });
@@ -513,7 +543,7 @@ function backGear(g, c, B, J, q, rear) {
   if (c.back === 'gitarre') { g.cap(K, M.WOOD, at(-4 * s, -2 * s), .8 * s, at(-9 * s, 13 * s), .7 * s); g.ell(K, M.ACCENT, at(-4 * s, -8 * s), 4 * s, 4.4 * s, J.ang); g.ell(K, M.ACCENT, at(-5 * s, -3 * s), 3 * s, 3 * s, J.ang); g.ell(K, M.DARK, at(-4.6 * s, -5.4 * s), 1.2 * s, 1.2 * s); }
   if (c.back === 'rucksack') { g.cap(K, M.ACCENT, at(-6 * s, 3 * s), 3.2 * s, at(-6 * s, -4 * s), 3.6 * s); g.cap(K, M.ACCENT, at(-7 * s, -3 * s), 1.6 * s, at(-6 * s, -4 * s), 1.6 * s, { add: -.6 }); }
   if (c.back === 'jetpack') { for (const x of [-7.4, -5]) { g.cap(K, M.WEAPON, at(x * s, 4 * s), 2 * s, at(x * s, -5 * s), 2 * s); g.cap(K, M.ACCENT, at(x * s, 4.4 * s), 2 * s, at(x * s, 4.8 * s), 1.5 * s); } if (q.wind || q.air) { const a = at(-6.2 * s, -7 * s); g.cap(P.FX, M.FX, a, 1.8, [a[0] - 1.4, a[1] + 7], .2); g.cap(P.FX, M.WHITE, a, .9, [a[0] - .7, a[1] + 3], .2); } }
-  if (c.back === 'umhang' && !q.crawl) { const a = [(J.nS[0] + J.C[0]) / 2 - 1.5, J.nS[1] + .4], cl = (t, u) => u * .28 + Math.exp(-(((u - .25) / .16) ** 2)) * -.4 + Math.exp(-(((u + .4) / .16) ** 2)) * -.3 - (t > .92 ? .2 : 0); chain(g, K, M.ACCENT, [a[0] - 2 * s, a[1] + 2], 30 * s, 2.4 * s, 4.6 * s, q, { lean: 18, tex: cl, add: -.35 }); chain(g, K, M.ACCENT, a, 32 * s, 3.6 * s, 6.4 * s, q, { lean: 10, tex: cl }); }
+  if (c.back === 'umhang' && !q.crawl) { const cl_ = B.cm ? .66 : 1, a = [(J.nS[0] + J.C[0]) / 2 - 1.5, J.nS[1] + .4], cl = (t, u) => u * .28 + Math.exp(-(((u - .25) / .16) ** 2)) * -.4 + Math.exp(-(((u + .4) / .16) ** 2)) * -.3 - (t > .92 ? .2 : 0); chain(g, K, M.ACCENT, [a[0] - 2 * s, a[1] + 2], 30 * s * cl_, 2.4 * s, 4.6 * s, q, { lean: 18, tex: cl, add: -.35 }); chain(g, K, M.ACCENT, a, 32 * s * cl_, 3.6 * s, 6.4 * s, q, { lean: 10, tex: cl }); }
 }
 
 /* ---------- Leiter: Ansicht von hinten ---------- */
@@ -541,7 +571,7 @@ function figure(c, base, i, N, amp) {
   g.cap(P.HEAD, rob ? M.WEAPON : M.SKIN, J.C, B.rNe * B.thin * (c.kind === 'skelett' ? 1.2 : 1), J.head, B.rNe * .95 * B.thin, { add: -.35 }); torso(g, c, B, J, q);
   const sk = SKIRT_LEN[c.bottom]; if (c.top === 'mantel') skirt(g, c, B, J, q, 1.05, M.TOP); if (sk) skirt(g, c, B, J, q, sk, skirtMat(c)); tutu(g, c, B, J); apron(g, c, B, J); if (c.bottom === 'schurz') { const m = [(J.nK[0] + J.fK[0]) / 2, (J.nK[1] + J.fK[1]) / 2]; g.cap(P.SKIRT, M.BOTTOM, [J.P[0] - B.hip * .8, J.P[1] - 1.4], 1.4, [J.P[0] + B.hip * .8, J.P[1] - 1.4], 1.4); g.cap(P.SKIRT, M.BOTTOM, J.P, 3 * B.s, [mix(J.P[0], m[0], .72), mix(J.P[1], m[1], .72)], 2.2 * B.s, { tex: (t, s, x, y) => Math.sin(x * 4 + y * 2) * .4 }); }
   crawlCape(g, c, B, J, q);
-  if (B.mg) { longHair(g, c, B, J, q); neck(g, c, B, J, q); } else { neck(g, c, B, J, q); longHair(g, c, B, J, q); } head(g, c, B, J, q); if (q.weapon) weapon(g, c, B, J, q); else if (q.fx) burst(g, [J.nh[0] + 4, J.nh[1]], q.fx === 2 ? 4.6 : 2.4);
+  if (B.mg) { longHair(g, c, B, J, q); neck(g, c, B, J, q); } else { neck(g, c, B, J, q); longHair(g, c, B, J, q); } const early = B.cm && q.weapon && !q.aim && !q.swing && c.weapon !== 'armkanone'; if (early) weapon(g, c, B, J, q); head(g, c, B, J, q); if (early); else if (q.weapon) weapon(g, c, B, J, q); else if (q.fx) burst(g, [J.nh[0] + 4, J.nh[1]], q.fx === 2 ? 4.6 : 2.4);
   arm(g, c, B, J, q, true); if (g.late) g.late(); if (q.weapon && c.weapon === 'armkanone') { const f = q.fx; q.fx = 0; weapon(g, c, B, J, q); q.fx = f; }
   if (q.hit) { const kick = ['kick', 'kickhigh', 'kicklow', 'jumpkick'].includes(base), p = kick ? J.nTo : base === 'knee' ? J.nK : J.nh, d = kick ? [J.nA[0] - J.nK[0], J.nA[1] - J.nK[1]] : [1, base === 'upper' ? -1 : 0], l = Math.hypot(...d) || 1; if (base === 'upper' && i === 4) return g; for (const a of [-34, 0, 34]) { const v = [d[0] / l * cos(a) - d[1] / l * sin(a), d[0] / l * sin(a) + d[1] / l * cos(a)], s = [p[0] + v[0] * 3.4, p[1] + v[1] * 3.4]; g.cap(P.FX, a ? M.FX : M.WHITE, s, .5, [s[0] + v[0] * 2.6, s[1] + v[1] * 2.6], .2, { add: 1 }); } }
   if (q.spark) burst(g, [J.nW[0] + 3.4, J.nW[1] - 1], 2.8);
@@ -556,7 +586,7 @@ const gun = (g, c, p, fx) => weapon(g, c, { s: .8 }, { nh: p, nE: [p[0] - 5, p[1
 F.KIT = { Pic, pace, burst, item, gun };
 function draw(c, base, i, N) {
   const wild = F.isCreature(c.kind), make = wild ? F.WESEN : figure, small = N < 30, big = make(c, base, i, small ? N * 4 : N, small ? 3 : N < 40 ? 1.7 : 1), o = small ? reduce(big, N) : big;
-  if (c.look === 'manga') { cel(o, c); if (!wild) stampEyes(o, big.eyes, c, N / V, small); } return o;
+  if (c.look !== 'real') { cel(o, c); if (c.look === 'comic') { if (N > 28) contour(o); else plainTone(o); } if (!wild) stampEyes(o, big.eyes, c, N / V, small); } return o;
 }
 F.setReal(draw); F.REAL_POSES = POSES;
 if (typeof module !== 'undefined' && module.exports) module.exports = F;
