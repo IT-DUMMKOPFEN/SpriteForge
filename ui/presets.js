@@ -1,12 +1,129 @@
 /* Sprite Forge - weitere Vorlagen
  * Zeile: Name = English | Bausteine | Farben (Haut Haare Oberteil Unterteil Schuhe Hut Akzent Waffe, - = Standard)
  * Bausteine: k Art, x Geschlecht, z Groesse, c Koerperbau, o Alter, h Haare, f Gesicht, g Brille, a Kopfbedeckung,
+ *            e Augenfarbe, q Ohren, y Schweif, m Schmuck, n Struempfe,
  *            t Oberteil, b Unterteil, s Schuhe, l Haende, w Waffe, i Wurfobjekt, r Ruecken */
 (root => {
 'use strict';
 const C = { k: '#2a2a30', w: '#eeeeee', r: '#c03a34', d: '#813338', o: '#c46c2a', n: '#8e5029', b: '#553800', y: '#edf171', Y: '#edc83a', g: '#56ac4d', G: '#2f8a34', l: '#a9ff9f', c: '#75cec8', u: '#2e2c9b', U: '#706deb', v: '#8e3c97', p: '#d86a98', 1: '#4a4a4a', 2: '#7b7b7b', 3: '#b2b2b2', s: '#e8b08a', m: '#c88858', t: '#a0683c', T: '#6a4226', z: '#d8d8e0', h: '#c86428', e: '#d0a070', R: '#c46c71' };
-const KEY = { k: 'kind', x: 'sex', z: 'size', c: 'build', o: 'age', h: 'hair', f: 'face', g: 'brille', a: 'hat', t: 'top', b: 'bottom', s: 'schuh', l: 'hand', w: 'weapon', i: 'wurf', r: 'back' };
+const KEY = { k: 'kind', x: 'sex', z: 'size', c: 'build', o: 'age', h: 'hair', f: 'face', g: 'brille', a: 'hat', t: 'top', b: 'bottom', s: 'schuh', l: 'hand', w: 'weapon', i: 'wurf', r: 'back', e: 'auge', q: 'ohr', y: 'schweif', m: 'schmuck', n: 'bein' };
 const LIST = {
+'Anime-Helden': `
+Sternenhüterin = Star keeper | x:w h:wellen a:schleife e:violett t:matrose b:falten s:hoch l:lang m:ohrringe w:stab | svwcU-UY
+Mondpriesterin = Moon priestess | x:w h:boden e:violett t:kimono b:langrock s:sandalen m:amulett w:stab | zvwvw-cY
+Feuerheldin = Fire heroine | x:w h:wild e:gold t:korsett b:falten n:over s:stiefel l:handschuh w:schwert | srrkd-Y2
+Eisheldin = Ice heroine | x:w h:mega e:tuerkis t:bluse b:rock n:strumpf s:hoch r:umhang w:stab | zcwUU-cw
+Donnerheld = Thunder hero | c:muskel h:held e:tuerkis t:weste b:hose s:stiefel l:bandage w:keine | sYukk-Y2
+Windläufer = Wind runner | h:asym e:gruen t:jacke b:cargo s:turn m:schal w:dolch | sGwgn-l2
+Legendärer Kämpfer = Legendary fighter | c:muskel h:held e:gold f:streng t:gi b:hose s:stiefel l:bandage m:schal w:keine | mw1d1-c2
+Schwertheld = Sword hero | h:held e:blau t:ruestung b:hose s:stiefel r:umhang w:schwert | sYUwn-r3
+Schwertheldin = Sword heroine | x:w h:pferd e:gruen t:ruestung b:falten n:over s:hoch w:schwert | srwrn-w3
+Magische Heldin = Magical heroine | x:w h:pony a:schleife e:rot t:matrose b:tutu n:knie s:ballerina w:stab | spwpp-rY
+Dunkle Zauberin = Dark sorceress | x:w h:boden e:rot t:korsett b:langrock l:lang m:choker w:stab | zkkvk-vY
+Kopfgeldjägerin in Leder = Bounty hunter woman | x:w h:asym e:violett t:leder b:leggings s:plateau l:handschuh w:pistole | svkkk-r2
+Kopfgeldjäger = Bounty hunter | h:mittel e:grau g:sonnen t:leder b:schlag s:stiefel m:kette w:pistole | sknku-w2
+Rotschopf-Schurke = Redhead rogue | h:held e:gruen f:narbe t:hoodie b:cargo s:turn w:dolch | sR1kw-r3
+Weißer Schwertmeister = White sword master | h:mega e:rot t:kimono b:hose s:sandalen w:katana | zwwUn-r3
+Schwarzer Schwertmeister = Black sword master | h:knoten e:grau f:streng t:kimono b:hose s:sandalen w:katana r:klinge | skkkn-r3
+Katana-Kämpferin = Katana fighter | x:w h:seitzopf e:violett t:kimono b:kurzhose n:over s:stiefel w:katana | svpvk-w3
+Ninja-Lehrling = Ninja trainee | h:stachel e:tuerkis t:netz b:cargo s:sandalen m:schal w:dolch i:messer | sGk1n-v3
+Mecha-Pilotin = Mecha pilot woman | x:w h:asym e:gold t:raumanzug b:hose s:stiefel w:strahler | spGGk-Y2
+Mecha-Pilot = Mecha pilot | h:kurz e:blau t:raumanzug b:hose s:stiefel w:blaster | snuuw-Y2
+Cyber-Kämpferin = Cyber fighter woman | x:w h:sidecut g:cyber t:mini b:hotpants n:netz s:plateau l:handschuh w:blaster | scvkk-g2
+Cyber-Kämpfer = Cyber fighter | c:muskel h:iro f:cyborg t:leder b:cargo s:stiefel w:minigun | slk1k-c2
+Drachenlanzerin = Dragon rider | x:w h:langzopf e:gold q:widder t:ruestung b:hose s:hoch w:speer | swdkn-Yn
+Drachenkrieger = Dragon warrior | c:muskel h:wild e:rot q:hoerner y:echse t:ruestung b:hose s:stiefel w:axt | gkdkk-r2
+Schutzengel = Guardian angel | x:w h:wellen a:schein e:blau t:toga b:langrock s:sandalen r:fluegel w:bogen | sYww--Yn
+Gefallener Engel = Fallen angel | h:mega e:violett t:mantel b:hose s:stiefel r:schwingen w:sense | zwkkk-v2
+Teufelsprinz = Devil prince | h:asym q:hoerner y:teufel e:rot t:anzug b:hose s:schuhe m:fliege w:keine | zkkkk-r2
+Dämonin = Demoness | x:w h:mega q:hoerner y:teufel e:gold t:korsett b:leggings s:plateau r:schwingen w:sense | pkdkk-r2
+Stille Attentäterin = Silent assassin | x:w h:pony f:maske e:rot t:pulli b:leggings s:stiefel l:krallen w:dolch | zk1kk-k3
+Gitarrenheld = Guitar hero | h:wild e:tuerkis t:leder b:schlag s:stiefel m:kette r:gitarre w:keine | srkuk-r2
+Pop-Sängerin = Pop singer | x:w h:doppeldutt e:tuerkis t:mini b:tutu n:ringel s:plateau m:choker w:keine | scppw-c2
+Tänzerin mit Klingen = Blade dancer | x:w h:pferd e:gold t:bikini b:langrock s:barfuss m:kette l:lang w:dolch | mkdd--Y3`,
+'Tierohren und Elfen': `
+Katzenohren-Kriegerin = Cat-eared warrior | x:w c:muskel h:bob q:katze y:katze e:gruen t:korsett b:kurzhose n:over s:stiefel l:krallen w:keine | snokk-r2
+Katzendiebin = Cat-eared thief | x:w h:kurz q:katze y:katze e:gold t:mini b:leggings s:stiefel l:krallen r:rucksack w:dolch | skkkk-v3
+Katzenkrieger = Cat-eared fighter | c:muskel h:wild q:katze y:katze e:gold t:weste b:cargo s:stiefel w:axt | mnn1n-r2
+Fuchsgeist = Fox spirit | x:w h:mega q:fuchs y:fuchs e:gold t:kimono b:langrock s:sandalen m:amulett w:stab | zwwrw-rY
+Fuchs-Samurai = Fox samurai | h:pferd q:fuchs y:fuchs e:rot t:kimono b:hose s:sandalen w:katana | shokn-w3
+Fuchs-Bogenschützin = Fox archer | x:w h:langzopf q:fuchs y:fuchs e:gruen t:traeger b:rock n:stulpen s:stiefel r:koecher w:bogen | shGnn-en
+Hasenläuferin = Rabbit-eared runner | x:w h:bob q:hase y:hase e:rot t:hoodie b:sport s:turn w:keine | swpww-p2
+Hasen-Magier = Rabbit-eared mage | h:kurz q:hase y:hase e:violett t:anzug b:hose m:fliege w:stab | swkkk-vY
+Hasen-Ritterin = Rabbit-eared knight | x:w h:lang q:hase y:hase e:blau t:ruestung b:falten n:over s:hoch w:hammer | sc3uw-Y2
+Waldelfe = Forest elf woman | x:w h:kranz q:elf e:gruen t:korsett b:langrock s:barfuss r:koecher w:bogen | sYGGn-Yn
+Elfen-Späher = Elf scout | c:schlank h:mega q:elf e:gruen t:lang b:leggings s:hoch r:koecher w:bogen | sYGnn-nn
+Elfen-König = Elf king | h:boden a:krone q:elf e:grau t:mantel b:robe m:amulett r:umhang w:schwert | zwwwnY33
+Elfen-Tänzerin = Elf dancer | x:w h:wellen q:elf e:tuerkis t:bikini b:langrock s:barfuss m:perlen w:keine | sYcc--Y2
+Dunkelelfe = Dark elf | x:w h:mega q:elf e:rot t:korsett b:leggings s:hoch l:lang w:dolch | vwkkk-k3
+Dunkelelfen-Krieger = Dark elf warrior | c:muskel h:pferd q:elf e:rot t:ruestung b:hose s:stiefel w:sense | Uwkkk-v3
+Nachtelfen-Jägerin = Night elf huntress | x:w h:seitzopf q:elf e:gold f:bemalt t:fell b:schurz s:hoch r:koecher w:bogen | Ucvvn-Yn
+Eiself = Ice elf | h:asym q:elf e:tuerkis t:kimono b:hose s:stiefel w:speer | cwUuw-w3
+Widder-Druide = Ram-horned druid | o:alt h:mega f:vollbart q:widder e:gruen t:toga b:robe s:barfuss w:stab | mwGG--nn
+Widder-Barbarin = Ram-horned barbarian | x:w c:muskel h:wild q:widder e:gold f:bemalt t:fell b:schurz s:stiefel w:keule | thnbn-r2
+Drachenmensch = Dragonkin | c:muskel h:held q:hoerner y:echse e:gold t:weste b:hose s:barfuss l:krallen w:keine | gkdn--Y2
+Drachenfrau = Dragonkin woman | x:w c:muskel h:pferd q:widder y:echse e:rot t:badeanzug b:slip n:stulpen s:barfuss l:krallen w:keine | cuuu--Y2
+Käfermensch = Beetle person | h:igel q:antennen e:rot t:ruestung b:hose s:stiefel r:schild w:speer | lkGGk-Yn
+Biene = Bee person | x:w h:bob q:antennen e:braun t:streifen b:tutu n:strumpf s:ballerina r:fluegel w:speer | snYkk-kY
+Schmetterlingsfee = Butterfly fairy | x:w h:wellen q:antennen e:violett t:traeger b:tutu s:barfuss r:fluegel w:stab | spvp--YY`,
+'Strand und Sport': `
+Bademeister = Lifeguard | c:muskel h:kurz a:cap g:sonnen t:muskelshirt b:badehose s:flip m:medaille w:keine | mnrr-rw2
+Rettungsschwimmerin = Lifeguard woman | x:w h:pferd e:blau t:badeanzug b:slip s:barfuss m:medaille w:keine | mYrr--Y2
+Schwimmerin = Swimmer woman | x:w a:bade h:bob g:schutz t:badeanzug b:slip s:barfuss w:keine | snuu-uc2
+Schwimmer = Swimmer | c:muskel a:bade h:igel g:schutz t:frei b:badehose s:barfuss w:keine | sn-u-rw2
+Bikini-Surferin = Bikini surfer | x:w h:wellen e:tuerkis t:bikini b:slip s:barfuss m:kette w:keine | mYcp--Y2
+Wellenreiter = Surfer | c:muskel h:mittel e:blau t:frei b:badehose s:barfuss m:amulett w:keine | mY-c--o2
+Strandurlauberin = Beach tourist woman | x:w h:lang a:stroh g:sonnen t:bikini b:rock s:flip w:keine | snpYneY2
+Strandurlauber = Beach tourist | c:maechtig a:stroh g:sonnen h:halb t:frei b:badehose s:flip w:keine | sn-Yner2
+Beachvolleyballerin = Beach volleyball player | x:w h:zopf g:sonnen t:bikini b:hotpants s:barfuss w:keine i:ball | mYoo--w2
+Beachvolleyballer = Beach volleyballer | c:muskel h:kurz a:cap t:muskelshirt b:badehose s:barfuss w:keine i:ball | tkUw-Uw2
+Taucherin = Diver woman | x:w h:pferd g:schutz t:raumanzug b:leggings s:flip r:jetpack w:speer | skkkY-Yn
+Sprinterin = Sprinter woman | x:w h:dutt t:mini b:hotpants s:turn w:keine | TkYGr-w2
+Joggerin = Jogger woman | x:w h:pferd a:stirnband t:traeger b:leggings s:turn w:keine | snpkw-c2
+Jogger = Jogger | h:kurz a:kopfhoerer t:kurz b:sport s:turn w:keine | snokwko2
+Rollschuhläuferin = Roller skater | x:w h:schwaenze t:mini b:hotpants n:ringel s:roll m:choker w:keine | spcUp-Y2
+Rollerblader = Skater dude | h:dread a:helm t:hoodie b:cargo n:schoner s:roll w:keine | TkgewkY2
+Tennisspielerin = Tennis player woman | x:w h:zopf a:schirm t:traeger b:minirock n:knie s:turn w:keine i:ball | snwwwwg2
+Turnerin = Gymnast | x:w c:schlank h:dutt t:badeanzug b:slip s:barfuss l:bandage w:keine | skrr--w2
+Ballerina = Ballet dancer | x:w c:schlank h:dutt t:traeger b:tutu n:strumpf s:ballerina w:keine | snppp-w2
+Fitnesstrainerin = Fitness coach | x:w c:muskel h:pferd t:mini b:leggings s:turn w:keine | tkvkw-l2
+Bodybuilderin = Bodybuilder woman | x:w c:muskel h:kurz t:bikini b:slip s:barfuss w:keine | nYYY--w2
+Bodybuilder = Bodybuilder | c:maechtig h:igel t:frei b:badehose s:barfuss w:keine | nk-r--w2
+Basketballspieler = Basketball player | c:muskel h:afro a:stirnband t:trikot b:sport s:turn w:keine i:ball | Tkoow-w2
+Skifahrerin = Skier | x:w h:zoepfe a:muetze g:stirn t:pulli b:hose s:stiefel m:schal w:keine | snrwkrw2`,
+'Alltag und Mode': `
+Rock-Röhre = Rocker woman | x:w h:wild e:gruen t:leder b:minirock n:netz s:plateau m:choker r:gitarre w:keine | srkkk-r2
+Rocker = Rocker | c:maechtig h:vokuhila f:vollbart a:bandana t:leder b:hose s:stiefel m:kette w:keine | snkukr-2
+Punkerin = Punk woman | x:w h:iro e:violett t:netz b:minirock n:strumpf s:plateau m:choker w:keine | sgkrk-k2
+Gothic-Dame = Goth lady | x:w h:pony e:rot t:korsett b:langrock s:plateau l:lang m:choker w:keine | zkkkk-v2
+Hippie-Frau = Hippie woman | x:w h:mega a:blumen g:rund t:bluse b:schlag s:sandalen m:perlen w:keine | snoun-Y2
+Hippie-Mann = Hippie man | h:mega f:vollbart a:stirnband g:rund t:weste b:schlag s:sandalen m:amulett w:keine | snnun-Y2
+Disco-Tänzer = Disco dancer | h:afro g:sonnen t:bluse b:schlag s:plateau m:kette w:keine | Tkvww-Y2
+Disco-Tänzerin = Disco dancer woman | x:w h:afro e:gold t:mini b:hotpants s:plateau m:ohrringe w:keine | TkYpw-Y2
+Modebloggerin = Fashion blogger | x:w h:asym g:sonnen t:jacke b:minirock s:absatz m:kette w:keine | sYpwk-c2
+Model im Minikleid = Model in minidress | x:w h:wellen e:blau t:traeger b:minirock s:absatz m:perlen w:keine | snrrk-w2
+Stadtstreuner = Street kid style | h:dread a:cap t:hoodie b:sport s:turn m:kette w:keine | Tk1kwrY2
+Skateboarderin = Skater woman | x:w h:seitzopf a:muetze t:mini b:cargo s:turn w:keine | spYGwG-2
+Bikerin = Biker woman | x:w h:lang g:sonnen t:leder b:leggings s:stiefel l:handschuh w:keine | sokkk-k2
+Büroangestellte = Office worker | x:w h:dutt g:brille t:bluse b:rock n:strumpf s:absatz w:keine | snwuk-u2
+Geschäftsmann mit Krawatte = Businessman with tie | h:scheitel t:bluse b:hose m:krawatte w:keine | snwuk-r2
+Oberkellner = Waiter | h:scheitel t:weste b:hose m:fliege w:keine | snkkk-k2
+Matrosin = Sailor woman | x:w h:bob a:schirm e:blau t:matrose b:schlag s:schuhe w:keine | snwwkwu2
+Pfleger im Kasack = Male nurse | h:kurz t:kurz b:sport s:turn m:medaille w:keine | mkccw-w2
+Krankenschwester mit Häubchen = Nurse with cap | x:w h:dutt a:haube t:bluse b:rock n:knie s:schuhe w:keine | snwww-r2
+Hausangestellte = Housekeeper | x:w h:zoepfe a:haube t:bluse b:falten n:over s:ballerina w:besen | snkkk-wn
+Weihnachtsfrau = Mrs Santa | x:w h:wellen a:santa t:mantel b:rock n:strumpf s:stiefel w:keine | swrrkrw2
+Weihnachtself = Christmas elf | z:mittel h:kurz a:santa q:elf t:lang b:leggings n:ringel s:stiefel r:rucksack w:keine | snGrrGY2
+Geisha = Geisha | x:w h:knoten e:braun t:kimono b:langrock s:sandalen w:keine | zkrrk-Y2
+Bauarbeiterin = Construction worker woman | x:w c:muskel h:zopf a:bauhelm t:warn b:cargo s:stiefel l:handschuh w:hammer | smouno-n
+Pilotin der Lüfte = Aviator woman | x:w h:lang a:pilot t:leder b:hose s:hoch m:schal w:pistole | srnenn-2
+Bruchpilot = Barnstormer | h:kurz f:schnurrbart a:pilot t:leder b:hose s:hoch m:schal w:pistole | snnenn-2
+Hexe auf Reisen = Traveling witch | x:w h:wild a:zauberhut e:gruen t:korsett b:falten n:ringel s:stiefel w:besen | shkvkkon
+Sensenmann-Lehrling = Reaper's apprentice | h:asym a:kapuze e:rot t:mantel b:hose s:stiefel w:sense | zwkkkk-2
+Holzfällerin = Lumberjack woman | x:w c:muskel h:zoepfe a:muetze t:hoodie b:hose s:stiefel w:saege | shrunrwo
+Gladiatorin = Gladiatrix | x:w c:muskel h:pferd t:korsett b:falten n:stulpen s:sandalen r:schild w:schwert | tknrn-Y3
+Römischer Senator = Roman senator | o:alt h:halb t:toga b:langrock s:sandalen w:keine | swwwn-r2
+Höhlenmensch mit Keule = Caveman with club | c:maechtig h:wild f:vollbart t:fell b:schurz s:barfuss w:keule | tbnb--bn`,
 'Kämpfer': `
 Karateka = Karateka | h:kurz t:gi b:hose s:barfuss w:keine | skww--k2
 Karateka-Frau = Karate woman | x:w h:pferd t:gi b:hose s:barfuss w:keine | snww--r2
@@ -362,7 +479,7 @@ function add(F) {
     F.PRESETS.push({ group, name, o, colors }); EN[name] = en;
   }
   // Reihenfolge der Gruppen festlegen
-  const order = ['Kämpfer', 'Amazonen', 'Dschungelkämpfer', 'Endgegner', 'SciFi', 'Abenteuer', 'Fantasy', 'Berufe', 'Roboter', 'Kleine Roboter', 'Aliens', 'Kleine Aliens', 'Goblins', 'Monster', 'Kleine Monster', 'Tiere'];
+  const order = ['Anime-Helden', 'Tierohren und Elfen', 'Alltag und Mode', 'Strand und Sport', 'Kämpfer', 'Amazonen', 'Dschungelkämpfer', 'Endgegner', 'SciFi', 'Abenteuer', 'Fantasy', 'Berufe', 'Roboter', 'Kleine Roboter', 'Aliens', 'Kleine Aliens', 'Goblins', 'Monster', 'Kleine Monster', 'Tiere'];
   F.PRESETS.forEach((p, i) => { p.n = i; if (p.name === 'Krake') p.group = 'Kleine Aliens'; }); F.PRESETS.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.n - b.n); F.PRESET_EN = EN; return F;
 }
 if (typeof module !== 'undefined' && module.exports) module.exports = add(require('./core.js')); else add(root.Forge);

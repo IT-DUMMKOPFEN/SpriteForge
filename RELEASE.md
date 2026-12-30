@@ -1,3 +1,13 @@
+**Neu in 0.7**
+
+- Manga-Stil: große Augen, gezackte Haare mit Glanzband, klare Schatten
+- 32 und 64 Farben, dazu Amiga-Palette (64 als Extra Halfbrite) und NES-Palette
+- Neue Kleidung: Minishirt, Bikini, Badeanzug, Minirock, Faltenrock, Tutu, Hotpants, Korsett, Kapuzenpulli, Lederjacke, Kimono, Toga und mehr
+- Neue Auswahlfelder: Augenfarbe, Ohren und Hörner, Schweif, Schmuck, Strümpfe
+- Neue Frisuren, Hüte, Schuhe, Waffen und Rückenteile, z. B. Flügel, Katana, Sense, Minigun, Kettensäge
+- 112 neue Vorlagen: Anime-Helden, Tierohren und Elfen, Alltag und Mode, Strand und Sport
+- Krabbeln im realen Stil neu: Hände und Knie setzen richtig auf, Kreuzgang
+
 **Neu in 0.6**
 
 - Realer Stil mit natürlichen Proportionen und runden Gesichtern, umschaltbar mit dem Comic-Stil

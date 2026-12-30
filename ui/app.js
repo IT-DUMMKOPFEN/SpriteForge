@@ -4,7 +4,9 @@
 const F = window.Forge, t = window.I18N.t, $ = id => document.getElementById(id);
 let FW = 16, FH = 16; // Ausgabefeld
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); kids.forEach(k => e.append(k)); return e; };
-const LABEL = { kind: 'Art', sex: 'Geschlecht', size: 'Größe', build: 'Körperbau', age: 'Alter', hair: 'Haare', face: 'Gesicht', hat: 'Kopfbedeckung', top: 'Oberteil', bottom: 'Unterteil', weapon: 'Waffe', wurf: 'Wurfobjekt', brille: 'Brille', schuh: 'Schuhe', hand: 'Hände', back: 'Rücken' };
+const LABEL = { kind: 'Art', sex: 'Geschlecht', size: 'Größe', build: 'Körperbau', age: 'Alter', hair: 'Haare', face: 'Gesicht', hat: 'Kopfbedeckung', top: 'Oberteil', bottom: 'Unterteil', weapon: 'Waffe', wurf: 'Wurfobjekt', brille: 'Brille', schuh: 'Schuhe', hand: 'Hände', back: 'Rücken', auge: 'Augenfarbe', ohr: 'Ohren / Hörner', schweif: 'Schweif', schmuck: 'Hals und Schmuck', bein: 'Strümpfe' };
+const UIMODES = { bit: F.MODES.bit, dither: F.MODES.dither, color: F.MODES.color, color32: '32 Farben', color64: '64 Farben', hires: F.MODES.hires, hdither: F.MODES.hdither, multi: F.MODES.multi };
+const setMode = k => change(() => { const c = st.c, m = /^color/.test(k) ? 'color' : k, d = +k.slice(5) || 16; c.mode = m; view.open = null; if (m !== 'color') return; if (c.palette === 'own' && c.ownPalette.length < d) { const o = c.ownPalette.slice(); for (const h of F.colorsOf({ ...c, depth: d, palette: 'auto' })) if (o.length < d && !o.includes(h)) o.push(h); while (o.length < d) o.push('#000000'); c.ownPalette = o; } c.depth = d; if (!F.palFor(c.palette, d)) c.palette = d > 16 || c.look !== 'comic' ? 'auto' : 'c64'; });
 const CLABEL = { skin: 'Haut / Körper', hair: 'Haare', top: 'Oberteil', bottom: 'Unterteil', shoes: 'Schuhe', hat: 'Kopfbedeckung', accent: 'Akzent', weapon: 'Waffe' };
 const CREATURE_COLORS = { schleim: ['skin', 'accent'], pilz: ['skin', 'hat', 'shoes'], spinne: ['skin', 'accent', 'shoes'], flieger: ['skin', 'accent', 'shoes'], auge: ['skin', 'accent'], wurm: ['skin', 'accent', 'hat'], krake: ['skin', 'accent'], minibot: ['skin', 'accent', 'shoes', 'weapon'], drohne: ['skin', 'accent', 'shoes', 'weapon'], geist: ['skin', 'accent'], schlange: ['skin', 'accent'], huhn: ['skin', 'accent'], vogel: ['skin', 'accent'] };
 const BGS = { dunkel: 'Dunkel', hell: 'Hell', karo: 'Karo', level: 'Test-Level' }, TOOLS = { pen: 'Stift', erase: 'Radierer', fill: 'Füllen', pick: 'Pipette' };
@@ -17,7 +19,7 @@ const canvas = cls => el('canvas', { width: FW, height: FH, className: cls || ''
 const snap = () => JSON.stringify(st);
 function change(fn, quiet) { hist.push(snap()); if (hist.length > 120) hist.shift(); fut = []; fn(); if (!quiet) refresh(); }
 function step(from, to) { if (!from.length) return; to.push(snap()); st = JSON.parse(from.pop()); refresh(); }
-let saveT; const autosave = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('sprite-forge', JSON.stringify({ st: { version: 5, ...st }, bg: view.bg, speed: view.speed, lang: window.I18N.lang })); } catch (e) { /* ohne Zwischenspeicher weiter */ } }, 300); };
+let saveT; const autosave = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('sprite-forge', JSON.stringify({ st: { version: 6, ...st }, bg: view.bg, speed: view.speed, lang: window.I18N.lang })); } catch (e) { /* ohne Zwischenspeicher weiter */ } }, 300); };
 let toastT; const toast = m => { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 3200); };
 
 /* ---------- Bilder ---------- */
@@ -37,10 +39,10 @@ function lock(key, name) { const on = !!st.locks[key], b = el('button', { classN
 const dropEdits = () => { const had = Object.keys(st.edits).length; st.edits = {}; return had; };
 const uses = k => {
   const kd = st.c.kind; if (['kind', 'size', 'face'].includes(k)) return true; if (F.isCreature(kd)) return kd === 'minibot' && k === 'weapon' || k === 'wurf';
-  if (k === 'brille') return F.GLASS_KINDS.includes(kd); if (k === 'hair') return ['mensch', 'goblin', 'monster', 'tier'].includes(kd); if (k === 'age') return kd === 'mensch'; return true;
+  if (k === 'brille') return F.GLASS_KINDS.includes(kd); if (k === 'hair') return ['mensch', 'goblin', 'monster', 'tier'].includes(kd); if (k === 'age' || k === 'auge') return kd === 'mensch' || k === 'auge' && kd === 'goblin'; if (kd === 'roboter' && ['ohr', 'schweif', 'bein'].includes(k)) return false; return true;
 };
 
-const setLook = k => change(() => { st.c.look = k; if (k === 'real' && st.c.palette === 'c64') st.c.palette = 'auto'; if (k === 'comic' && st.c.palette === 'auto') st.c.palette = 'c64'; });
+const setLook = k => change(() => { st.c.look = k; if (k !== 'comic' && st.c.palette === 'c64') st.c.palette = 'auto'; if (k === 'comic' && st.c.palette === 'auto' && F.depthOf(st.c) === 16) st.c.palette = 'c64'; if (k === 'manga') st.c.outline = true; });
 function figure() {
   const box = $('figure'); box.replaceChildren();
   for (const k of F.FIG) {
@@ -53,6 +55,7 @@ function figure() {
     });
     box.append(el('div', { className: 'opt' }, el('span', { textContent: t(LABEL[k]) }), s, lock(k, t(LABEL[k]))));
   }
+  const d = F.dress(st.c); if (['top', 'bottom', 'bein'].some(k => d[k] !== st.c[k])) box.append(el('p', { className: 'hint', textContent: t('Knappe Kleidung gibt es nur an erwachsenen Figuren in Größe Mittel oder Groß, hier wird die geschlossene Variante gezeichnet.') }));
 }
 function swatches(colors, cur, pick, names) { const p = el('div', { className: 'pal' }); colors.forEach((h, i) => { const b = el('button', { title: names ? names[i] : h, onclick: () => pick(i) }); b.setAttribute('aria-label', names ? names[i] : h); b.style.background = h; b.setAttribute('aria-pressed', i === cur); p.append(b); }); return p; }
 function colorRow(key, label, hex, right) { const s = el('span', { className: 'sw' }); s.style.background = hex; const b = el('button', { className: 'swbtn', onclick: () => { view.open = view.open === key ? null : key; colorsUI(); } }, s, t('ändern')); b.setAttribute('aria-expanded', view.open === key); b.setAttribute('aria-label', label + ': ' + t('ändern')); return el('div', { className: 'opt' }, el('span', { textContent: label }), b, right || ''); }
@@ -69,7 +72,7 @@ function colorsUI() {
     colorKeys().forEach(k => { const i = F.COLOR_KEYS.indexOf(k) + 1, g = el('div', { className: 'seg tri' }); seg(g, F.MC_ROLES, sl[i], v => change(() => { c.mcMap = { ...c.mcMap, [k]: +v }; })); box.append(el('div', { className: 'opt' }, el('span', { textContent: t(CLABEL[k]) }), g)); }); return;
   }
   if (c.mode === 'color') {
-    const p = el('select', { ariaLabel: t('Palette') }); for (const k in F.PALETTES) if (k !== 'auto' || true) p.append(el('option', { value: k, textContent: t(fx && k === 'auto' ? 'Passend zu Explosionen' : F.PALETTES[k].name) })); p.value = c.palette;
+    const p = el('select', { ariaLabel: t('Palette') }); for (const k in F.PALETTES) if (F.palFor(k, F.depthOf(c))) p.append(el('option', { value: k, textContent: t(fx && k === 'auto' ? 'Passend zu Explosionen' : F.PALETTES[k].name) })); p.value = c.palette;
     p.onchange = () => change(() => { if (p.value === 'own' && c.palette !== 'own') c.ownPalette = F.colorsOf(c).slice(); c.palette = p.value; });
     const g = el('div', { className: 'seg small' }); seg(g, { 8: '8-Bit', 16: '16-Bit' }, c.style, v => change(() => { c.style = v; }));
     const o = el('input', { type: 'checkbox', checked: c.outline, onchange: () => change(() => { c.outline = o.checked; }) });
@@ -91,11 +94,11 @@ const colorKeys = () => CREATURE_COLORS[st.c.kind] || (F.isCreature(st.c.kind) ?
 let thumbKey = '';
 function thumbs() {
   const gs = ['Alle', ...new Set(F.PRESETS.map(p => p.group))], c0 = st.c, q = $('find').value.trim().toLowerCase();
-  const key = JSON.stringify([view.pg, q, window.I18N.lang, c0.mode, c0.look, c0.palette, c0.style, c0.outline, c0.shadow, c0.rim, c0.shadowColor, c0.hiresColor, c0.palette === 'own' && c0.ownPalette]); if (key === thumbKey) return; thumbKey = key;
+  const key = JSON.stringify([view.pg, q, window.I18N.lang, c0.mode, c0.depth, c0.look, c0.palette, c0.style, c0.outline, c0.shadow, c0.rim, c0.shadowColor, c0.hiresColor, c0.palette === 'own' && c0.ownPalette]); if (key === thumbKey) return; thumbKey = key;
   $('groups').replaceChildren(...gs.map(g => { const n = g === 'Alle' ? F.PRESETS.length : F.PRESETS.filter(p => p.group === g).length, b = el('button', { onclick: () => { view.pg = g; $('find').value = ''; thumbs(); $('thumbs').scrollTop = 0; } }, t(g) + ' ', el('small', { textContent: n })); b.setAttribute('aria-pressed', !q && g === view.pg); return b; }));
   const list = F.PRESETS.filter(p => q ? [p.name, t(p.name), t(p.group)].some(x => x.toLowerCase().includes(q)) : view.pg === 'Alle' || p.group === view.pg), row = F.ROWS.find(x => x.id === 'idleR');
   $('thumbs').replaceChildren(...list.map(p => {
-    const c = F.preset(p, { ...c0, phases: 8, sheet: 'figur', res: c0.look === 'real' && !F.isC64(c0) ? 48 : 16 }), fd = F.field(c), cv = el('canvas', { width: fd.w, height: fd.h }), l = [[F.frame(c, row, 2), F.outColors(c)]]; if (F.hasShadow(c)) l.unshift([F.shadow(c, row, 2), [F.shadowColor(c)]]); toImage(cv.getContext('2d'), fd.w, fd.h, l);
+    const c = F.preset(p, { ...c0, phases: 8, sheet: 'figur', res: c0.look !== 'comic' && !F.isC64(c0) ? 48 : 16 }), fd = F.field(c), cv = el('canvas', { width: fd.w, height: fd.h }), l = [[F.frame(c, row, 2), F.outColors(c)]]; if (F.hasShadow(c)) l.unshift([F.shadow(c, row, 2), [F.shadowColor(c)]]); toImage(cv.getContext('2d'), fd.w, fd.h, l);
     return el('button', { onclick: () => { let had; change(() => { had = dropEdits(); st.c = F.preset(p, st.c); st.name = t(p.name); }); if (had) toast(t('Handarbeit entfernt. Rückgängig holt sie zurück.')); } }, cv, t(p.name));
   })); if (!list.length) $('thumbs').append(el('p', { className: 'hint', textContent: t('Nichts gefunden') }));
 }
@@ -169,14 +172,14 @@ async function saveFile(file, bytes, type) {
   const a = el('a', { href: URL.createObjectURL(new Blob([bytes], { type: type || 'application/octet-stream' })), download: file }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast(t('Gespeichert') + ': ' + file); }
 const MODEFILE = { bit: '1bit', dither: '1bit-dither', color: '16farben', hires: 'c64-hires', hdither: 'c64-hires-dither', multi: 'c64-multicolor' };
 const guard = fn => async () => { try { await fn(); } catch (e) { toast(t('Fehler') + ': ' + t(e.message || String(e))); } };
-const base = () => `${st.c.sheet === 'fx' ? t('explosionen') : safe(st.name) + (st.c.look === 'real' ? '_real' : '')}_${MODEFILE[st.c.mode]}${F.resOf(st.c) > 16 ? `_${FW}x${FH}` : ''}_${st.c.phases}`, SH = () => t('schatten');
+const base = () => `${st.c.sheet === 'fx' ? t('explosionen') : safe(st.name) + (st.c.look !== 'comic' ? '_' + st.c.look : '')}_${F.depthOf(st.c) > 16 ? F.depthOf(st.c) + 'farben' : MODEFILE[st.c.mode]}${F.resOf(st.c) > 16 ? `_${FW}x${FH}` : ''}_${st.c.phases}`, SH = () => t('schatten');
 const make = {
   png: async () => [base() + '.png', await F.png(F.sheet(st.c, st.edits))],
   shadow: async () => [`${base()}_${SH()}.png`, await F.png(F.sheet(st.c, st.edits, true))],
   bin: async () => [base() + '.bin', F.sprites(st.c, st.edits, $('dedupe').checked).front],
   shbin: async () => [`${base()}_${SH()}.bin`, F.sprites(st.c, st.edits, $('dedupe').checked).back],
   asm: async () => [base() + '.asm', new TextEncoder().encode(F.asm(st.c, st.edits, { name: st.c.sheet === 'fx' ? t('explosionen') : safe(st.name), dedupe: $('dedupe').checked, t }))],
-  project: async () => [safe(st.name) + '.spriteforge', new TextEncoder().encode(JSON.stringify({ format: 'sprite-forge', version: 5, ...st }, null, 1))]
+  project: async () => [safe(st.name) + '.spriteforge', new TextEncoder().encode(JSON.stringify({ format: 'sprite-forge', version: 6, ...st }, null, 1))]
 };
 const saveOne = k => guard(async () => saveFile(...await make[k]()))();
 const kinds = () => ['png', ...(F.hasShadow(st.c) ? ['shadow'] : []), ...(st.c.mode === 'color' || FW > 24 ? [] : ['bin', ...(F.hasShadow(st.c) ? ['shbin'] : []), 'asm']), 'project'];
@@ -190,14 +193,14 @@ $('more').onclick = () => { exportUI(); $('exp').showModal(); }; $('dedupe').onc
 $('zip').onclick = guard(async () => { const l = []; for (const k of kinds()) l.push(await make[k]()); await saveFile(base() + '.zip', F.zip(l), 'application/zip'); });
 function clean(d) { // fremde oder alte Dateien auf gueltige Werte bringen
   const o = fresh(), c = d && d.c; if (!c || typeof c !== 'object') throw new Error('Das ist kein Sprite-Forge-Projekt.');
-  const hex = h => /^#[0-9a-f]{6}$/i.test(h), D = F.clone(F.DEF), n16 = v => Number.isInteger(v) && v >= 0 && v < 16;
+  const hex = h => /^#[0-9a-f]{6}$/i.test(h), D = F.clone(F.DEF), n16 = v => Number.isInteger(v) && v >= 0 && v < 16, n64 = v => Number.isInteger(v) && v >= 0 && v < 64;
   for (const k of F.FIG) if (k !== 'face' && F.OPT[k][c[k]]) D[k] = c[k]; const OLD = { brille: 'brille', sonnenbrille: 'sonnen', augenklappe: 'klappe' }; if (OLD[c.face] && !(d.version >= 3)) D.brille = OLD[c.face]; D.face = F.facesOf(D.kind)[c.face] ? c.face : Object.keys(F.facesOf(D.kind))[0];
   for (const k of F.COLOR_KEYS) if (c.colors && hex(c.colors[k])) D.colors[k] = c.colors[k].toLowerCase();
-  if (F.MODES[c.mode]) D.mode = c.mode; if (F.PALETTES[c.palette]) D.palette = c.palette; if (['8', '16'].includes(c.style)) D.style = c.style; if ([2, 4, 8].includes(c.phases)) D.phases = c.phases; if (F.RES.includes(c.res)) D.res = c.res; if (['comic', 'real'].includes(c.look)) D.look = c.look; if (['figur', 'fx'].includes(c.sheet)) D.sheet = c.sheet; if (F.FXCOLORS[c.fxcolor]) D.fxcolor = c.fxcolor; if (c.fxseed > 0) D.fxseed = c.fxseed >>> 0;
-  for (const k of ['outline', 'extras', 'objects', 'fight', 'shadow', 'rim']) D[k] = !!c[k]; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && c.ownPalette.length === 16 && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && c.mc.length === 3 && c.mc.every(n16)) D.mc = c.mc;
+  if (F.MODES[c.mode]) D.mode = c.mode; if (F.PALETTES[c.palette]) D.palette = c.palette; if (['8', '16'].includes(c.style)) D.style = c.style; if ([2, 4, 8].includes(c.phases)) D.phases = c.phases; if (F.RES.includes(c.res)) D.res = c.res; if (F.DEPTHS.includes(c.depth)) D.depth = c.depth; if (['comic', 'real', 'manga'].includes(c.look)) D.look = c.look; if (['figur', 'fx'].includes(c.sheet)) D.sheet = c.sheet; if (F.FXCOLORS[c.fxcolor]) D.fxcolor = c.fxcolor; if (c.fxseed > 0) D.fxseed = c.fxseed >>> 0;
+  for (const k of ['outline', 'extras', 'objects', 'fight', 'shadow', 'rim']) D[k] = !!c[k]; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && c.mc.length === 3 && c.mc.every(n16)) D.mc = c.mc;
   for (const k of F.COLOR_KEYS) if (c.mcMap && [0, 1, 2].includes(c.mcMap[k])) D.mcMap[k] = c.mcMap[k];
   const old = !(d.version >= 2);
-  for (const k0 in d.edits || {}) { let k = k0; if (old) { if (/^(hires|multi)\//.test(k) || k.includes('/climbD/')) continue; k = k.replace('/climbU/', '/climb/'); } const e = {}; for (const i in d.edits[k0]) if (+i >= 0 && +i < 4096 && (n16(d.edits[k0][i]) || d.edits[k0][i] === -1)) e[i] = d.edits[k0][i]; o.edits[k] = e; }
+  for (const k0 in d.edits || {}) { let k = k0; if (old) { if (/^(hires|multi)\//.test(k) || k.includes('/climbD/')) continue; k = k.replace('/climbU/', '/climb/'); } const e = {}; for (const i in d.edits[k0]) if (+i >= 0 && +i < 4096 && (n64(d.edits[k0][i]) || d.edits[k0][i] === -1)) e[i] = d.edits[k0][i]; o.edits[k] = e; }
   o.c = D; o.name = String(d.name || t('Figur')).slice(0, 40); o.seed = d.seed >>> 0; for (const k in d.locks || {}) if (d.locks[k]) o.locks[k] = true; if (F.RANDOM_GROUPS[d.group]) o.group = d.group; return o;
 }
 function loadText(q) { let d; try { d = JSON.parse(q); } catch (e) { throw new Error('Die Datei ist kein lesbares Projekt.'); } const n = clean(d); change(() => { st = n; }); toast(t('Projekt geöffnet') + ': ' + st.name); }
@@ -233,7 +236,7 @@ addEventListener('keydown', e => {
 });
 
 function refresh() {
-  const c = st.c; seg($('modes'), F.MODES, c.mode, k => change(() => { c.mode = k; view.open = null; }));   const fx = c.sheet === 'fx'; document.body.classList.toggle('fx', fx); seg($('sheets'), { figur: 'Figuren', fx: 'Explosionen' }, c.sheet, k => change(() => { st.c.sheet = k; view.open = null; $('stage').scrollTop = 0; $('left').scrollTop = 0; })); seg($('looks'), { comic: 'Comic', real: 'Real' }, c.look, setLook); $('fight').checked = c.fight;
+  const c = st.c; seg($('modes'), UIMODES, c.mode + (F.depthOf(c) > 16 ? F.depthOf(c) : ''), setMode);   const fx = c.sheet === 'fx'; document.body.classList.toggle('fx', fx); seg($('sheets'), { figur: 'Figuren', fx: 'Explosionen' }, c.sheet, k => change(() => { st.c.sheet = k; view.open = null; $('stage').scrollTop = 0; $('left').scrollTop = 0; })); seg($('looks'), { comic: 'Comic', real: 'Real', manga: 'Manga' }, c.look, setLook); $('fight').checked = c.fight;
   $('fxcolor').replaceChildren(...Object.keys(F.FXCOLORS).map(k => el('option', { value: k, textContent: t(F.FXCOLORS[k]) }))); $('fxcolor').value = c.fxcolor;
   $('res').hidden = F.isC64(c); seg($('res'), { 16: '16', 32: '32', 48: '48', 64: '64' }, c.res, k => change(() => { c.res = +k; }));
   seg($('phases'), { 2: 2, 4: 4, 8: 8 }, c.phases, k => change(() => { c.phases = +k; })); seg($('bgs'), BGS, view.bg, k => { view.bg = k; refresh(); });

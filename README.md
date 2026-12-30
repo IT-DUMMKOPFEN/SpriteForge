@@ -23,13 +23,14 @@ Die Apps sind nicht signiert, deshalb fragt das System beim ersten Start nach:
 
 ## Funktionen
 
-- 422 Vorlagen, 43 Arten, Randomizer mit Schlössern und Seed
-- Comic-Stil und realer Stil mit natürlichen Proportionen
+- 534 Vorlagen, 43 Arten, Randomizer mit Schlössern und Seed
+- Drei Stile: Comic, Real mit natürlichen Proportionen und Manga mit großen Augen und gezackten Haaren
+- Kleidung und Zubehör frei kombinierbar: 30 Oberteile, 18 Unterteile, 35 Frisuren, Schmuck, Strümpfe, Ohren, Hörner, Schweife, Flügel, Augenfarben
 - Laufen, Schießen, Knien, Krabbeln, Springen, Sterben, Leiter, dazu Treffer, Fallen, Nahkampf, Werfen
 - 15 Kampfbewegungen für Karate- und Prügelspiele
 - 22 Explosionen und Effekte
 - 16x16, 32x32, 48x48, 64x64 und C64-Sprites in 24x21, je 2, 4 oder 8 Phasen
-- 1-Bit, 1-Bit Dithering, 16 Farben, C64 Hires, C64 Hires Dithering, C64 Multicolor
+- 1-Bit, 1-Bit Dithering, 16, 32 und 64 Farben (auch Amiga-, Extra-Halfbrite- und NES-Palette), C64 Hires, C64 Hires Dithering, C64 Multicolor
 - Pixel-Editor, gefüllter Schatten, Export als PNG, BIN, ACME-Quelltext und ZIP
 - Deutsch und Englisch
 
@@ -42,12 +43,12 @@ Node, Rust und die [Tauri-Voraussetzungen](https://v2.tauri.app/start/prerequisi
 
 Nur die HTML-Datei: `npm run html`. Tests: `npm test`, gründlich mit `npm run test:alles` (einige Minuten).
 
-GitHub Actions baut bei jedem Push auf `main` alle drei Systeme. Ein Tag wie `v0.6.0` legt zusätzlich ein Release an.
+GitHub Actions baut bei jedem Push auf `main` alle drei Systeme. Ein Tag wie `v0.7.0` legt zusätzlich ein Release an.
 
 ## Aufbau
 
 - `ui/core.js` Comic-Stil, Tiere, Farbmodi, Schatten, PNG, BIN, ASM, ZIP
-- `ui/real.js` realer Stil: Skelett, Posen, Köpfe, Kleidung
+- `ui/real.js` realer Stil und Manga: Skelett, Posen, Köpfe, Kleidung
 - `ui/fx.js` Explosionen
 - `ui/presets.js` Vorlagen als kurze Liste
 - `ui/i18n.js`, `ui/app.js`, `ui/index.html`, `ui/style.css` Oberfläche
