@@ -1,3 +1,8 @@
+**Neu in 1.1**
+
+- Neue Phasenzahl 3: drei Bilder, abgespielt als 1-2-3-2, für alle Farbmodi und Größen
+- Der ACME-Quelltext enthält dafür die Abspielfolge und zeigt sie in der Vorschau
+
 **Neu in 1.0**
 
 - C64-Figuren aus mehreren Sprites: 2 Sprites (aufrecht 24x42, beim Kriechen und Liegen 48x21) oder bis zu 4 Sprites, für Hires, Hires Dithering und Multicolor

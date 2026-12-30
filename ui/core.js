@@ -109,42 +109,43 @@ function joint(x0, y0, x1, y1, l, dir) { // Knie/Ellbogen, beide Haelften gleich
   return [(x0 + x1) / 2 + dy / d * h * dir, (y0 + y1) / 2 - dx / d * h * dir];
 }
 
-/* ---------- Bewegungen (Zeitachse: immer 8 Phasen, 2 und 4 sind Auswahl daraus) ---------- */
+/* ---------- Bewegungen (Zeitachse: immer 8 Phasen, 2, 3 und 4 sind Auswahl daraus) ----------
+ * Drei Phasen laufen hin und zurueck: 1-2-3-2. vor: nur vorwaerts (1-2-3), rueckwaerts saehe es falsch aus. */
 const PICK = { 8: [0, 1, 2, 3, 4, 5, 6, 7] };
 const BASE = {
-  idle: { name: 'Stehen', p: { 2: [0, 4], 4: [0, 2, 4, 6] }, fps: .5 },
-  walk: { name: 'Laufen', p: { 2: [0, 2], 4: [0, 2, 4, 6] }, fps: 1 },
-  walkshoot: { name: 'Laufen + Schießen', p: { 2: [0, 2], 4: [0, 2, 4, 6] }, fps: 1 },
-  shoot: { name: 'Stehen + Schießen', p: { 2: [0, 2], 4: [0, 1, 2, 4] }, fps: 1 },
-  kneel: { name: 'Knien', p: { 2: [0, 4], 4: [0, 2, 4, 6] }, fps: .5 },
-  kneelshoot: { name: 'Knien + Schießen', p: { 2: [0, 2], 4: [0, 1, 2, 4] }, fps: 1 },
-  crawl: { name: 'Krabbeln', p: { 2: [0, 2], 4: [0, 2, 4, 6] }, fps: .8 },
-  crawlshoot: { name: 'Krabbeln + Schießen', p: { 2: [0, 2], 4: [0, 2, 4, 6] }, fps: .8 },
-  jump: { name: 'Springen', p: { 2: [2, 5], 4: [0, 2, 5, 7] }, fps: .9, once: true },
-  die: { name: 'Sterben', p: { 2: [1, 7], 4: [0, 2, 4, 7] }, fps: .8, once: true },
-  climb: { name: 'Leiter', p: { 2: [0, 4], 4: [0, 2, 4, 6] }, fps: .8 },
-  hurt: { name: 'Treffer', p: { 2: [0, 2], 4: [0, 1, 2, 5] }, fps: 1, once: true, extra: true },
-  fall: { name: 'Fallen/Landen', p: { 2: [0, 5], 4: [0, 2, 5, 7] }, fps: .9, once: true, extra: true },
-  melee: { name: 'Nahkampf', p: { 2: [0, 3], 4: [0, 2, 3, 5] }, fps: 1.1, once: true, extra: true },
-  throw: { name: 'Werfen', p: { 2: [2, 4], 4: [1, 2, 4, 6] }, fps: .9, once: true, extra: true },
-  gehen: { name: 'Gehen', p: { 2: [0, 2], 4: [0, 2, 4, 6] }, fps: .7, extra: true },
-  stance: { name: 'Kampfstellung', p: { 2: [0, 3], 4: [0, 1, 3, 5] }, fps: .8, fight: true },
-  punch: { name: 'Schlag stehend', p: { 2: [1, 3], 4: [0, 1, 3, 5] }, fps: 1.2, once: true, fight: true },
-  upper: { name: 'Aufwärtshaken', p: { 2: [1, 4], 4: [0, 1, 3, 4] }, fps: 1.1, once: true, fight: true },
-  punchlow: { name: 'Schlag hockend', p: { 2: [1, 3], 4: [0, 1, 3, 5] }, fps: 1.2, once: true, fight: true },
-  kick: { name: 'Tritt stehend', p: { 2: [2, 3], 4: [1, 2, 3, 5] }, fps: 1.1, once: true, fight: true },
-  kickhigh: { name: 'Hoher Tritt', p: { 2: [2, 3], 4: [1, 2, 3, 5] }, fps: 1.1, once: true, fight: true },
-  kicklow: { name: 'Tritt hockend', p: { 2: [1, 3], 4: [0, 2, 3, 5] }, fps: 1.1, once: true, fight: true },
-  knee: { name: 'Kniestoß', p: { 2: [1, 3], 4: [0, 1, 3, 5] }, fps: 1.1, once: true, fight: true },
-  jumpkick: { name: 'Sprungtritt', p: { 2: [2, 3], 4: [1, 2, 3, 5] }, fps: .9, once: true, fight: true },
-  jumppunch: { name: 'Sprungschlag', p: { 2: [2, 3], 4: [1, 2, 3, 5] }, fps: .9, once: true, fight: true },
-  block: { name: 'Abwehr stehend', p: { 2: [0, 3], 4: [0, 2, 3, 5] }, fps: .9, once: true, fight: true },
-  blocklow: { name: 'Abwehr hockend', p: { 2: [0, 3], 4: [0, 2, 3, 5] }, fps: .9, once: true, fight: true },
-  roll: { name: 'Rolle', p: { 2: [1, 4], 4: [1, 2, 4, 6] }, fps: 1.1, fight: true },
-  bow: { name: 'Verbeugung', p: { 2: [0, 3], 4: [0, 2, 3, 6] }, fps: .5, once: true, fight: true },
-  win: { name: 'Sieg', p: { 2: [0, 3], 4: [0, 1, 3, 5] }, fps: .8, fight: true },
-  shot: { name: 'Geschoss', p: { 2: [0, 2], 4: [0, 2, 4, 6] }, fps: 1.2, obj: true },
-  item: { name: 'Wurfobjekt', p: { 2: [0, 2], 4: [0, 2, 4, 6] }, fps: 1, obj: true }
+  idle: { name: 'Stehen', p: { 2: [0, 4], 3: [0, 2, 4], 4: [0, 2, 4, 6] }, fps: .5 },
+  walk: { name: 'Laufen', p: { 2: [0, 2], 3: [0, 2, 4], 4: [0, 2, 4, 6] }, fps: 1 },
+  walkshoot: { name: 'Laufen + Schießen', p: { 2: [0, 2], 3: [0, 2, 4], 4: [0, 2, 4, 6] }, fps: 1 },
+  shoot: { name: 'Stehen + Schießen', p: { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 4] }, fps: 1 },
+  kneel: { name: 'Knien', p: { 2: [0, 4], 3: [0, 2, 4], 4: [0, 2, 4, 6] }, fps: .5 },
+  kneelshoot: { name: 'Knien + Schießen', p: { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 4] }, fps: 1 },
+  crawl: { name: 'Krabbeln', p: { 2: [0, 2], 3: [0, 2, 4], 4: [0, 2, 4, 6] }, fps: .8 },
+  crawlshoot: { name: 'Krabbeln + Schießen', p: { 2: [0, 2], 3: [0, 2, 4], 4: [0, 2, 4, 6] }, fps: .8 },
+  jump: { name: 'Springen', p: { 2: [2, 5], 3: [0, 2, 4], 4: [0, 2, 5, 7] }, fps: .9, once: true },
+  die: { name: 'Sterben', p: { 2: [1, 7], 3: [1, 3, 7], 4: [0, 2, 4, 7] }, fps: .8, vor: true, once: true },
+  climb: { name: 'Leiter', p: { 2: [0, 4], 3: [0, 2, 4], 4: [0, 2, 4, 6] }, fps: .8 },
+  hurt: { name: 'Treffer', p: { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 5] }, fps: 1, once: true, extra: true },
+  fall: { name: 'Fallen/Landen', p: { 2: [0, 5], 3: [0, 5, 7], 4: [0, 2, 5, 7] }, fps: .9, vor: true, once: true, extra: true },
+  melee: { name: 'Nahkampf', p: { 2: [0, 3], 3: [1, 3, 4], 4: [0, 2, 3, 5] }, fps: 1.1, once: true, extra: true },
+  throw: { name: 'Werfen', p: { 2: [2, 4], 3: [1, 3, 5], 4: [1, 2, 4, 6] }, fps: .9, once: true, extra: true },
+  gehen: { name: 'Gehen', p: { 2: [0, 2], 3: [0, 2, 4], 4: [0, 2, 4, 6] }, fps: .7, extra: true },
+  stance: { name: 'Kampfstellung', p: { 2: [0, 3], 3: [0, 1, 3], 4: [0, 1, 3, 5] }, fps: .8, fight: true },
+  punch: { name: 'Schlag stehend', p: { 2: [1, 3], 3: [0, 2, 3], 4: [0, 1, 3, 5] }, fps: 1.2, once: true, fight: true },
+  upper: { name: 'Aufwärtshaken', p: { 2: [1, 4], 3: [1, 2, 4], 4: [0, 1, 3, 4] }, fps: 1.1, once: true, fight: true },
+  punchlow: { name: 'Schlag hockend', p: { 2: [1, 3], 3: [0, 2, 3], 4: [0, 1, 3, 5] }, fps: 1.2, once: true, fight: true },
+  kick: { name: 'Tritt stehend', p: { 2: [2, 3], 3: [0, 2, 3], 4: [1, 2, 3, 5] }, fps: 1.1, once: true, fight: true },
+  kickhigh: { name: 'Hoher Tritt', p: { 2: [2, 3], 3: [0, 2, 3], 4: [1, 2, 3, 5] }, fps: 1.1, once: true, fight: true },
+  kicklow: { name: 'Tritt hockend', p: { 2: [1, 3], 3: [0, 2, 3], 4: [0, 2, 3, 5] }, fps: 1.1, once: true, fight: true },
+  knee: { name: 'Kniestoß', p: { 2: [1, 3], 3: [0, 2, 3], 4: [0, 1, 3, 5] }, fps: 1.1, once: true, fight: true },
+  jumpkick: { name: 'Sprungtritt', p: { 2: [2, 3], 3: [1, 2, 3], 4: [1, 2, 3, 5] }, fps: .9, once: true, fight: true },
+  jumppunch: { name: 'Sprungschlag', p: { 2: [2, 3], 3: [1, 2, 3], 4: [1, 2, 3, 5] }, fps: .9, once: true, fight: true },
+  block: { name: 'Abwehr stehend', p: { 2: [0, 3], 3: [0, 1, 3], 4: [0, 2, 3, 5] }, fps: .9, once: true, fight: true },
+  blocklow: { name: 'Abwehr hockend', p: { 2: [0, 3], 3: [0, 1, 3], 4: [0, 2, 3, 5] }, fps: .9, once: true, fight: true },
+  roll: { name: 'Rolle', p: { 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 6] }, fps: 1.1, vor: true, fight: true },
+  bow: { name: 'Verbeugung', p: { 2: [0, 3], 3: [0, 2, 4], 4: [0, 2, 3, 6] }, fps: .5, once: true, fight: true },
+  win: { name: 'Sieg', p: { 2: [0, 3], 3: [0, 1, 3], 4: [0, 1, 3, 5] }, fps: .8, fight: true },
+  shot: { name: 'Geschoss', p: { 2: [0, 2], 3: [0, 2, 4], 4: [0, 2, 4, 6] }, fps: 1.2, obj: true },
+  item: { name: 'Wurfobjekt', p: { 2: [0, 2], 3: [0, 3, 5], 4: [0, 2, 4, 6] }, fps: 1, vor: true, obj: true }
 };
 const ROWS = [];
 for (const k of ['idle', 'walk', 'walkshoot', 'shoot', 'kneel', 'kneelshoot', 'crawl', 'crawlshoot', 'jump', 'die'])
@@ -153,9 +154,11 @@ ROWS.push({ id: 'climb', base: 'climb', dir: '', name: 'Leiter' });
 const FIGHTS = Object.keys(BASE).filter(k => BASE[k].fight);
 for (const k of ['hurt', 'fall', 'melee', 'throw', 'gehen', ...FIGHTS, 'shot', 'item']) for (const d of ['L', 'R']) ROWS.push({ id: k + d, base: k, dir: d, extra: BASE[k].extra, obj: BASE[k].obj, fight: BASE[k].fight, name: BASE[k].name + (d === 'L' ? ' links' : ' rechts') });
 const FX = { feuerball: 'Feuerball', gross: 'Große Explosion', boden: 'Boden-Explosion', pilz: 'Pilzwolke', kette: 'Kettenexplosion', flamme: 'Flammensäule', muendung: 'Mündungsfeuer', funken: 'Funkenregen', treffer: 'Treffer-Stern', truemmer: 'Trümmer', rauch: 'Rauchwolke', staub: 'Staubwolke', welle: 'Druckwelle', plasma: 'Plasma-Explosion', blitz: 'Blitzschlag', eis: 'Eis-Splitter', gift: 'Giftwolke', wasser: 'Wasserfontäne', magie: 'Magie-Funkeln', sog: 'Schwarzes Loch', konfetti: 'Konfetti', pixel: 'Pixel-Zerfall' };
-const FXROWS = Object.keys(FX).map(k => ({ id: 'fx_' + k, base: 'fx_' + k, dir: '', fx: k, name: FX[k] })); for (const k in FX) BASE['fx_' + k] = { name: FX[k], p: { 2: [1, 4], 4: [0, 2, 4, 6] }, fps: 1, once: true };
+const FXROWS = Object.keys(FX).map(k => ({ id: 'fx_' + k, base: 'fx_' + k, dir: '', fx: k, name: FX[k] })); for (const k in FX) BASE['fx_' + k] = { name: FX[k], p: { 2: [1, 4], 3: [1, 3, 6], 4: [0, 2, 4, 6] }, fps: 1, once: true, vor: true };
 const rowsFor = c => c.sheet === 'fx' ? FXROWS : ROWS.filter(r => (!r.extra || c.extras) && (!r.obj || c.objects) && (!r.fight || c.fight));
 const phasesOf = (base, n) => n === 8 ? PICK[8] : BASE[base].p[n];
+// Reihenfolge beim Abspielen, bei drei Phasen wird Bild 2 zweimal gezeigt
+const PHASEN = [2, 3, 4, 8], playOf = (base, n) => n === 3 && !BASE[base].vor ? [0, 1, 2, 1] : Array.from({ length: n }, (_, i) => i);
 
 /* ---------- Auswahllisten ---------- */
 const OPT = {
@@ -1552,9 +1555,10 @@ const EN_FARBE = ['black', 'white', 'red', 'cyan', 'purple', 'green', 'blue', 'y
 function asm(c, edits, opt) {
   const sp = sprites(c, edits, opt.dedupe), t = opt.t || (x => x), en = opt.en || (x => x), n = (/^\d/.test(ascii(opt.name)) ? 'f_' : '') + (ascii(opt.name) || 'figur'), hx = v => '$' + v.toString(16).padStart(2, '0'), L = [], mc = c.mode === 'multi' ? mcColors(c) : null, big = bigC64(c), wide = sp.count > 256, w = wide ? 2 : 1, ph = c.phases, rows = sp.table, N = rows.length, sh = !!sp.back, F = field(c), maxT = Math.max(...rows.map(r => r.parts.length));
   const say = (de, e) => { for (const q of [].concat(de)) L.push('; DE: ' + q); for (const q of [].concat(e)) L.push('; EN: ' + q); }, head = (de, e) => L.push('', '; ' + '='.repeat(74), '; ' + de + '  /  ' + e, '; ' + '='.repeat(74)), op = (code, de, e) => L.push('  ' + (de ? code.padEnd(30) + '; ' + de + (e ? ' / ' + e : '') : code)), lab = l => L.push(l + ':'), plainTxt = q => q.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss');
-  const rl = r => `${n}_${ascii(t(r.row.name))}`, col = i => `${C64_NAMES[i]} / ${EN_FARBE[i]}`, once = r => BASE[r.row.base].once, ticks = r => { const B = BASE[r.row.base]; return Math.max(1, Math.min(255, Math.round(50 * (once(r) ? 1 : .8 / B.fps) / ph))); };
+  const rl = r => `${n}_${ascii(t(r.row.name))}`, col = i => `${C64_NAMES[i]} / ${EN_FARBE[i]}`, once = r => BASE[r.row.base].once, ticks = r => { const B = BASE[r.row.base]; return Math.max(1, Math.min(255, Math.round(50 * (once(r) ? 1 : .8 / B.fps) / playOf(r.row.base, ph).length))); };
   L.push('; ' + '='.repeat(74), `; ${plainTxt(opt.name)} - Sprite Forge`, '; ' + '='.repeat(74));
   say([`${sp.count} Sprites, ${N} Bewegungen mit je ${ph} Phasen, Modus: ${MODES[c.mode]}${c.mode === 'multi' && big && c.mcDither ? ' mit Dithering' : ''}`, ...(big ? [`Jedes Bild besteht aus ${maxT > 2 ? 'bis zu 4 Sprites' : '2 Sprites'}: aufrecht uebereinander, beim Kriechen und Liegen nebeneinander.`] : ['Jedes Bild ist ein Sprite.'])], [`${sp.count} sprites, ${N} movements with ${ph} phases each, mode: ${en(MODES[c.mode])}${c.mode === 'multi' && big && c.mcDither ? ' with dithering' : ''}`, ...(big ? [`Each frame uses ${maxT > 2 ? 'up to 4 sprites' : '2 sprites'}: stacked when upright, side by side when crawling or lying.`] : ['Each frame is one sprite.'])]);
+  if (ph === 3) say(['Abspielen: 1-2-3-2, Bild 2 wird zweimal gezeigt und nur einmal gespeichert.', 'Nur vorwaerts (1-2-3) laufen Sterben, Fallen, Rolle, Wurfobjekt und Explosionen.'], ['Playback: 1-2-3-2, frame 2 is shown twice but stored once.', 'Dying, falling, rolling, thrown objects and explosions only run forward (1-2-3).']);
   L.push(';'); say(['Uebersetzen und starten:', '  acme -f cbm -o figur.prg diese_datei.asm', '  x64sc figur.prg', 'Die Vorschau zeigt alle Bewegungen. Joystick in Port 2: links/rechts = Bewegung, Feuer = Pause.'], ['Assemble and run:', '  acme -f cbm -o figure.prg this_file.asm', '  x64sc figure.prg', 'The preview shows every movement. Joystick in port 2: left/right = movement, fire = pause.']);
   L.push(';'); say(['Im eigenen Spiel: DEMO = 0 setzen und die Datei mit !source an einer durch 64 teilbaren Adresse einbinden.', 'Dann bleiben nur Farben, Tabellen und Spritedaten uebrig.'], ['In your own game: set DEMO = 0 and !source this file at an address divisible by 64.', 'Only colours, tables and sprite data remain.']);
   L.push('', '!ifndef DEMO { DEMO = 1 }'.padEnd(32) + '; 1 = Vorschau / preview, 0 = nur Daten / data only');
@@ -1568,6 +1572,7 @@ function asm(c, edits, opt) {
   const Z = (name, v, de, e) => L.push(`${name} = ${v}`.padEnd(32) + `; ${de} / ${e}`);
   Z('demo_ptr', '$f7', 'Zeiger auf die Tabelle der Bewegung', 'pointer to the movement table'); Z('demo_src', '$f9', 'Quelle beim Kopieren', 'copy source'); Z('demo_dst', '$fb', 'Ziel beim Kopieren', 'copy target'); Z('demo_tmp', '$fd', 'Zwischenwert', 'scratch'); Z('demo_part', '$fe', 'aktueller Teil des Bildes', 'current part of the frame');
   Z('demo_move', '$02', 'Nummer der Bewegung', 'movement number'); Z('demo_phase', '$03', 'Phase 0 bis phases-1', 'phase 0 to phases-1'); Z('demo_buf', '$04', 'sichtbarer Puffer 0 oder 1', 'visible buffer 0 or 1'); Z('demo_tick', '$05', 'Bildwechsel bis zur naechsten Phase', 'video frames until next phase'); Z('demo_joy', '$06', 'letzter Joystickwert', 'last joystick value'); Z('demo_pause', '$07', 'ungleich 0 = Pause', 'non-zero = paused'); Z('demo_x', '$08', 'linker Rand des Bildes im Feld', 'left edge of the frame in its cell'); Z('demo_y', '$09', 'oberer Rand', 'top edge'); Z('demo_lay', '$0a', 'Anordnung 0 bis 3', 'layout 0 to 3'); Z('demo_num', '$0b', 'Anzahl der Teile', 'number of parts'); Z('demo_bufs', '$0c00', 'Puffer: 16 Sprites, Zeiger $30 bis $3f', 'buffers: 16 sprites, pointers $30 to $3f'); Z('demo_posx', 160, 'Bildschirmposition des Feldes', 'screen position of the cell'); Z('demo_posy', 120, 'dito, senkrecht', 'same, vertical');
+  if (ph === 3) Z('demo_step', '$0c', 'Schritt in der Abspielfolge', 'step in the playback order');
   L.push('', '* = $0801'); op('!word demo_basic', 'BASIC-Zeile: 10 SYS 2061', 'BASIC line'); op('!word 10'); op('!byte $9e'); op('!text "2061"'); op('!byte 0'); lab('demo_basic'); op('!word 0');
   L.push('', '; ----- Start / start -----'); lab('demo_start');
   op('sei', 'keine Interrupts, wir warten selbst auf den Rasterstrahl', 'no interrupts, we poll the raster beam'); op('lda #$35'); op('sta $01', 'BASIC und KERNAL aus: RAM bis $cfff frei, $d000 bleibt I/O', 'BASIC and KERNAL off'); op('lda #$7f'); op('sta $dc0d', 'Timer-Interrupts der CIAs abschalten', 'disable CIA timer interrupts'); op('sta $dd0d'); op('lda $dc0d'); op('lda $dd0d'); op('lda #$1b'); op('sta $d011', 'Textmodus, Bild an', 'text mode, screen on'); op('lda #$c8'); op('sta $d016'); op('lda #$15'); op('sta $d018', 'Bildschirm $0400, Zeichensatz-ROM', 'screen $0400, character ROM'); op('lda #$03'); op('sta $dd00', 'VIC-Bank 0 ($0000-$3fff)', 'VIC bank 0');
@@ -1575,13 +1580,13 @@ function asm(c, edits, opt) {
   op('ldx #0'); lab('demo_clear'); op('lda #$20', 'Bildschirm loeschen', 'clear the screen'); for (const a of ['$0400', '$0500', '$0600', '$06e8']) op(`sta ${a},x`); op('lda #1'); for (const a of ['$d800', '$d900', '$da00', '$dae8']) op(`sta ${a},x`); op('inx'); op('bne demo_clear');
   op('lda #0'); op('sta $d010', 'alle X-Positionen unter 256', 'all x positions below 256'); op('sta $d017', 'keine doppelte Hoehe', 'no double height'); op('sta $d01d', 'keine doppelte Breite', 'no double width'); op('sta $d01b', 'Sprites vor dem Text', 'sprites in front of text'); op(`lda #${mc ? '%00001111' : 0}`); op('sta $d01c', 'Multicolor fuer Sprite 0-3 oder Hires', 'multicolour for sprites 0-3 or hires'); if (mc) { op(`lda #${n}_mc1`); op('sta $d025', 'gemeinsame Farbe 1', 'shared colour 1'); op(`lda #${n}_mc2`); op('sta $d026', 'gemeinsame Farbe 2', 'shared colour 2'); }
   op('ldx #3'); lab('demo_colors'); op(`lda #${n}_color`); op('sta $d027,x', 'Figur: Sprite 0 bis 3', 'figure: sprites 0 to 3'); if (sh) { op(`lda #${n}_shadow_color`); op('sta $d02b,x', 'Schatten: Sprite 4 bis 7, liegt dahinter', 'shadow: sprites 4 to 7, behind'); } op('dex'); op('bpl demo_colors');
-  op('lda #0'); for (const v of ['move', 'phase', 'buf', 'pause', ...(big ? [] : ['x', 'y', 'lay'])]) op('sta demo_' + v); op('lda #$ff'); op('sta demo_joy');
+  op('lda #0'); for (const v of [...(ph === 3 ? ['step'] : []), 'move', 'phase', 'buf', 'pause', ...(big ? [] : ['x', 'y', 'lay'])]) op('sta demo_' + v); op('lda #$ff'); op('sta demo_joy');
   op('jsr demo_name', 'Name der Bewegung anzeigen', 'print the movement name'); op('jsr demo_build', 'erstes Bild in den Puffer', 'first frame into the buffer'); op('jsr demo_sync'); op('jsr demo_show'); op('jsr demo_speed');
-  L.push('', '; ----- Hauptschleife, einmal je Bildwechsel / main loop, once per video frame -----'); lab('demo_loop'); op('jsr demo_sync'); op('jsr demo_input', 'Joystick lesen', 'read the joystick'); op('lda demo_pause'); op('bne demo_loop'); op('dec demo_tick'); op('bne demo_loop', 'Phase noch nicht vorbei', 'phase not finished yet'); op('ldx demo_phase', 'naechste Phase', 'next phase'); op('inx'); op(`cpx #${n}_phases`); op('bcc demo_next'); op('ldx #0', 'von vorn', 'start over'); lab('demo_next'); op('stx demo_phase'); lab('demo_new'); op('jsr demo_build'); op('jsr demo_sync'); op('jsr demo_show'); op('jsr demo_speed'); op('jmp demo_loop');
+  L.push('', '; ----- Hauptschleife, einmal je Bildwechsel / main loop, once per video frame -----'); lab('demo_loop'); op('jsr demo_sync'); op('jsr demo_input', 'Joystick lesen', 'read the joystick'); op('lda demo_pause'); op('bne demo_loop'); op('dec demo_tick'); op('bne demo_loop', 'Phase noch nicht vorbei', 'phase not finished yet'); if (ph === 3) { op('inc demo_step', 'naechster Schritt', 'next step'); op('lda demo_step'); op('ldx demo_move'); op(`cmp ${n}_steps,x`, '4 Schritte (1-2-3-2) oder 3 (1-2-3)', '4 steps or 3 steps'); op('bcc demo_next'); op('lda #0', 'von vorn', 'start over'); lab('demo_next'); op('sta demo_step'); op('tax'); op(`lda ${n}_order,x`, 'welches Bild gehoert zu diesem Schritt?', 'which frame belongs to this step?'); op('sta demo_phase'); } else { op('ldx demo_phase', 'naechste Phase', 'next phase'); op('inx'); op(`cpx #${n}_phases`); op('bcc demo_next'); op('ldx #0', 'von vorn', 'start over'); lab('demo_next'); op('stx demo_phase'); } lab('demo_new'); op('jsr demo_build'); op('jsr demo_sync'); op('jsr demo_show'); op('jsr demo_speed'); op('jmp demo_loop');
   L.push('', '; ----- Warten bis der Strahl unter dem Bild ist / wait until the beam is below the picture -----'); lab('demo_sync'); op('lda $d012'); op('cmp #251'); op('beq demo_sync', 'noch die alte Zeile 251 abwarten', 'leave the previous line 251 first'); lab('demo_wait'); op('lda $d012'); op('cmp #251'); op('bne demo_wait'); op('rts');
   L.push('', '; ----- Tempo der Bewegung / speed of the movement -----'); lab('demo_speed'); op('ldx demo_move'); op(`lda ${n}_speed,x`); op('sta demo_tick'); op('rts');
   L.push('', '; ----- Joystick in Port 2 / joystick in port 2 -----'); lab('demo_input'); op('lda $dc00'); op('and #%00011100', 'nur links, rechts, Feuer (0 = gedrueckt)', 'left, right, fire only (0 = pressed)'); op('cmp demo_joy'); op('beq demo_same', 'nichts Neues', 'nothing new'); op('sta demo_joy'); op('tax'); op('and #%00000100'); op('beq demo_left'); op('txa'); op('and #%00001000'); op('beq demo_right'); op('txa'); op('and #%00010000'); op('bne demo_same'); op('lda demo_pause', 'Feuer: Pause umschalten', 'fire: toggle pause'); op('eor #1'); op('sta demo_pause'); lab('demo_same'); op('rts');
-  lab('demo_left'); op('ldx demo_move'); op('bne demo_dec'); op(`ldx #${n}_moves`); lab('demo_dec'); op('dex'); op('jmp demo_set'); lab('demo_right'); op('ldx demo_move'); op('inx'); op(`cpx #${n}_moves`); op('bcc demo_set'); op('ldx #0'); lab('demo_set'); op('stx demo_move'); op('lda #0'); op('sta demo_phase'); op('jsr demo_name'); op('pla', 'Ruecksprung verwerfen und gleich neu aufbauen', 'drop the return address and rebuild at once'); op('pla'); op('jmp demo_new');
+  lab('demo_left'); op('ldx demo_move'); op('bne demo_dec'); op(`ldx #${n}_moves`); lab('demo_dec'); op('dex'); op('jmp demo_set'); lab('demo_right'); op('ldx demo_move'); op('inx'); op(`cpx #${n}_moves`); op('bcc demo_set'); op('ldx #0'); lab('demo_set'); op('stx demo_move'); op('lda #0'); op('sta demo_phase'); if (ph === 3) op('sta demo_step'); op('jsr demo_name'); op('pla', 'Ruecksprung verwerfen und gleich neu aufbauen', 'drop the return address and rebuild at once'); op('pla'); op('jmp demo_new');
   L.push('', '; ----- Name in die oberste Zeile schreiben / print the name in the top line -----'); lab('demo_name'); op('ldx demo_move'); op('lda demo_names_lo,x'); op('sta demo_src'); op('lda demo_names_hi,x'); op('sta demo_src+1'); op('ldy #39'); lab('demo_char'); op('lda (demo_src),y'); op('sta $0400,y'); op('dey'); op('bpl demo_char'); op('rts');
   L.push('', '; ----- Aktuelles Bild in den unsichtbaren Puffer kopieren / copy the current frame into the hidden buffer -----'); lab('demo_build'); op('ldx demo_move'); op(`lda ${n}_table_lo,x`); op('sta demo_ptr'); op(`lda ${n}_table_hi,x`); op('sta demo_ptr+1');
   if (big) { op('ldy demo_phase'); op('lda (demo_ptr),y', 'Lage des Bildes: X, Y und Anordnung', 'position of the frame: x, y and layout'); op('sta demo_x'); op('tya'); op('clc'); op(`adc #${n}_phases`); op('tay'); op('lda (demo_ptr),y'); op('sta demo_y'); op('tya'); op('clc'); op(`adc #${n}_phases`); op('tay'); op('lda (demo_ptr),y'); op('sta demo_lay'); op('tax'); op('lda demo_count,x'); op('sta demo_num'); } else { op('lda #1'); op('sta demo_num'); }
@@ -1600,6 +1605,7 @@ function asm(c, edits, opt) {
   say(wide ? ['Mehr als 256 Sprites: Nummern als !word. Bilder in Puffer kopieren wie in der Vorschau.'] : ['Liegen die Sprites in der VIC-Bank, ist der Spritezeiger:', `  lda ${rl(rows[0])}${big ? '_s0' : ''},x : clc : adc #<(${n}_sprites / 64) : sta $07f8`], wide ? ['More than 256 sprites: numbers as !word. Copy frames into buffers as the preview does.'] : ['If the sprites are inside the VIC bank, the sprite pointer is number + sprites / 64, see the line above.']);
   for (const r of rows) { L.push('', `; ${plainTxt(r.row.name)} / ${en(r.row.name)}`); const l = rl(r); if (big) { L.push(l + ':', `${l}_x:   !byte ${r.boxes.map(b => b.x).join(',')}`, `${l}_y:   !byte ${r.boxes.map(b => b.y).join(',')}`, `${l}_lay: !byte ${r.boxes.map(b => b.n * b.r === 1 ? 0 : b.n * b.r === 4 ? 3 : b.r === 2 ? 1 : 2).join(',')}`); r.parts.forEach((p, k) => L.push(`${l}_s${k}:  ${wide ? '!word' : '!byte'} ${p.join(',')}`)); } else L.push(`${l}: ${wide ? '!word' : '!byte'} ${r.idx.join(',')}`); }
   L.push(''); say('Verzeichnis aller Bewegungen, Reihenfolge wie oben: Adresse der Tabelle und Tempo (Bildwechsel je Phase, 50 Hz)', 'Index of all movements in the order above: table address and speed (video frames per phase, 50 Hz)'); const cut8 = (l, f) => { const o = []; for (let i = 0; i < rows.length; i += 6) o.push('  !byte ' + rows.slice(i, i + 6).map(f).join(',')); L.push(l + ':', ...o); }; cut8(n + '_table_lo', r => '<' + rl(r)); cut8(n + '_table_hi', r => '>' + rl(r)); cut8(n + '_speed', ticks);
+  if (ph === 3) { L.push(''); say(['Abspielfolge: Schritt -> Bild. _steps nennt die Schritte je Bewegung: 4 = 1-2-3-2, 3 = nur vorwaerts 1-2-3.'], ['Playback order: step -> frame. _steps holds the steps per movement: 4 = 1-2-3-2, 3 = forward only 1-2-3.']); L.push(`${n}_order: !byte 0,1,2,1`); cut8(n + '_steps', r => playOf(r.row.base, 3).length); }
   const data = (label, d, de, e) => { head(de, e); say(['64 Byte je Sprite: 21 Zeilen zu 3 Byte, Byte 64 enthaelt Farbe und Multicolor-Bit wie in SpritePad.'], ['64 bytes per sprite: 21 lines of 3 bytes, byte 64 holds colour and multicolour bit as in SpritePad.']); L.push('!align 63, 0', label + ':'); for (let i = 0; i < d.length; i += 64) { const u = sp.use[i / 64], k = teil(u); L.push(`; ${i / 64}: ${plainTxt(u.row.name)}, Phase ${u.f + 1}${k[0] ? ', ' + k[0] : ''} / ${en(u.row.name)}, phase ${u.f + 1}${k[1] ? ', ' + k[1] : ''}${u.more ? ` (+${u.more}x)` : ''}`); for (let q = 0; q < 63; q += 9) L.push('  !byte ' + Array.from(d.subarray(i + q, i + q + 9), hx).join(',')); L.push('  !byte ' + hx(d[i + 63])); } };
   data(n + '_sprites', sp.front, 'Spritedaten der Figur', 'Sprite data of the figure'); if (sh) { data(n + '_shadow', sp.back, 'Schatten, gleiche Nummern wie die Figur', 'Shadow, same numbers as the figure'); say('Der Schatten braucht die hoeheren Hardware-Sprites (4 bis 7), dann liegt er hinter der Figur.', 'The shadow needs the higher hardware sprites (4 to 7), so it stays behind the figure.'); }
   L.push('', '!if DEMO { !if * > $d000 {', '  !error "Zu viele Sprites fuer die Vorschau: weniger Phasen, gleiche Bilder zusammenfassen oder DEMO = 0 / Too many sprites for the preview: fewer phases, merge equal frames or DEMO = 0"', '} }'); return plainTxt(L.join('\n')).replace(/[^\x00-\x7f]/g, '?') + '\n';
@@ -1780,6 +1786,6 @@ function randomize(cur, seed, locks, group) {
 }
 
 const hasBust = c => c.sex === 'w' && c.age !== 'jung' && c.size !== 'klein' && !isCreature(c.kind) && !['roboter', 'skelett'].includes(c.kind);
-const api = { FIXPAL, FIXGROUPS, fixedPal, setFixed: (l, g) => { Object.assign(FIXPAL, l); Object.assign(FIXGROUPS, g); memoKey = ''; }, hasBust, NEU, TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, resOf, field, isC64, bigC64, SPR, boxOf: (c, row, f) => plain(c, row, f).box || null, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, ROWS: ROWS.concat(FXROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
+const api = { FIXPAL, FIXGROUPS, fixedPal, setFixed: (l, g) => { Object.assign(FIXPAL, l); Object.assign(FIXGROUPS, g); memoKey = ''; }, hasBust, NEU, TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, PHASEN, playOf, resOf, field, isC64, bigC64, SPR, boxOf: (c, row, f) => plain(c, row, f).box || null, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, ROWS: ROWS.concat(FXROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Forge = api;
 })(typeof window !== 'undefined' ? window : globalThis);

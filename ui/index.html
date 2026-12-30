@@ -37,7 +37,7 @@
       <h2>Explosionen</h2>
       <button id="fxroll" class="hot big">Neue Form würfeln</button>
       <div class="opt" style="margin-top:9px"><span>Farbe</span><select id="fxcolor" aria-label="Farbe der Explosionen"></select></div>
-      <p class="hint">22 Effekte mit 2, 4 oder 8 Phasen. Jedes Würfeln verteilt Funken, Rauch und Trümmer neu.</p>
+      <p class="hint">22 Effekte mit 2, 3, 4 oder 8 Phasen. Jedes Würfeln verteilt Funken, Rauch und Trümmer neu.</p>
     </section>
     <section>
       <h2>Zufall</h2>
@@ -129,6 +129,8 @@
       <li><b>bis 4 Sprites</b>: nichts wird schmaler, breite Bewegungen und Explosionen belegen bis zu 48x42.</li>
     </ul>
     <p>Bei Multicolor mit mehreren Sprites gibt es zusätzlich Dithering. In PNG und Vorschau steht jedes Bild in einem Feld von 48x42, im Editor siehst du die Sprites als Rahmen.</p>
+    <h3>Phasen</h3>
+    <p>Jede Bewegung hat 2, 3, 4 oder 8 Bilder. Bei <b>3 (1-2-3-2)</b> werden drei Bilder gespeichert und hin und zurück abgespielt, Bild 2 erscheint also zweimal. Sterben, Fallen, Rolle, Wurfobjekt und Explosionen laufen nur vorwärts (1-2-3).</p>
     <h3>Gefüllter Schatten</h3>
     <p>Gibt es bei 1-Bit und C64 Hires, jeweils auch mit Dithering. Er liegt als zweites Sprite unter der Figur, damit der Hintergrund des Levels nicht durchscheint. Mit Rand wird er rundum einen Pixel größer. Die Figur selbst wird dann durchsichtig statt schwarz hinterlegt. Mit dem Vorschau-Hintergrund „Test-Level“ siehst du die Wirkung.</p>
     <p>Auf dem C64 belegt eine Figur mit Schatten zwei Hardware-Sprites. Die Figur braucht die kleinere Nummer.</p>
@@ -167,6 +169,8 @@
       <li><b>up to 4 sprites</b>: nothing is narrowed, wide movements and explosions take up to 48x42.</li>
     </ul>
     <p>Multicolor with several sprites also offers dithering. PNG and preview place every frame in a 48x42 cell, the editor shows the sprites as a frame.</p>
+    <h3>Phases</h3>
+    <p>Every animation has 2, 3, 4 or 8 frames. With <b>3 (1-2-3-2)</b> three frames are stored and played back and forth, so frame 2 appears twice. Dying, falling, rolling, thrown objects and explosions only run forward (1-2-3).</p>
     <h3>Filled shadow</h3>
     <p>Available for 1-bit and C64 hires, both with and without dithering. It sits below the character as a second sprite, so the level background does not show through. With the outline option it grows by one pixel on every side. The character itself then gets a transparent instead of a black background. The “Test level” preview background shows the effect.</p>
     <p>On the C64 a character with a shadow takes two hardware sprites. The character needs the lower number.</p>
