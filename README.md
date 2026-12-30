@@ -23,9 +23,9 @@ Die Apps sind nicht signiert, deshalb fragt das System beim ersten Start nach:
 
 ## Funktionen
 
-- 539 Vorlagen, 43 Arten, Randomizer mit Schlössern und Seed
-- Drei Stile: Comic, Real mit natürlichen Proportionen und Manga mit großen Augen und gezackten Haaren
-- Kleidung und Zubehör frei kombinierbar: 31 Oberteile, 18 Unterteile, 35 Frisuren, Schmuck, Strümpfe, Ohren, Hörner, Schweife, Flügel, Augenfarben
+- 584 Vorlagen, 58 Arten, Randomizer mit Schlössern und Seed
+- Drei Stile für alle Arten: Comic, Real mit natürlichen Proportionen und Manga mit großen Augen und gezackten Haaren
+- Kleidung und Zubehör frei kombinierbar: 31 Oberteile, 18 Unterteile, 41 Frisuren, Schmuck, Strümpfe, Ohren, Hörner, Schweife, Flügel, Augenfarben
 - Laufen, Schießen, Knien, Krabbeln, Springen, Sterben, Leiter, dazu Gehen, Treffer, Fallen, Nahkampf, Werfen
 - 15 Kampfbewegungen für Karate- und Prügelspiele
 - 22 Explosionen und Effekte
@@ -43,13 +43,14 @@ Node, Rust und die [Tauri-Voraussetzungen](https://v2.tauri.app/start/prerequisi
 
 Nur die HTML-Datei: `npm run html`. Tests: `npm test`, gründlich mit `npm run test:alles` (einige Minuten).
 
-GitHub Actions baut bei jedem Push auf `main` alle drei Systeme. Ein Tag wie `v0.7.0` legt zusätzlich ein Release an.
+GitHub Actions baut bei jedem Push auf `main` alle drei Systeme. Ein Tag wie `v0.8.0` legt zusätzlich ein Release an.
 
 ## Aufbau
 
 - `ui/core.js` Comic-Stil, Tiere, Farbmodi, Schatten, PNG, BIN, ASM, ZIP
 - `ui/real.js` realer Stil und Manga: Skelett, Posen, Köpfe, Kleidung
 - `ui/fx.js` Explosionen
+- `ui/wesen.js` Tiere, Monster und kleine Roboter im Real- und Manga-Stil
 - `ui/presets.js` Vorlagen als kurze Liste
 - `ui/i18n.js`, `ui/app.js`, `ui/index.html`, `ui/style.css` Oberfläche
 - `src-tauri/` App-Hülle, `tools/` Tests, HTML- und Icon-Bau

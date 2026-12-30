@@ -1,3 +1,13 @@
+**Neu in 0.8**
+
+- Tiere, Monster, kleine Aliens und kleine Roboter gibt es jetzt auch im Real- und Manga-Stil
+- 15 neue Monster: Zerberus, Mantikor, Hydra, Golem, Yeti, Baumgeist, Kaktusmonster, Schattenwesen, Flammengeist, Mimik, Raubpflanze, Riesenkäfer, Tausendfüßler, Riesenschnecke, Riesenfledermaus
+- 4 neue Monsterköpfe: Ork, Kürbiskopf, Minotaurus, viele Augen
+- Zöpfe und Pferdeschwänze fallen natürlich, dazu 6 neue Frisuren
+- Option: Haare und Umhang laufen beim Krabbeln über den Rücken oder hängen nach unten
+- Weniger Streifen in Haaren und Kleidung bei großen Figuren
+- 45 neue Vorlagen
+
 **Neu in 0.7**
 
 - Manga-Stil: große Augen, gezackte Haare mit Glanzband, klare Schatten

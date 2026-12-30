@@ -156,12 +156,12 @@ const phasesOf = (base, n) => n === 8 ? PICK[8] : BASE[base].p[n];
 
 /* ---------- Auswahllisten ---------- */
 const OPT = {
-  kind: { mensch: 'Mensch', roboter: 'Roboter', goblin: 'Goblin / Ork', alien: 'Alien', monster: 'Monster', skelett: 'Skelett', tier: 'Tiermensch', affe: 'Affe', katze: 'Katze', hund: 'Hund', fuchs: 'Fuchs', baer: 'Bär', ratte: 'Ratte', hase: 'Hase', schwein: 'Schwein', krokodil: 'Krokodil', huhn: 'Huhn', vogel: 'Vogel', frosch: 'Frosch', schlange: 'Schlange', schildkroete: 'Schildkröte', krabbe: 'Krabbe', skorpion: 'Skorpion', dino: 'Dino', drache: 'Drache', geist: 'Geist', drohne: 'Drohne', ufo: 'Ufo', qualle: 'Weltraumqualle', dreibein: 'Dreibein', flausch: 'Flauschball', stielauge: 'Stielaugen-Schnecke', radbot: 'Rad-Roboter', kugelbot: 'Kugel-Roboter', laufbot: 'Lauf-Roboter', minibot: 'Mini-Roboter', schleim: 'Schleim', spinne: 'Spinne', flieger: 'Fledermaus', auge: 'Augenmonster', pilz: 'Pilzwesen', wurm: 'Wurm', krake: 'Krake' },
+  kind: { mensch: 'Mensch', roboter: 'Roboter', goblin: 'Goblin / Ork', alien: 'Alien', monster: 'Monster', skelett: 'Skelett', tier: 'Tiermensch', affe: 'Affe', katze: 'Katze', hund: 'Hund', fuchs: 'Fuchs', baer: 'Bär', ratte: 'Ratte', hase: 'Hase', schwein: 'Schwein', krokodil: 'Krokodil', huhn: 'Huhn', vogel: 'Vogel', frosch: 'Frosch', schlange: 'Schlange', schildkroete: 'Schildkröte', krabbe: 'Krabbe', skorpion: 'Skorpion', dino: 'Dino', drache: 'Drache', geist: 'Geist', drohne: 'Drohne', ufo: 'Ufo', qualle: 'Weltraumqualle', dreibein: 'Dreibein', flausch: 'Flauschball', stielauge: 'Stielaugen-Schnecke', radbot: 'Rad-Roboter', kugelbot: 'Kugel-Roboter', laufbot: 'Lauf-Roboter', minibot: 'Mini-Roboter', schleim: 'Schleim', spinne: 'Spinne', flieger: 'Fledermaus', auge: 'Augenmonster', pilz: 'Pilzwesen', wurm: 'Wurm', krake: 'Krake', zerberus: 'Zerberus', mantikor: 'Mantikor', hydra: 'Hydra', golem: 'Golem', yeti: 'Yeti', baumgeist: 'Baumgeist', kaktus: 'Kaktusmonster', schatten: 'Schattenwesen', flammengeist: 'Flammengeist', mimik: 'Mimik (Truhe)', raubpflanze: 'Raubpflanze', kaefer: 'Riesenkäfer', tausendfuss: 'Tausendfüßler', schnecke: 'Riesenschnecke', fledermaus: 'Riesenfledermaus' },
   sex: { m: 'Mann', w: 'Frau' },
   size: { klein: 'Klein', mittel: 'Mittel', gross: 'Groß' },
   build: { schlank: 'Schlank', normal: 'Normal', muskel: 'Mit Muskeln', maechtig: 'Mächtig' },
   age: { jung: 'Jung', erwachsen: 'Erwachsen', alt: 'Alt' },
-  hair: { glatze: 'Glatze', igel: 'Stoppeln', kurz: 'Kurz', scheitel: 'Seitenscheitel', topf: 'Topfschnitt', tolle: 'Tolle', sidecut: 'Sidecut', mittel: 'Mittellang', vokuhila: 'Vokuhila', lang: 'Lang', pony: 'Lang mit Pony', wellen: 'Lange Wellen', mega: 'Sehr lang', boden: 'Bodenlang', wild: 'Wilde Mähne', dread: 'Dreadlocks', zopf: 'Zopf', pferd: 'Hoher Pferdeschwanz', langzopf: 'Langer Flechtzopf', schwaenze: 'Zwei Zöpfe', knoten: 'Samurai-Knoten', turm: 'Turmfrisur', zoepfe: 'Geflochtene Zöpfe', dutt: 'Dutt', bob: 'Bob', locken: 'Locken', stachel: 'Stacheln', halb: 'Halbglatze', iro: 'Irokese', afro: 'Afro', held: 'Heldenmähne', asym: 'Asymmetrisch', doppeldutt: 'Zwei Dutts', seitzopf: 'Seitlicher Zopf', kranz: 'Flechtkranz' },
+  hair: { glatze: 'Glatze', igel: 'Stoppeln', kurz: 'Kurz', scheitel: 'Seitenscheitel', topf: 'Topfschnitt', tolle: 'Tolle', sidecut: 'Sidecut', mittel: 'Mittellang', vokuhila: 'Vokuhila', lang: 'Lang', pony: 'Lang mit Pony', wellen: 'Lange Wellen', mega: 'Sehr lang', boden: 'Bodenlang', wild: 'Wilde Mähne', dread: 'Dreadlocks', zopf: 'Zopf', pferd: 'Hoher Pferdeschwanz', langzopf: 'Langer Flechtzopf', schwaenze: 'Zwei Zöpfe', knoten: 'Samurai-Knoten', turm: 'Turmfrisur', zoepfe: 'Geflochtene Zöpfe', dutt: 'Dutt', bob: 'Bob', locken: 'Locken', stachel: 'Stacheln', halb: 'Halbglatze', iro: 'Irokese', afro: 'Afro', held: 'Heldenmähne', asym: 'Asymmetrisch', doppeldutt: 'Zwei Dutts', seitzopf: 'Seitlicher Zopf', kranz: 'Flechtkranz', tiefpferd: 'Tiefer Pferdeschwanz', wellenpferd: 'Gewellter Pferdeschwanz', krauspferd: 'Krauser Pferdeschwanz', flechtpferd: 'Hoher Flechtzopf', bubble: 'Bubble-Zopf', rattenschwanz: 'Zwei kurze Zöpfe' },
   hat: { keine: 'Keine', helm: 'Helm', raumhelm: 'Raumhelm', ritter: 'Ritterhelm', wikinger: 'Hörnerhelm', muetze: 'Mütze', cap: 'Kappe', hut: 'Hut', cowboy: 'Cowboyhut', zylinder: 'Zylinder', zauberhut: 'Zauberhut', krone: 'Krone', stirnband: 'Stirnband', kapuze: 'Kapuze', bauhelm: 'Bauhelm', koch: 'Kochmütze', schirm: 'Schirmmütze', barett: 'Barett', bandana: 'Kopftuch', turban: 'Turban', fez: 'Fez', sombrero: 'Sombrero', federhut: 'Federhut', pharao: 'Pharaonentuch', kopfhoerer: 'Kopfhörer', blumen: 'Blumenkranz', geweih: 'Geweih', schein: 'Heiligenschein', stroh: 'Strohhut', schleife: 'Haarschleife', santa: 'Weihnachtsmütze', tiara: 'Diadem', bade: 'Badekappe', haube: 'Häubchen', pilot: 'Fliegerkappe' },
   brille: { keine: 'Keine', brille: 'Brille', rund: 'Runde Brille', sonnen: 'Sonnenbrille', schutz: 'Schutzbrille', stirn: 'Schutzbrille auf der Stirn', drei: '3D-Brille', monokel: 'Monokel', cyber: 'Cyber-Visier', klappe: 'Augenklappe' },
   top: { kurz: 'Kurzes Hemd', lang: 'Langes Hemd', frei: 'Freier Oberkörper', muskelshirt: 'Muskelshirt', anzug: 'Anzug', raumanzug: 'Raumanzug', ruestung: 'Rüstung', mantel: 'Mantel', weste: 'Weste', latz: 'Latzhose', streifen: 'Streifenhemd', warn: 'Warnweste', trikot: 'Trikot', gi: 'Karateanzug', tarn: 'Tarnhemd', fell: 'Felltop', mini: 'Minishirt (bauchfrei)', traeger: 'Trägertop', bikini: 'Bikini-Oberteil', badeanzug: 'Badeanzug', korsett: 'Korsett', bluse: 'Bluse', pulli: 'Rollkragenpullover', hoodie: 'Kapuzenpulli', jacke: 'Offene Jacke', leder: 'Lederjacke', matrose: 'Matrosenhemd', kimono: 'Kimono', toga: 'Toga', netz: 'Netzhemd', schuerze: 'Hemd mit Schürze' },
@@ -194,7 +194,7 @@ const FACES = {
   roboter: { visier: 'Visier', augen: 'Zwei Augen', zyklop: 'Ein Auge', grimasse: 'Gitter-Mund', scanner: 'Scanner', kuppel: 'Kuppelkopf', schirm: 'Bildschirm', spitz: 'Spitzkopf', kiefer: 'Eisenkiefer' },
   goblin: { grinsen: 'Grinsend', boese: 'Böse', hauer: 'Mit Hauern', einauge: 'Einäugig', bart: 'Bart', bemalt: 'Kriegsbemalung', nase: 'Riesennase' },
   alien: { gross: 'Große Augen', drei: 'Drei Augen', zyklop: 'Ein Auge', tentakel: 'Tentakel-Mund', vier: 'Vier Augen', stiel: 'Stielaugen', insekt: 'Insekt', hirn: 'Riesenhirn', fisch: 'Fischkopf', schnabel: 'Schnabel' },
-  monster: { zaehne: 'Reißzähne', hoerner: 'Hörner', zyklop: 'Zyklop', maul: 'Großes Maul' },
+  monster: { zaehne: 'Reißzähne', hoerner: 'Hörner', zyklop: 'Zyklop', maul: 'Großes Maul', ork: 'Ork', kuerbis: 'Kürbiskopf', minotaur: 'Minotaurus', vielaug: 'Viele Augen' },
   skelett: { normal: 'Leere Augen', gluehend: 'Glühende Augen' },
   tier: { wolf: 'Wolf', katze: 'Katze', echse: 'Echse' },
   affe: { normal: 'Normal', boese: 'Böse', frech: 'Frech' },
@@ -203,7 +203,9 @@ const FACES = {
 };
 const ANIMALS = ['katze', 'hund', 'fuchs', 'baer', 'ratte', 'hase', 'schwein', 'krokodil', 'huhn', 'vogel', 'frosch', 'schlange', 'schildkroete', 'krabbe', 'skorpion'];
 const FANTASTIC = ['dino', 'drache', 'geist', 'drohne', 'ufo', 'qualle', 'dreibein', 'flausch', 'stielauge', 'radbot', 'kugelbot', 'laufbot'], BOTS = ['minibot', 'drohne', 'radbot', 'kugelbot', 'laufbot'];
-const CREATURES = [...ANIMALS, ...FANTASTIC, 'minibot', 'schleim', 'spinne', 'flieger', 'auge', 'pilz', 'wurm', 'krake'];
+// Neue Monster: in jedem Stil aus wesen.js gezeichnet
+const NEU = ['zerberus', 'mantikor', 'hydra', 'golem', 'yeti', 'baumgeist', 'kaktus', 'schatten', 'flammengeist', 'mimik', 'raubpflanze', 'kaefer', 'tausendfuss', 'schnecke', 'fledermaus'];
+const CREATURES = [...ANIMALS, ...FANTASTIC, ...NEU, 'minibot', 'schleim', 'spinne', 'flieger', 'auge', 'pilz', 'wurm', 'krake'];
 const isCreature = k => CREATURES.includes(k);
 const facesOf = k => FACES[k] || (ANIMALS.includes(k) || k === 'dino' || k === 'drache' ? FACES.viech : FACES.wesen);
 
@@ -252,7 +254,7 @@ function buildHead(c, o) {
     if (f === 'maske') { for (let y = 3; y < 5; y++) run(y, 0, 5, M.ACCENT); run(5, 1, 4, M.ACCENT); eye(4, 2, 1); }
     glasses();
     // Haare
-    let h = c.hair; if (!HAIR_HATS.includes(c.hat)) { h = { stachel: 'kurz', locken: 'kurz', dutt: 'kurz', tolle: 'kurz', held: 'kurz', doppeldutt: 'kurz', kranz: 'kurz', asym: 'bob', seitzopf: 'zopf', knoten: 'kurz', turm: 'kurz', scheitel: 'kurz', wild: 'lang', pony: 'lang', pferd: 'zopf', sidecut: 'igel' }[h] || h; if (h === 'iro') h = 'glatze'; if (h === 'afro') h = 'mittel'; }
+    let h = c.hair; if (!HAIR_HATS.includes(c.hat)) { h = { stachel: 'kurz', locken: 'kurz', dutt: 'kurz', tolle: 'kurz', held: 'kurz', doppeldutt: 'kurz', kranz: 'kurz', asym: 'bob', seitzopf: 'zopf', knoten: 'kurz', turm: 'kurz', scheitel: 'kurz', wild: 'lang', pony: 'lang', pferd: 'zopf', tiefpferd: 'zopf', wellenpferd: 'zopf', krauspferd: 'zopf', flechtpferd: 'langzopf', bubble: 'langzopf', rattenschwanz: 'kurz', sidecut: 'igel' }[h] || h; if (h === 'iro') h = 'glatze'; if (h === 'afro') h = 'mittel'; }
     if (h === 'halb') { run(1, 0, 0, M.HAIR); run(2, 0, 1, M.HAIR); run(3, 0, 1, M.HAIR); px(0, 4, M.HAIR); }
     if (h !== 'glatze' && !['iro', 'halb', 'igel', 'sidecut'].includes(h)) {
       run(0, 1, 4, M.HAIR); run(1, 0, 3, M.HAIR); run(2, 0, 1, M.HAIR); px(0, 3, M.HAIR);
@@ -276,9 +278,14 @@ function buildHead(c, o) {
     if (h === 'boden') { cover(); px(-2, 4, M.HAIR); fall(17, 3); }
     if (h === 'wild') { cover(); run(-2, 0, 2, M.HAIR); px(4, -1, M.HAIR); px(-1, -1, M.HAIR); run(0, -2, 5, M.HAIR); for (let y = 1; y < 6; y++) run(y, y % 2 ? -3 : -2, 1, M.HAIR); fall(4, 3); }
     if (h === 'dread') { cover(); for (let y = 1; y < 6; y++) if (y % 2) px(0, y, M.ACCENT); for (let y = 4; y < 10; y++) for (const x of [-3, -1]) if (y < 9 || x === -1) bk(x + (y > 7 ? sw : 0), y, y % 3 ? M.HAIR : M.ACCENT); }
-    if (h === 'pferd') { run(-1, 0, 3, M.HAIR); px(-1, -1, M.ACCENT); px(-1, 0, M.ACCENT); run(-2, -2, -1, M.HAIR); for (let y = -1; y < 6; y++) { bk(-3 + (y > 2 ? sw : 0), y, M.HAIR); if (y < 5) bk(-2 + (y > 2 ? sw : 0), y, M.HAIR); } }
+    if (h === 'pferd') { run(-1, 0, 3, M.HAIR); px(-1, -1, M.ACCENT); px(-1, 0, M.ACCENT); run(-2, -2, -1, M.HAIR); for (const [y, a, e] of [[-1, -2, -2], [0, -3, -2], [1, -3, -2], [2, -3, -1], [3, -3, -1], [4, -3, -2], [5, -3, -2], [6, -2, -2]]) for (let x = a; x <= e; x++) bk(x + (y > 3 ? sw : 0), y, M.HAIR); }
+    if (h === 'tiefpferd') { run(-1, 0, 3, M.HAIR); px(-1, 4, M.ACCENT); for (let y = 5; y < 11; y++) { bk(-2 + (y > 7 ? sw : 0), y, M.HAIR); if (y < 9) bk(-1 + (y > 7 ? sw : 0), y, M.HAIR); } }
+    if (h === 'wellenpferd') { run(-1, 0, 3, M.HAIR); px(-1, 1, M.ACCENT); bk(-2, 1, M.HAIR); for (let y = 2; y < 10; y++) { const x = -3 + ((y >> 1) % 2) + (y > 5 ? sw : 0); bk(x, y, M.HAIR); if (y < 9) bk(x + 1, y, M.HAIR); } }
+    if (h === 'krauspferd') { run(-1, 0, 3, M.HAIR); px(-1, 0, M.ACCENT); for (let y = 0; y < 8; y++) for (let x = -4; x < 0; x++) if (!(x === -4 && (y % 2 || y > 5) || y === 7 && x !== -2 || y === 0 && x === -4 || x === -1 && y < 2)) bk(x + (y > 4 ? sw : 0), y, M.HAIR); }
+    if (h === 'flechtpferd' || h === 'bubble') { run(-1, 0, 3, M.HAIR); px(-1, -1, M.ACCENT); px(-1, 0, M.ACCENT); bk(-2, -1, M.HAIR); for (let y = 0; y < 13; y++) { const x = -2 + (y > 6 ? sw : 0), g = h === 'bubble' ? y % 4 === 3 : y === 11; bk(x, y, g ? M.ACCENT : M.HAIR); if (!g && y && y < 12 && (h === 'bubble' ? y % 4 === 1 || y % 4 === 0 : y % 2 === 0)) bk(x - 1, y, M.HAIR); if (!g && h === 'bubble' && y % 4 === 1) bk(x + 1, y, M.HAIR); } }
+    if (h === 'rattenschwanz') { run(-1, 1, 3, M.HAIR); px(-1, 3, M.ACCENT); bk(-2, 3, M.HAIR); bk(-3, 4, M.HAIR); bk(-3 + sw, 5, M.HAIR); px(1, 5, M.ACCENT); run(6, 0, 1, M.HAIR, P.HAT); run(7, 0, 0, M.HAIR, P.HAT); }
     if (h === 'langzopf') { run(-1, 1, 3, M.HAIR); px(-1, 3, M.HAIR); for (let y = 4; y < 14; y++) { const x = -2 + (y > 7 ? sw : 0); if (y === 12) { bk(x, y, M.ACCENT); continue; } bk(x, y, M.HAIR); if (y % 2 && y < 12) bk(x - 1, y, M.HAIR); } }
-    if (h === 'schwaenze') { run(-1, 1, 3, M.HAIR); px(-1, 1, M.ACCENT); px(1, 3, M.ACCENT); for (let y = 0; y < 7; y++) { bk(-3 + (y > 3 ? sw : 0), y, M.HAIR); if (y > 0 && y < 6) bk(-2 + (y > 3 ? sw : 0), y, M.HAIR); } for (let y = 4; y < 8; y++) run(y, y < 7 ? 0 : 1, 1, M.HAIR, P.HAT); }
+    if (h === 'schwaenze') { run(-1, 1, 3, M.HAIR); px(-1, 1, M.ACCENT); px(1, 3, M.ACCENT); for (const [y, a, e] of [[1, -2, -2], [2, -3, -1], [3, -3, -1], [4, -3, -1], [5, -3, -2], [6, -3, -2], [7, -2, -2]]) for (let x = a; x <= e; x++) bk(x + (y > 4 ? sw : 0), y, M.HAIR); for (let y = 4; y < 8; y++) run(y, y < 7 ? 0 : 1, 1, M.HAIR, P.HAT); }
     if (h === 'knoten') { run(-1, 1, 3, M.HAIR); px(1, -2, M.ACCENT); run(-3, 0, 2, M.HAIR); px(0, -2, M.HAIR); }
     if (h === 'turm') { run(-4, 1, 3, M.HAIR); run(-3, 0, 4, M.HAIR); run(-2, 0, 4, M.HAIR); run(-1, 0, 5, M.HAIR); run(0, -1, 5, M.HAIR); run(1, -1, 1, M.HAIR); run(-1, 1, 3, M.ACCENT); }
     if (h === 'zoepfe') { run(-1, 1, 3, M.HAIR); for (let y = 3; y < 9; y++) bk(-1 + (y > 5 ? sw : 0), y, y % 2 ? M.HAIR : M.ACCENT); for (let y = 4; y < 9; y++) px(1, y, y === 7 ? M.ACCENT : M.HAIR, P.HAT); }
@@ -343,13 +350,14 @@ function buildHead(c, o) {
   } else if (k === 'monster') {
     run(0, 0, 4, M.SKIN); for (let y = 1; y < 6; y++) run(y, -1, 5, M.SKIN); px(6, 3, M.SKIN); px(6, 4, M.SKIN); px(6, 5, M.SKIN);
     const f = c.face;
-    if (hurt) eye(4); else if (f === 'zyklop') { run(1, 2, 4, M.WHITE); run(2, 2, 4, M.WHITE); px(4, 1, M.DARK); px(4, 2, M.RED); }
+    if (f === 'kuerbis') { for (let y = 0; y < 6; y++) run(y, y && y < 5 ? -1 : 0, y && y < 5 ? 6 : 5, M.SKIN); for (const x of [1, 4]) for (let y = 1; y < 5; y++) px(x, y, M.SKIN); px(2, -1, M.SHOES); px(2, -2, M.SHOES); px(3, -2, M.ACCENT); }
+    if (hurt) eye(4); else if (f === 'kuerbis') { px(2, 2, M.FX); px(4, 2, M.FX); px(5, 2, M.FX); } else if (f === 'vielaug') { for (const [x, y] of [[1, 1], [3, 0], [5, 1], [2, 2], [4, 2]]) { px(x, y, M.WHITE); px(x + 1, y, M.DARK); } } else if (f === 'zyklop') { run(1, 2, 4, M.WHITE); run(2, 2, 4, M.WHITE); px(4, 1, M.DARK); px(4, 2, M.RED); }
     else { px(4, 2, M.FX); px(5, 2, M.RED); run(1, 3, 5, M.DARK); }
     run(4, 2, 6, M.DARK);
-    if (f === 'maul') { run(5, 2, 6, M.DARK); run(3, 2, 6, M.DARK); run(4, 2, 6, M.RED); px(2, 3, M.WHITE); px(4, 3, M.WHITE); px(6, 3, M.WHITE); px(3, 5, M.WHITE); px(5, 5, M.WHITE); }
+    if (f === 'kuerbis') { run(4, 2, 5, M.FX); px(3, 4, M.DARK); px(5, 4, M.DARK); px(2, 5, M.FX); px(4, 5, M.FX); } else if (f === 'ork') { px(3, 4, M.WHITE); px(3, 3, M.WHITE); px(6, 4, M.WHITE); px(6, 3, M.WHITE); px(-2, 2, M.SKIN); px(-3, 1, M.SKIN); } else if (f === 'minotaur') { run(3, 4, 7, M.SKIN); run(4, 4, 7, M.ACCENT); run(5, 4, 6, M.ACCENT); px(7, 3, M.DARK); px(6, 5, M.FX); px(-1, -1, M.WHITE); px(-2, -2, M.WHITE); px(5, -1, M.WHITE); px(6, -2, M.WHITE); } else if (f === 'maul') { run(5, 2, 6, M.DARK); run(3, 2, 6, M.DARK); run(4, 2, 6, M.RED); px(2, 3, M.WHITE); px(4, 3, M.WHITE); px(6, 3, M.WHITE); px(3, 5, M.WHITE); px(5, 5, M.WHITE); }
     else { px(3, 4, M.WHITE); px(5, 4, M.WHITE); }
     if (f === 'hoerner' || f === 'maul') { px(0, -1, M.WHITE); px(-1, -2, M.WHITE); px(4, -1, M.WHITE); px(5, -2, M.WHITE); }
-    else if (c.hat === 'keine') { px(0, -1, M.SKIN); px(4, -1, M.SKIN); }
+    else if (c.hat === 'keine' && !['kuerbis', 'minotaur', 'vielaug', 'ork'].includes(f)) { px(0, -1, M.SKIN); px(4, -1, M.SKIN); }
     if (c.hair !== 'glatze') { run(0, -1, 2, M.HAIR); px(-1, 1, M.HAIR); px(-1, 2, M.HAIR); px(-1, 3, M.HAIR); }
   } else if (k === 'skelett') {
     skull(M.SKIN); px(0, 4, 0); px(0, 5, 0); px(1, 5, 0);
@@ -430,11 +438,11 @@ const HAT_UP = { keine: 0, helm: 1, raumhelm: 1, ritter: 2, wikinger: 2, muetze:
 function headUp(c) { return Math.max(hatUp(c), HAIR_HATS.includes(c.hat) && c.kind !== 'roboter' && EAR_UP[c.ohr] || 0); }
 function hatUp(c) {
   if (c.hat !== 'keine') return HAIR_HATS.includes(c.hat) && c.hat !== 'krone' ? Math.max(HAT_UP[c.hat], hatUp({ ...c, hat: 'keine' })) : HAT_UP[c.hat];
-  if (c.kind === 'mensch') return { iro: 2, afro: 2, mittel: 1, lang: 1, zopf: 1, zoepfe: 1, dutt: 2, bob: 1, locken: 1, stachel: 2, sidecut: 1, scheitel: 1, topf: 1, tolle: 2, vokuhila: 1, pony: 1, wellen: 1, mega: 1, boden: 1, wild: 2, dread: 1, pferd: 2, langzopf: 1, schwaenze: 1, knoten: 3, turm: 4, held: 3, asym: 1, doppeldutt: 3, seitzopf: 1, kranz: 1 }[c.hair] || 0;
+  if (c.kind === 'mensch') return { iro: 2, afro: 2, mittel: 1, lang: 1, zopf: 1, zoepfe: 1, dutt: 2, bob: 1, locken: 1, stachel: 2, sidecut: 1, scheitel: 1, topf: 1, tolle: 2, vokuhila: 1, pony: 1, wellen: 1, mega: 1, boden: 1, wild: 2, dread: 1, pferd: 2, langzopf: 1, schwaenze: 1, knoten: 3, turm: 4, held: 3, asym: 1, doppeldutt: 3, seitzopf: 1, kranz: 1, tiefpferd: 1, wellenpferd: 1, krauspferd: 1, flechtpferd: 2, bubble: 1, rattenschwanz: 1 }[c.hair] || 0;
   if (c.kind === 'roboter') return 2;
   if (c.kind === 'alien') return ['drei', 'stiel', 'insekt'].includes(c.face) ? 3 : c.face === 'hirn' ? 2 : 1;
   if (c.kind === 'affe') return 1;
-  if (c.kind === 'monster') return ['hoerner', 'maul'].includes(c.face) ? 2 : 1;
+  if (c.kind === 'monster') return ['hoerner', 'maul', 'minotaur', 'kuerbis'].includes(c.face) ? 2 : 1;
   if (c.kind === 'tier') return c.face === 'wolf' ? 2 : 1;
   if (c.kind === 'goblin') return c.hair === 'glatze' ? 0 : c.hair === 'kurz' ? 1 : 2;
   return 0;
@@ -445,7 +453,7 @@ function putHead(b, c, x, y, o, hs, only) {
   const span = (v, drop, dup) => { if (hs < 0) return v === drop ? [] : [v > drop && drop >= 0 && v > 0 ? v - 1 : v]; let off = 0; const n = dup.slice(0, hs); n.forEach(q => { if (v > q) off++; }); return n.includes(v) ? [v + off, v + off + 1] : [v + off]; };
   for (let gy = 0; gy < HH; gy++) for (let gx = 0; gx < HW; gx++) {
     const i = gy * HW + gx, m = only === 'back' ? h.back[i] : h.g[i]; if (!m) continue;
-    for (const ax of span(gx - OX, 1, [1, 3])) for (const ay of span(gy - OY, dropY, [1, 4])) b.set(x + ax, y + ay, m, only === 'back' ? P.BACK : h.q[i]);
+    for (const ax of span(gx - OX, 1, [1, 3])) for (const ay of span(gy - OY, dropY, [1, 4])) if (o.cut == null || y + ay < o.cut) b.set(x + ax, y + ay, m, only === 'back' ? P.BACK : h.q[i]);
   }
 }
 
@@ -774,7 +782,7 @@ function crawling(c, base, i) {
   const shoot = base === 'crawlshoot';
   arm(-s * .8 + (shoot ? -1 : 0), l2, P.FARM, true); leg(s * .8, l, P.FLEG, true);
   const oo = { sway: i % 4 > 1 ? -1 : 0 }, hx = d.small ? x1 : x1 - 0, hy = y0 - d.head + (BIG && !d.small ? 4 : 3);
-  putHead(b, c, hx, hy, oo, d.hs, 'back');
+  putHead(b, c, hx, hy, c.kind === 'mensch' ? { ...oo, cut: y0 } : oo, d.hs, 'back');
   leg(-s * .8, l2, P.NLEG);
   for (let k = 0; k < th; k++) b.row(y0 + k, x0 - (k > 0 ? 1 : 0), x1, m.torso, P.TORSO);
   { const h = (TOPS[c.top] || {}).haut; if (h === 1 || h === 2) for (let k = 0; k < th; k++) b.row(y0 + k, x0 - (k > 0 ? 1 : 0), h === 2 ? x1 - 3 : x1 - 2, M.SKIN, P.TORSO); if (h === 2) for (let k = 0; k < th; k++) b.row(y0 + k, x1 - 1, x1, M.SKIN, P.TORSO); if ((TOPS[c.top] || {}).offen) b.row(y0 + th - 1, x0 + 2, x1, M.WHITE, P.TORSO); if (c.top === 'netz') for (let k = 0; k < th; k++) for (let x = x0; x <= x1; x++) if ((x + k) % 2) b.set(x, y0 + k, M.SKIN, P.TORSO); }
@@ -785,9 +793,10 @@ function crawling(c, base, i) {
   if (c.back === 'rucksack' || c.back === 'jetpack') { b.row(y0 - 1, x0 + 1, x0 + 3, M.ACCENT, P.BACK); b.row(y0 - 2, x0 + 1, x0 + 3, c.back === 'jetpack' ? M.WEAPON : M.ACCENT, P.BACK); }
   if (['koecher', 'klinge', 'schild', 'gitarre'].includes(c.back)) { b.row(y0 - 1, x0, x0 + 4, c.back === 'klinge' ? M.WEAPON : c.back === 'koecher' ? M.WOOD : M.ACCENT, P.BACK); if (c.back !== 'klinge') b.row(y0 - 2, x0 + 1, x0 + 3, c.back === 'koecher' ? M.WHITE : M.ACCENT, P.BACK); }
   if (c.back === 'fluegel' || c.back === 'schwingen') { const q = c.back === 'fluegel' ? M.WHITE : M.IRON; b.row(y0 - 1, x0 - 1, x0 + 3, q, P.BACK); b.row(y0 - 2, x0 - 2, x0 + 2, c.back === 'fluegel' ? q : M.ACCENT, P.BACK); b.row(y0 - 3, x0 - 2, x0, q, P.BACK); }
-  if (c.back === 'umhang') { b.row(y0, x0 - 2, x1 - 1, M.ACCENT, P.BACK); b.row(y0 + 1, x0 - 3, x0 - 1, M.ACCENT, P.BACK); }
-  const drape = c.kind === 'mensch' && { lang: 3, pony: 3, wellen: 4, wild: 4, dread: 4, mega: 5, boden: 12, langzopf: 6 }[c.hair]; // langes Haar liegt auf dem Ruecken
-  if (drape) { const e = Math.max(0, x1 - drape); b.row(y0, e, x1, M.HAIR, P.HEAD); if (c.hair !== 'langzopf') b.row(y0 - 1, e + 1, x1, M.HAIR, P.HEAD); if (c.hair === 'boden') for (let y = y0 + 1; y < S; y++) b.row(y, 0, y === S - 1 ? 1 : 0, M.HAIR, P.HEAD); }
+  if (c.back === 'umhang') { b.row(y0 - (c.fall === 'boden' ? 0 : 1), x0 - 1, x1 - 1, M.ACCENT, P.BACK); if (c.fall === 'boden') for (let y = y0 + 1; y < S - 1; y++) b.row(y, x0 + (y > y0 + 2 ? (i >> 1) % 2 : 0), x1 - 2 - (y === S - 2 ? 1 : 0), M.ACCENT, P.BACK); else { b.row(y0, x0 - 2, x1 - 1, M.ACCENT, P.BACK); b.row(y0 + 1, x0 - 3, x0 - 1, M.ACCENT, P.BACK); b.row(y0 + 2, x0 - 3, x0 - 2, M.ACCENT, P.BACK); } }
+  const drape = c.kind === 'mensch' && { lang: 3, pony: 3, wellen: 4, wild: 4, dread: 4, mega: 5, boden: 12, langzopf: 6, zopf: 2, pferd: 3, tiefpferd: 3, wellenpferd: 4, krauspferd: 3, flechtpferd: 6, bubble: 5, schwaenze: 3, zoepfe: 3, rattenschwanz: 2 }[c.hair], thin = !['lang', 'pony', 'wellen', 'wild', 'dread', 'mega', 'boden'].includes(c.hair); // langes Haar liegt auf dem Ruecken oder haengt herab
+  if (drape && c.fall === 'boden') for (let y = Math.max(0, hy + d.head - 3); y < Math.min(S - 1, y0 + 1 + drape); y++) b.row(y, hx - 2, hx + (thin ? -1 : 1) - (y > y0 + 2 ? 1 : 0), M.HAIR, P.HEAD);
+  else if (drape) { const e = Math.max(0, x1 - drape); b.row(y0, e, x1, M.HAIR, P.HEAD); if (['langzopf', 'zoepfe', 'flechtpferd', 'bubble'].includes(c.hair)) b.set(e + 1, y0, M.ACCENT, P.HEAD); else b.row(y0 - 1, e + 1, x1, M.HAIR, P.HEAD); if (c.hair === 'boden') for (let y = y0 + 1; y < S; y++) b.row(y, 0, y === S - 1 ? 1 : 0, M.HAIR, P.HEAD); }
   putHead(b, c, hx, hy, oo, d.hs);
   if (shoot) {
     const f = [0, 1, 2, 0, 0, 1, 2, 0][i], ay = Math.min(S - 3, hy + d.head + 0), hx2 = x1 + 3 - (f === 2 ? 1 : 0);
@@ -819,8 +828,8 @@ function climbing(c, i) {
   if (c.kind === 'mensch') {
     const len = { lang: 4, pony: 5, wellen: 6, mega: 8, boden: S, wild: 4, dread: 5, vokuhila: 2 }[c.hair] || 0, end = Math.min(S - 1, top - 1 + len), hw = hx + d.head - 2;
     for (let y = top - 1; y < end; y++) for (let x = hx + 1; x <= hw; x++) if (c.hair !== 'dread' || (x - hx) % 2) b.set(x + (c.hair === 'wellen' && (y - top) % 4 > 1 ? 1 : 0), y, c.hair === 'dread' && (y - top) % 3 === 1 ? M.ACCENT : M.HAIR, P.HEAD);
-    const one = { zopf: 3, pferd: 4, langzopf: 8 }[c.hair]; if (one) for (let y = top - 2; y < Math.min(S - 1, top + one); y++) b.row(y, mid - 1 + (c.hair === 'langzopf' && y % 2 ? 0 : 0), mid - (c.hair === 'langzopf' && y % 2 ? 1 : 0), y === top - 2 ? M.ACCENT : M.HAIR, P.HEAD);
-    if (c.hair === 'schwaenze' || c.hair === 'zoepfe') for (const x of [hx, hx + d.head - 1]) for (let y = top - 2; y < top + 3; y++) b.set(x, y, y === top - 2 ? M.ACCENT : M.HAIR, P.HEAD);
+    const one = { zopf: 3, pferd: 4, langzopf: 8, tiefpferd: 4, wellenpferd: 5, krauspferd: 4, flechtpferd: 8, bubble: 7 }[c.hair]; if (one) for (let y = top - 2; y < Math.min(S - 1, top + one); y++) b.row(y, mid - 1 + (c.hair === 'langzopf' && y % 2 ? 0 : 0), mid - (c.hair === 'langzopf' && y % 2 ? 1 : 0), y === top - 2 ? M.ACCENT : M.HAIR, P.HEAD);
+    if (['schwaenze', 'zoepfe', 'rattenschwanz'].includes(c.hair)) for (const x of [hx, hx + d.head - 1]) for (let y = top - 2; y < top + 3; y++) b.set(x, y, y === top - 2 ? M.ACCENT : M.HAIR, P.HEAD);
   }
   if (c.back === 'umhang') for (let y = top; y < Math.min(S, hipY + 2); y++) b.row(y, x0 - (y > top + 1 ? 1 : 0), x1 + (y > top + 1 ? 1 : 0), M.ACCENT, P.BACK);
   if (c.back === 'fluegel' || c.back === 'schwingen') { const q = c.back === 'fluegel' ? M.WHITE : M.IRON; for (let y = 0; y < 4; y++) { b.row(top + y, x0 - 3 + (y > 2 ? 1 : 0), x0 + 1 - (y >> 1), y === 1 && q === M.IRON ? M.ACCENT : q, P.BACK); b.row(top + y, x1 - 1 + (y >> 1), x1 + 3 - (y > 2 ? 1 : 0), y === 1 && q === M.IRON ? M.ACCENT : q, P.BACK); } b.row(top - 1, x0 - 3, x0 - 2, q, P.BACK); b.row(top - 1, x1 + 2, x1 + 3, q, P.BACK); }
@@ -1180,7 +1189,7 @@ function autoPal(c) {
   const dp = depthOf(c); if (c.sheet === 'fx') return dp > 16 ? FXBIG[dp] : FXPAL; const key = [dp, c.auge, c.look, c.kind, c.top, c.bottom, c.hat, c.hair, c.weapon, c.back, c.schuh, ...Object.values(c.colors)].join(); if (autoMemo.has(key)) return autoMemo.get(key); if (dp > 16) { const q = bigPal(c, dp); autoMemo.set(key, q); return q; }
   const o = c.colors, out = ['#0c0a12', '#ffffff'], far = h => out.every(q => { const a = lab(q), b = lab(h); return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 > .0022; }), add = (h, k) => { const q = mul(h, k); if (out.length < 16 && far(q)) out.push(q); };
   const hairy = c.kind === 'mensch' && c.hair !== 'glatze', topOn = c.top !== 'frei' || ['kleid', 'robe'].includes(c.bottom), low = !['kleid', 'robe', 'keine'].includes(c.bottom) && c.top !== 'raumanzug';
-  add(o.skin, 1); add(o.skin, .7); if (topOn) { add(o.top, 1); add(o.top, .62); } if (low) { add(o.bottom, 1); add(o.bottom, .6); } if (hairy) { add(o.hair, 1); add(o.hair, .58); add(o.hair, 1.22); } add(o.skin, 1.35); if (c.look === 'manga') add(EYES[c.auge] || EYES.braun, 1); add('#ffd84a', 1); add(o.accent, 1); if (c.schuh !== 'barfuss') add(o.shoes, 1); if (c.hat !== 'keine') { add(o.hat, 1); add(o.hat, .62); } if (c.weapon !== 'keine') add(o.weapon, 1);
+  add(o.skin, 1); add(o.skin, .7); if (topOn) { add(o.top, 1); add(o.top, .62); } if (low) { add(o.bottom, 1); add(o.bottom, .6); } if (hairy) { add(o.hair, 1); add(o.hair, .58); add(o.hair, 1.22); } add(o.skin, 1.35); if (c.look === 'manga' || NEU.includes(c.kind)) add(EYES[c.auge] || EYES.braun, 1); add('#ffd84a', 1); add(o.accent, 1); if (c.schuh !== 'barfuss') add(o.shoes, 1); if (c.hat !== 'keine') { add(o.hat, 1); add(o.hat, .62); } if (c.weapon !== 'keine') add(o.weapon, 1);
   add(o.skin, .46); if (topOn) { add(o.top, 1.4); add(o.top, .36); } if (hairy) add(o.hair, 1.4); if (low) { add(o.bottom, 1.35); add(o.bottom, .34); } add('#c03030', 1); add(o.accent, .6); add(o.shoes, .55); add(o.weapon, .6); add(o.weapon, 1.4); for (const h of ['#5a5a66', '#a0a0ac', '#6a4226']) add(h, 1); while (out.length < 16) out.push('#000000'); autoMemo.set(key, out); return out;
 }
 const ownPal = c => { const n = depthOf(c), o = c.ownPalette.slice(0, n); while (o.length < n) o.push('#000000'); return o; };
@@ -1354,8 +1363,8 @@ function lightUp(o, c, row) {
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const j = y * N + x, M0 = m[j]; if (!M0) continue; const z = box[p[j]], X = x - z[0], Y = y - z[1], k = Math.max(2, Math.round(sc * 1.15));
     if (f[j]) v[j] -= .75;
-    if (M0 === M.HAIR) { const s = (X + Math.round(Math.sin(Y / (sc * 1.7)) * sc * .45) + 64) % (k + 1); if (s === 0) v[j] -= .75; else if (s === 1 && Y < sc * 3) v[j] += .25; }
-    if (sc > 1.9 && (M0 === M.TOP || M0 === M.BOTTOM) && c.kind !== 'roboter' && c.top !== 'ruestung') { const s = (X + Y * 2 + 256) % Math.round(sc * 5); if (s < 1 + (sc > 3) && speck(X >> 2, Y >> 2) % 3 === 0) v[j] -= .5; }
+    if (M0 === M.HAIR) { const s = (X + Math.round(Math.sin(Y / (sc * 1.7)) * sc * .45) + 64) % (k * 2 + 2); if (s === 0) v[j] -= .38; else if (s === 1 && Y < sc * 3) v[j] += .18; }
+    if (sc > 1.9 && (M0 === M.TOP || M0 === M.BOTTOM) && c.kind !== 'roboter' && c.top !== 'ruestung') { const s = (X + Y * 2 + 256) % Math.round(sc * 5); if (s < 1 + (sc > 3) && speck(X >> 2, Y >> 2) % 4 === 0) v[j] -= .28; }
     if ((c.kind === 'roboter' || c.top === 'ruestung') && M0 === M.TOP && p[j] === P.TORSO && Y % Math.round(sc * 2) === Math.round(sc * 2) - 1) v[j] -= .7;
     if (fur && M0 === M.SKIN && sc > 1.9) { const s = speck(X, Y >> 1) % 17; if (s === 0) v[j] -= .6; else if (s === 1) v[j] += .4; }
     if (c.kind === 'krokodil' || c.kind === 'dino' || c.kind === 'drache' || c.kind === 'schlange') { if (M0 === M.SKIN && (X + (Y >> 1) % 2 * 2) % 4 === 0 && Y % 2 === 0) v[j] -= .35; }
@@ -1404,7 +1413,7 @@ let memo = new Map(), memoKey = ''; // gezeichnete Frames der aktuellen Figur, d
 function plain(c, row, f) {
   c = dress(c);
   const k = JSON.stringify(c); if (k !== memoKey) { memoKey = k; memo = new Map(); } const id = row.id + f; if (memo.has(id)) return memo.get(id);
-  setSize(c); const N = resOf(c), F = field(c), n = F.w * F.h, i8 = phasesOf(row.base, c.phases)[f], real = REAL && c.look !== 'comic' && !row.fx && !BASE[row.base].obj && !isCreature(c.kind); let px, mk, W = S, b = null;
+  setSize(c); const N = resOf(c), F = field(c), n = F.w * F.h, i8 = phasesOf(row.base, c.phases)[f], real = REAL && (c.look !== 'comic' || NEU.includes(c.kind)) && !row.fx && !BASE[row.base].obj; let px, mk, W = S, b = null;
   if (row.fx) { W = isC64(c) ? 20 : N; ({ px, mk } = FXD(c, row.fx, i8, W)); }
   else if (real) { W = isC64(c) ? 20 : N; const o = REAL(c, row.base, i8, W); o.real = true; if (isC64(c) || c.mode !== 'color' && N === 16) { S = W; b = new Buf(); b.m.set(o.m); b.p.set(o.p); b.f.set(o.f); px = render(c, b); mk = new Int8Array(W * W); for (let i = 0; i < W * W; i++) mk[i] = b.m[i] ? 1 : 0; } else ({ px, mk } = finish(o, c)); }
   else if ((b = frameBuf(c, row, f)) && N > 16) { ({ px, mk } = renderHi(c, b, row, N, i8)); W = N; } else { px = render(c, b); mk = new Int8Array(S * S); for (let i = 0; i < S * S; i++) mk[i] = b.m[i] ? 1 : 0; }
@@ -1492,7 +1501,7 @@ function zip(files) { // unkomprimiert, reicht fuer die kleinen Dateien
 const DEF = {
   kind: 'mensch', sex: 'm', size: 'gross', build: 'normal', age: 'erwachsen', hair: 'kurz', face: 'normal', hat: 'keine', top: 'kurz', bottom: 'hose', weapon: 'pistole', wurf: 'stein', back: 'keiner', brille: 'keine', schuh: 'schuhe', hand: 'keine', auge: 'braun', ohr: 'normal', schweif: 'keiner', schmuck: 'keiner', bein: 'keine',
   colors: { skin: '#e8b08a', hair: '#5a3a1a', top: '#3a6ad8', bottom: '#3a3a6a', shoes: '#4a2f1c', hat: '#8a5a2a', accent: '#f0c840', weapon: '#8a8a96' },
-  mode: 'color', style: '16', outline: false, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
+  mode: 'color', style: '16', outline: false, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', fall: 'ruecken', sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
 };
 const P_ = (group, name, o, colors) => ({ group, name, o, colors });
 const PRESETS = [
@@ -1607,12 +1616,12 @@ const RANDOM_GROUPS = { alle: 'Alle', menschen: 'Menschen', tiere: 'Tiere', robo
 function randomize(cur, seed, locks, group) {
   const r = rng(seed), c = clone(cur), pick = a => a[Math.floor(r() * a.length)], K = o => Object.keys(o); locks = locks || {};
   const set = (k, v) => { if (!locks[k]) c[k] = v; }; // v wird immer gewuerfelt, damit Schloesser den Rest nicht verschieben
-  const kinds = { alle: ['mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'roboter', 'roboter', 'goblin', 'alien', 'monster', 'skelett', 'tier', 'affe', ...CREATURES], tiere: [...ANIMALS, 'affe'], menschen: ['mensch'], roboter: ['roboter', 'roboter', 'roboter', ...BOTS], aliens: ['alien', 'alien', 'alien', 'ufo', 'qualle', 'dreibein', 'flausch', 'stielauge', 'krake'], goblins: ['goblin'], monster: ['monster', 'monster', 'skelett', 'tier', 'auge', 'schleim', 'drache', 'dino', 'geist'], klein: ['goblin', 'tier', 'roboter', ...CREATURES] }[group || 'alle'];
+  const kinds = { alle: ['mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'roboter', 'roboter', 'goblin', 'alien', 'monster', 'skelett', 'tier', 'affe', ...CREATURES], tiere: [...ANIMALS, 'affe'], menschen: ['mensch'], roboter: ['roboter', 'roboter', 'roboter', ...BOTS], aliens: ['alien', 'alien', 'alien', 'ufo', 'qualle', 'dreibein', 'flausch', 'stielauge', 'krake', 'raubpflanze', 'tausendfuss'], goblins: ['goblin'], monster: ['monster', 'monster', 'skelett', 'tier', 'auge', 'schleim', 'drache', 'dino', 'geist', ...NEU, ...NEU], klein: ['goblin', 'tier', 'roboter', ...CREATURES] }[group || 'alle'];
   set('kind', pick(kinds)); const k = c.kind, hum = k === 'mensch', cr = isCreature(k);
   set('sex', pick(['m', 'w'])); set('size', group === 'klein' ? pick(['klein', 'klein', 'mittel']) : cr ? pick(['klein', 'mittel', 'mittel', 'gross']) : pick(['gross', 'gross', 'gross', 'gross', 'mittel', 'klein']));
   set('build', pick(['schlank', 'normal', 'normal', 'normal', 'muskel', 'maechtig'])); set('age', pick(['jung', 'erwachsen', 'erwachsen', 'erwachsen', 'alt']));
   const faces = K(facesOf(k)).filter(f => !(c.sex === 'w' && hum && ['kinnbart', 'vollbart', 'schnurrbart'].includes(f))); const fv = pick(faces); if (!locks.face || !facesOf(k)[c.face]) c.face = fv;
-  set('hair', c.sex === 'w' && hum ? pick(['kurz', 'mittel', 'lang', 'zopf', 'zoepfe', 'dutt', 'bob', 'locken', 'afro', 'pony', 'wellen', 'mega', 'boden', 'pferd', 'langzopf', 'schwaenze', 'dread', 'wild', 'sidecut', 'turm', 'topf', 'asym', 'doppeldutt', 'seitzopf', 'kranz']) : pick(['glatze', 'kurz', 'kurz', 'kurz', 'mittel', 'lang', 'iro', 'afro', 'locken', 'stachel', 'halb', 'igel', 'scheitel', 'topf', 'tolle', 'sidecut', 'vokuhila', 'mega', 'wild', 'dread', 'knoten', 'zopf', 'held']));
+  set('hair', c.sex === 'w' && hum ? pick(['kurz', 'mittel', 'lang', 'zopf', 'zoepfe', 'dutt', 'bob', 'locken', 'afro', 'pony', 'wellen', 'mega', 'boden', 'pferd', 'langzopf', 'schwaenze', 'dread', 'wild', 'sidecut', 'turm', 'topf', 'asym', 'doppeldutt', 'seitzopf', 'kranz', 'tiefpferd', 'wellenpferd', 'krauspferd', 'flechtpferd', 'bubble', 'rattenschwanz']) : pick(['glatze', 'kurz', 'kurz', 'kurz', 'mittel', 'lang', 'iro', 'afro', 'locken', 'stachel', 'halb', 'igel', 'scheitel', 'topf', 'tolle', 'sidecut', 'vokuhila', 'mega', 'wild', 'dread', 'knoten', 'zopf', 'held']));
   set('hat', r() < (hum ? .55 : .15) ? pick(K(OPT.hat).slice(1)) : (r(), 'keine'));
   set('top', k === 'roboter' ? 'kurz' : pick(k === 'affe' ? ['frei', 'frei', 'frei', 'kurz'] : k === 'monster' || k === 'tier' || k === 'skelett' ? ['frei', 'frei', 'muskelshirt', 'ruestung'] : c.sex === 'w' ? K(OPT.top).filter(t => t !== 'frei') : K(OPT.top).filter(t => !['bikini', 'badeanzug', 'korsett', 'mini', 'traeger', 'bluse'].includes(t))));
   set('bottom', k === 'roboter' ? 'hose' : pick(c.sex === 'w' && hum ? ['hose', 'hose', 'kurzhose', 'rock', 'kleid', 'robe', 'minirock', 'falten', 'langrock', 'tutu', 'hotpants', 'leggings', 'leggings', 'schlag', 'cargo', 'sport', 'slip'] : hum ? ['hose', 'hose', 'hose', 'hose', 'kurzhose', 'robe', 'cargo', 'sport', 'schlag', 'badehose'] : ['hose', 'kurzhose', 'rock', 'robe'].concat(k === 'monster' || k === 'affe' ? ['keine', 'keine'] : [])));
@@ -1627,6 +1636,6 @@ function randomize(cur, seed, locks, group) {
   c.mcAuto = true; c.mcMap = {}; return c;
 }
 
-const api = { TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, resOf, field, isC64, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, ROWS: ROWS.concat(FXROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
+const api = { NEU, TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, resOf, field, isC64, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, ROWS: ROWS.concat(FXROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Forge = api;
 })(typeof window !== 'undefined' ? window : globalThis);

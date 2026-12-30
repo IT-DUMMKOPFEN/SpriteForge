@@ -38,7 +38,7 @@ const LOCK = ['<svg viewBox="0 0 16 16"><path d="M3.5 7.5h9v6h-9zM5.5 7.500V5a2.
 function lock(key, name) { const on = !!st.locks[key], b = el('button', { className: 'lock', title: t(on ? 'Wird beim Würfeln behalten' : 'Beim Würfeln behalten'), innerHTML: LOCK[+on], onclick: () => change(() => { on ? delete st.locks[key] : st.locks[key] = true; }) }); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', name + ': ' + t('festhalten')); return b; }
 const dropEdits = () => { const had = Object.keys(st.edits).length; st.edits = {}; return had; };
 const uses = k => {
-  const kd = st.c.kind; if (['kind', 'size', 'face'].includes(k)) return true; if (F.isCreature(kd)) return kd === 'minibot' && k === 'weapon' || k === 'wurf';
+  const kd = st.c.kind; if (['kind', 'size', 'face'].includes(k)) return true; if (F.isCreature(kd)) return kd === 'minibot' && k === 'weapon' || k === 'wurf' || k === 'auge' && !['roboter'].includes(kd) && (st.c.look === 'manga' || F.NEU.includes(kd) && st.c.look === 'comic');
   if (k === 'brille') return F.GLASS_KINDS.includes(kd); if (k === 'hair') return ['mensch', 'goblin', 'monster', 'tier'].includes(kd); if (k === 'age' || k === 'auge') return kd === 'mensch' || k === 'auge' && kd === 'goblin'; if (kd === 'roboter' && ['ohr', 'schweif', 'bein'].includes(k)) return false; return true;
 };
 
@@ -55,6 +55,7 @@ function figure() {
     });
     box.append(el('div', { className: 'opt' }, el('span', { textContent: t(LABEL[k]) }), s, lock(k, t(LABEL[k]))));
   }
+  if (uses('hair') || uses('back')) { const g = el('div', { className: 'seg small' }); seg(g, { ruecken: 'über den Rücken', boden: 'nach unten' }, st.c.fall, v => change(() => { st.c.fall = v; })); box.append(el('div', { className: 'opt' }, el('span', { textContent: t('Haare und Umhang beim Krabbeln') }), g, '')); }
   const d = F.dress(st.c); if (['top', 'bottom', 'bein'].some(k => d[k] !== st.c[k])) box.append(el('p', { className: 'hint', textContent: t('Knappe Kleidung gibt es nur an erwachsenen Figuren in Größe Mittel oder Groß, hier wird die geschlossene Variante gezeichnet.') }));
 }
 function swatches(colors, cur, pick, names) { const p = el('div', { className: 'pal' }); colors.forEach((h, i) => { const b = el('button', { title: names ? names[i] : h, onclick: () => pick(i) }); b.setAttribute('aria-label', names ? names[i] : h); b.style.background = h; b.setAttribute('aria-pressed', i === cur); p.append(b); }); return p; }
@@ -196,7 +197,7 @@ function clean(d) { // fremde oder alte Dateien auf gueltige Werte bringen
   const hex = h => /^#[0-9a-f]{6}$/i.test(h), D = F.clone(F.DEF), n16 = v => Number.isInteger(v) && v >= 0 && v < 16, n64 = v => Number.isInteger(v) && v >= 0 && v < 64;
   for (const k of F.FIG) if (k !== 'face' && F.OPT[k][c[k]]) D[k] = c[k]; const OLD = { brille: 'brille', sonnenbrille: 'sonnen', augenklappe: 'klappe' }; if (OLD[c.face] && !(d.version >= 3)) D.brille = OLD[c.face]; D.face = F.facesOf(D.kind)[c.face] ? c.face : Object.keys(F.facesOf(D.kind))[0];
   for (const k of F.COLOR_KEYS) if (c.colors && hex(c.colors[k])) D.colors[k] = c.colors[k].toLowerCase();
-  if (F.MODES[c.mode]) D.mode = c.mode; if (F.PALETTES[c.palette]) D.palette = c.palette; if (['8', '16'].includes(c.style)) D.style = c.style; if ([2, 4, 8].includes(c.phases)) D.phases = c.phases; if (F.RES.includes(c.res)) D.res = c.res; if (F.DEPTHS.includes(c.depth)) D.depth = c.depth; if (['comic', 'real', 'manga'].includes(c.look)) D.look = c.look; if (['figur', 'fx'].includes(c.sheet)) D.sheet = c.sheet; if (F.FXCOLORS[c.fxcolor]) D.fxcolor = c.fxcolor; if (c.fxseed > 0) D.fxseed = c.fxseed >>> 0;
+  if (F.MODES[c.mode]) D.mode = c.mode; if (F.PALETTES[c.palette]) D.palette = c.palette; if (['8', '16'].includes(c.style)) D.style = c.style; if ([2, 4, 8].includes(c.phases)) D.phases = c.phases; if (F.RES.includes(c.res)) D.res = c.res; if (F.DEPTHS.includes(c.depth)) D.depth = c.depth; if (['comic', 'real', 'manga'].includes(c.look)) D.look = c.look; if (['ruecken', 'boden'].includes(c.fall)) D.fall = c.fall; if (['figur', 'fx'].includes(c.sheet)) D.sheet = c.sheet; if (F.FXCOLORS[c.fxcolor]) D.fxcolor = c.fxcolor; if (c.fxseed > 0) D.fxseed = c.fxseed >>> 0;
   for (const k of ['outline', 'extras', 'objects', 'fight', 'shadow', 'rim']) D[k] = !!c[k]; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && c.mc.length === 3 && c.mc.every(n16)) D.mc = c.mc;
   for (const k of F.COLOR_KEYS) if (c.mcMap && [0, 1, 2].includes(c.mcMap[k])) D.mcMap[k] = c.mcMap[k];
   const old = !(d.version >= 2);

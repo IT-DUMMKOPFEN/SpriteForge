@@ -24,6 +24,13 @@ for(const [i,p] of F.PRESETS.entries())if(process.argv.includes('alles')||i%5===
 for(const depth of[32,64])for(const look of['comic','real','manga'])for(const [i,p] of F.PRESETS.entries())if(i%61===depth%5){const c={...F.preset(p),look,mode:'color',depth,res:[16,32,48,64][i%4],palette:['auto','amiga32','own','nes64'][i%4],phases:4,extras:true,outline:i%2===0},L=F.outColors(c);assert(L.length===(c.palette==='nes64'&&depth===64?55:depth),'Farbzahl '+L.length);chk(c);}
 for(const depth of[32,64])chk0({...F.DEF,sheet:'fx',mode:'color',depth,res:64});
 {const c={...F.preset(F.PRESETS[3]),look:'manga',mode:'color',depth:64,res:64,palette:'auto'},used=new Set(F.sheet(c,{}).data);assert(used.size>30,'zu wenig Farben benutzt '+used.size);}
+// Tiere und Monster in jedem Stil und jeder Groesse, neue Monster auch in den C64-Modi
+{const X=F.WESEN_KINDS;assert(F.NEU.every(k=>F.OPT.kind[k]&&F.isCreature(k)&&X.includes(k)),'neue Art nicht eingetragen');for(const k in F.OPT.kind)if(F.isCreature(k))assert(X.includes(k),'ohne Real und Manga: '+k);
+ X.forEach((kind,i)=>{for(const face of Object.keys(F.facesOf(kind)))for(const look of['real','manga'])for(const [j,res] of[16,32,48,64].entries())chk0({...F.DEF,kind,face,look,res,size:['klein','mittel','gross'][(i+j)%3],palette:'auto',depth:[16,32,64][j%3],phases:4,extras:true,fight:true,outline:look==='manga'});
+  for(const mode of['bit','hires','hdither','multi'])chk({...F.DEF,kind,face:Object.keys(F.facesOf(kind))[0],look:F.NEU.includes(kind)?'comic':'real',mode,phases:4,extras:true,fight:true});});
+ for(const k of F.NEU)assert(F.PRESETS.some(p=>p.o.kind===k),'keine Vorlage '+k);}
+// Krabbeln: beide Einstellungen fuer Haare und Umhang ergeben andere Bilder, Stehen bleibt gleich
+for(const look of['comic','real','manga'])for(const o of[{hair:'mega'},{hair:'flechtpferd'},{hair:'zoepfe'},{back:'umhang'}]){const c={...F.DEF,look,res:64,palette:'auto',weapon:'keine',sex:'w',...o},g=(fall,id)=>F.frame({...c,fall},F.ROWS.find(r=>r.id===id),1,{}).join();assert.notEqual(g('ruecken','crawlR'),g('boden','crawlR'),look+JSON.stringify(o));assert.equal(g('ruecken','idleR'),g('boden','idleR'));}
 // Knappe Kleidung nie an jungen oder kleinen Menschen
 for(const [age,size]of[['jung','gross'],['erwachsen','klein']])for(const k of['top','bottom','bein'])for(const v in F.OPT[k]){const d=F.dress({...F.DEF,age,size,[k]:v});assert(!['bikini','badeanzug','mini','korsett','traeger','netz'].includes(d.top)&&!['slip','hotpants','minirock','keine'].includes(d.bottom)&&!['netz','over'].includes(d.bein),k+v);}
 // Krabbeln im realen Stil: Haende und Knie auf dem Boden, nichts darunter
