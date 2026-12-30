@@ -8,7 +8,9 @@
 let S = 16, BIG = false, CX = 6;
 const isC64 = c => c.mode === 'hires' || c.mode === 'hdither' || c.mode === 'multi';
 const isMono = c => c.mode === 'bit' || c.mode === 'dither', canShadow = c => c.mode !== 'color' && c.mode !== 'multi';
-const field = c => isC64(c) ? { w: 24, h: 21, ox: 2, oy: 1 } : { w: resOf(c), h: resOf(c), ox: 0, oy: 0 };
+// Grosse C64-Figuren: spr = 2 (immer zwei Sprites, hoch oder breit) oder 4 (bis zu vier, nichts wird schmaler)
+const SPR = [1, 2, 4], bigC64 = c => isC64(c) && (c.spr === 2 || c.spr === 4), GN = 42;
+const field = c => bigC64(c) ? { w: 48, h: 42, ox: 3, oy: 0 } : isC64(c) ? { w: 24, h: 21, ox: 2, oy: 1 } : { w: resOf(c), h: resOf(c), ox: 0, oy: 0 };
 function setSize(c) { BIG = isC64(c) || resOf(c) > 32; S = BIG ? 20 : 16; CX = BIG ? 8 : 6; }
 
 /* ---------- Materialien ---------- */
@@ -1215,14 +1217,16 @@ function outColors(c) {
 }
 const MC_ROLES = ['MC1', 'Sprite', 'MC2'];
 const lightHair = c => c.kind === 'mensch' && c.hair !== 'glatze' && lab(c.colors.hair)[0] > .74 && lab(c.colors.top)[0] < .72;
+const tierleib = c => !isCreature(c.kind) && c.unten && c.unten !== 'normal';
 function mcSlots(c) { // Material -> 0 (MC1, dunkel), 1 (Spritefarbe), 2 (MC2, hell)
-  const own = isCreature(c.kind) || ['roboter', 'goblin', 'alien', 'monster', 'tier', 'affe'].includes(c.kind);
+  const own = c.kopf !== 'normal' && !!c.kopf || isCreature(c.kind) || ['roboter', 'goblin', 'alien', 'monster', 'tier', 'affe'].includes(c.kind);
   const s = { 1: own ? 1 : 2, 13: 0, 14: 0, 15: 2, 16: 0, 2: 0, 3: own ? 2 : 1, 4: 0, 5: own ? 0 : 0, 6: 1, 7: 2, 8: own ? 0 : 0, 9: 0, 10: 2, 11: 2, 12: 0, 17: 0 };
   if (c.kind === 'skelett') s[1] = 2;
   if (lightHair(c)) { s[9] = s[4] = s[5] = 1; s[12] = 0; }
   if (isCreature(c.kind)) { s[7] = 2; if (c.kind === 'pilz') { s[1] = 2; s[6] = 1; } }
   if (c.top === 'raumanzug' && !own) s[7] = 0;
   if (!isCreature(c.kind) && match(c.colors.bottom, c64) === match(c.colors.top, c64) && c.top !== 'frei') s[4] = s[3]; // Anzug aus einem Stoff bleibt einfarbig
+  if (tierleib(c)) { s[3] = 0; s[4] = own ? 2 : 1; } // der Unterkoerper zeigt seine eigene Farbe
   COLOR_KEYS.forEach((k, i) => { if (c.mcMap && c.mcMap[k] != null) s[i + 1] = c.mcMap[k]; });
   return s;
 }
@@ -1231,7 +1235,7 @@ function mcColors(c) {
   if (c.sheet === 'fx') return { original: [2, 8, 7], feuer: [2, 8, 7], plasma: [6, 14, 3], gift: [11, 5, 13], magie: [4, 10, 1], eis: [14, 3, 1], rauch: [11, 12, 15] }[c.fxcolor] || [2, 8, 7];
   const s = mcSlots(c), used = [], pick = (m) => { const i = match(c.colors[COLOR_KEYS[m - 1]], c64, (q, j) => j !== 0 && !used.includes(j), m === M.SKIN); used.push(i); return i; };
   const main = isCreature(c.kind) || s[1] === 1 ? (c.kind === 'pilz' ? 6 : 1) : 3, light = s[1] === 2 ? 1 : isCreature(c.kind) ? 7 : c.top === 'frei' ? 7 : 3;
-  let a = pick(main), l = pick(light), d = match(c.colors.hair, c64, (q, j) => !used.includes(j) && j !== 1);
+  const tl = tierleib(c), kopf = s[1] === 1; let a = pick(tl && !kopf ? 4 : main), l = pick(tl && kopf ? 4 : light), d = match(c.colors.hair, c64, (q, j) => !used.includes(j) && j !== 1);
   if (lab(c64[l])[0] < .45) l = [15, 1].find(i => i !== a);
   if (lightHair(c)) { if (d === l || d === a) d = 1; return [d, a, l]; }
   // MC1 traegt Augen und Schatten und muss dunkler sein als die beiden anderen
@@ -1411,8 +1415,8 @@ function finish(o, c) {
 /* ---------- Handarbeit aus dem Pixel-Editor ---------- */
 const editClass = c => c.mode;
 // Kleine Tiere und Monster im Comic-Stil: Punkt fuer Punkt gesetzt, in 16 x 16 besser lesbar als verkleinert
-const byHand = c => c.look === 'comic' && isCreature(c.kind) && !NEU.includes(c.kind) && (isC64(c) || resOf(c) === 16);
-const editKey = (c, rowId, f) => [(c.sheet !== 'fx' && !byHand(c) ? c.look + (c.look === 'comic' ? '2-' : '-') : '') + c.mode + (depthOf(c) > 16 ? depthOf(c) : '') + (resOf(c) > 16 ? '@' + resOf(c) : ''), c.phases, rowId, f].join('/');
+const byHand = c => c.look === 'comic' && isCreature(c.kind) && !NEU.includes(c.kind) && (isC64(c) && !bigC64(c) || !isC64(c) && resOf(c) === 16);
+const editKey = (c, rowId, f) => [(c.sheet !== 'fx' && !byHand(c) ? c.look + (c.look === 'comic' ? '2-' : '-') : '') + c.mode + (depthOf(c) > 16 ? depthOf(c) : '') + (resOf(c) > 16 ? '@' + resOf(c) : bigC64(c) ? '@' + c.spr + 's' : ''), c.phases, rowId, f].join('/');
 // Bild im Ausgabefeld (16 x 16 oder 24 x 21), Handarbeit liegt in Feldkoordinaten
 let REAL = null, FXD = null; // realer Stil und Explosionen haengen sich hier ein
 let memo = new Map(), memoKey = ''; // gezeichnete Frames der aktuellen Figur, damit Malen und Vorschau fluessig bleiben
@@ -1420,6 +1424,7 @@ function plain(c, row, f) {
   c = dress(c);
   const k = JSON.stringify(c); if (k !== memoKey) { memoKey = k; memo = new Map(); } const id = row.id + f; if (memo.has(id)) return memo.get(id);
   setSize(c); const N = resOf(c), F = field(c), n = F.w * F.h, i8 = phasesOf(row.base, c.phases)[f], real = REAL && !byHand(c) && !row.fx && !BASE[row.base].obj; let px, mk, W = S, b = null;
+  if (bigC64(c)) { const r = plainBig(c, row, i8, real); memo.set(id, r); return r; }
   if (row.fx) { W = isC64(c) ? 20 : N; ({ px, mk } = FXD(c, row.fx, i8, W)); }
   else if (real) { W = isC64(c) ? 20 : N; const o = REAL(c, row.base, i8, W); o.real = true; if (isC64(c) || c.mode !== 'color' && N === 16) { S = W; b = new Buf(); b.m.set(o.m); b.p.set(o.p); b.f.set(o.f); px = render(c, b); mk = new Int8Array(W * W); for (let i = 0; i < W * W; i++) mk[i] = b.m[i] ? 1 : 0; } else ({ px, mk } = finish(o, c)); }
   else if ((b = frameBuf(c, row, f)) && N > 16) { ({ px, mk } = renderHi(c, b, row, N, i8)); W = N; } else { px = render(c, b); mk = new Int8Array(S * S); for (let i = 0; i < S * S; i++) mk[i] = b.m[i] ? 1 : 0; }
@@ -1428,10 +1433,70 @@ function plain(c, row, f) {
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const i = (y + F.oy) * F.w + x + F.ox; out[i] = px[y * W + x]; mask[i] = mk[y * W + x]; }
   const r = { out, mask, F }; memo.set(id, r); return r;
 }
+/* ---------- Grosse C64-Figuren aus 2 oder 4 Sprites ----------
+ * Feld 48 x 42, die Figur wird darin 42 Punkte hoch gezeichnet. Der Kasten eines Bildes sagt, wo die Sprites liegen:
+ * x, y im Feld, n Spalten, r Reihen. Bei spr = 2 ist er 1 x 2 (aufrecht) oder 2 x 1 (Kriechen, Liegen, Vierbeiner).
+ * Was breiter ist als 24 Punkte, wird aussen zusammengeschoben (Waffe, Arme, Beine), Kopf und Rumpf bleiben gleich. */
+const bounds = o => { const N = o.N, b = [N, N, -1, -1]; let t = 0, n = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (!o.m[i]) continue; if (x < b[0]) b[0] = x; if (x > b[2]) b[2] = x; if (y < b[1]) b[1] = y; if (y > b[3]) b[3] = y; if (o.p[i] === P.TORSO || o.p[i] === P.HEAD) { t += x; n++; } } return { b, t, n }; };
+const unite = l => { const r = { b: [99, 99, -1, -1], t: 0, n: 0 }; for (const q of l) { r.b[0] = Math.min(r.b[0], q.b[0]); r.b[1] = Math.min(r.b[1], q.b[1]); r.b[2] = Math.max(r.b[2], q.b[2]); r.b[3] = Math.max(r.b[3], q.b[3]); r.t += q.t; r.n += q.n; } return r; };
+function layout(c, u) { // u: Umriss in Punkten -> Kasten und, wenn noetig, neue Spalten und Zeilen
+  const [x0, y0, x1, y1] = u.b, w = x1 - x0 + 1, h = y1 - y0 + 1, ev = v => Math.max(0, Math.min(24, Math.floor(v / 2) * 2)), one = (a, z) => ev(a + 3) + 24 >= z + 4, cr = isCreature(c.kind), mid = u.n ? u.t / u.n + .5 : (x0 + x1 + 1) / 2;
+  const line = f => Float64Array.from({ length: GN }, (_, i) => f(i + .5) * 64 / GN);
+  if (c.spr === 4) { const n = one(x0, x1) ? 1 : 2, r = y0 >= 21 ? 1 : 2; return { x: n === 1 ? place(x0, x1) : 0, y: r === 1 ? 21 : 0, n, r }; }
+  const sA = Math.min(1, 23 / w), sB = Math.min(1, 21 / (GN - y0));
+  if (sB > sA && (cr || h <= 28)) { const sx = Math.min(1, sB / .8, 46 / w); return { x: 0, y: 21, n: 2, r: 1, xm: sx < 1 ? line(x => mid + (x - mid) / sx) : null, ym: sB < 1 ? line(y => GN - (GN - y) / sB) : null }; }
+  if (one(x0, x1)) return { x: place(x0, x1), y: 0, n: 1, r: 2 };
+  // Zielspalten: Kern um die Koerpermitte in voller Breite, aussen enger
+  let half = cr ? 0 : 7.5, cs = 1; const a = x0, z = x1 + 1, l = Math.max(a, mid - half), r = Math.min(z, mid + half), core = r - l, rest = z - a - core; let k = (23.6 - core) / rest; if (k < .5 && core) { k = .5; cs = Math.min(1, (23.6 - k * rest) / core); if (cs < .7) { cs = k = 23.6 / (z - a); } }
+  const L = (l - a) * k, C = core * cs, at = mid - L - (mid - l) * cs, bx = ev(at + 3 + .2), off = bx - 3 + .2, src = x => { const q = x - off; return q < L ? a + q / k : q < L + C ? l + (q - L) / cs : r + (q - L - C) / k; }, sy = Math.min(1, k / .75);
+  return { x: bx, y: 0, n: 1, r: 2, xm: line(src), ym: cr && sy < 1 ? line(y => GN - (GN - y) / sy) : null };
+  function place(p, q) { let b = ev((p + q + 1) / 2 + 3 - 12); while (b > p + 3) b -= 2; while (b + 24 < q + 4) b += 2; return Math.max(0, Math.min(24, b)); }
+}
+const lay = new Map(); let layKey = '';
+function boxesOf(c, row, real) { // je Phase 0 bis 7 ein Kasten; nur "Sterben" darf mitten in der Bewegung kippen
+  const k = memoKey; if (k !== layKey) { layKey = k; lay.clear(); } const id = row.base || row.id; if (lay.has(id)) return lay.get(id);
+  const out = {}, ph = [...new Set(phasesOf(row.base, c.phases))];
+  if (row.fx) { const b = c.spr === 4 ? { x: 0, y: 0, n: 2, r: 2 } : { x: 12, y: 21, n: 1, r: 1 }; ph.forEach(i => out[i] = b); }
+  else { const each = ph.map(i => bounds(label(c, row, i, real))), all = unite(each); if (c.spr === 2 && row.base === 'die') ph.forEach((i, n) => out[i] = layout(c, each[n])); else if (BASE[row.base].obj && all.b[2] - all.b[0] < 23 && all.b[3] - all.b[1] < 21) { const b = { x: Math.max(0, Math.min(24, Math.round((all.b[0] + all.b[2] + 7) / 4 - 6) * 2)), y: Math.max(0, Math.min(21, Math.round((all.b[1] + all.b[3] + 1) / 2 - 10.5))), n: 1, r: 1 }; ph.forEach(i => out[i] = b); } else { const b = layout(c, all); ph.forEach(i => out[i] = b); } }
+  lay.set(id, out); return out;
+}
+function label(c, row, i8, real, map) { // Material, Teil und Licht je Punkt, 42 x 42
+  if (real) { const o = REAL(c, row.base, i8, GN, map); o.real = true; return o; }
+  setSize(c); const f = phasesOf(row.base, c.phases).indexOf(i8), o = enlarge(frameBuf(c, { ...row, dir: 'R' }, f), GN, 0); detail(o, { ...o, m: new Uint8Array(S * S), p: new Uint8Array(S * S) }, c, row); lightUp(o, c, row); return o;
+}
+function plainBig(c, row, i8, real) {
+  const F = field(c), n = F.w * F.h, box = boxesOf(c, row, real)[i8], out = new Int8Array(n).fill(-1), mask = new Uint8Array(n); let px, mk, W = GN, dx = F.ox, dy = 0;
+  if (row.fx) { if (c.spr === 2) { W = 20; dx = 14; dy = 22; } ({ px, mk } = FXD(c, row.fx, i8, W)); if (c.mode === 'multi' && c.spr === 4) { const q = px.slice(), g = mk.slice(); for (let y = 0; y < W; y++) for (let x = -1; x < W; x += 2) { const i = y * W, v = x < 0 ? q[i] : q[i + x]; for (const X of [x, x + 1]) if (X >= 0 && X < W) { px[i + X] = v; mk[i + X] = x < 0 ? g[i] : g[i + x]; } } } }
+  else { const o = label(c, row, i8, real, box.xm || box.ym ? box : null); if (c.mode === 'multi') px = multiBig(o, c); else { px = finish(o, { ...c, mode: c.mode === 'hires' ? 'bit' : 'dither' }).px.map(v => v ? 0 : -1); } mk = o.m; }
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const X = x + dx, Y = y + dy; if (X < box.x || X >= box.x + box.n * 24 || Y < box.y || Y >= box.y + box.r * 21) continue; const i = Y * F.w + X, j = y * W + x; out[i] = px[j]; mask[i] = mk[j] ? 1 : 0; }
+  if (c.mode === 'multi') for (let i = 0; i < n; i += 2) if (out[i] !== out[i + 1]) { const v = Math.max(out[i], out[i + 1]); out[i] = out[i + 1] = v; }
+  let b = { x: box.x, y: box.y, n: box.n, r: box.r }; if (row.dir === 'L') { b.x = F.w - box.x - box.n * 24; for (const q of [out, mask]) for (let y = 0; y < F.h; y++) q.subarray(y * F.w, y * F.w + F.w).reverse(); }
+  return { out, mask, F, box: b };
+}
+const huesNear = (a, b) => { const p = lab(a), q = lab(b), k = Math.hypot(p[1], p[2]), l = Math.hypot(q[1], q[2]); return k < .035 && l < .035 || k > .03 && l > .03 && (p[1] * q[1] + p[2] * q[2]) / (k * l) > .72; };
+function multiBig(o, c) { // Multicolor in 42 Zeilen: Licht und Schatten, auf Wunsch gerastert
+  const { N, m, p, f, v } = o, out = new Int8Array(N * N).fill(-1), sl = mcSlots(c), col = mcColors(c).map(i => c64[i]), rel = huesNear(col[1], col[2]), dit = c.mcDither;
+  const eye = k => m[k] === M.DARK || m[k] === M.IRIS || m[k] === M.RED || m[k] === M.FX;
+  for (let y = 0; y < N; y++) for (let x = -1; x < N; x += 2) { // Paare liegen im Feld auf geraden Spalten, das Bild beginnt dort in Spalte 3
+    const i = x < 0 ? -1 : y * N + x, e = x + 1 < N ? y * N + x + 1 : -1, a = i >= 0 && m[i], b = e >= 0 && m[e]; let j = -1;
+    if (a && b) j = eye(i) && !eye(e) ? i : eye(e) && !eye(i) ? e : p[i] > p[e] ? i : p[e] > p[i] ? e : v[i] < v[e] ? i : e; else if (b) j = e; else if (a && !(x > 0 && m[i - 1])) j = i; if (j < 0) continue;
+    const M0 = m[j], s = sl[M0]; let r = s, q = v[j] - (f[j] ? .35 : 0) + (c.look === 'real' ? .55 : 0); const hard = M0 >= 9 && M0 <= 12 || M0 === M.IRIS;
+    if (!hard) {
+      const X = j % N, up = [X > 1 ? j - 2 : -1, X < N - 2 ? j + 2 : -1, j - N, j + N].some(k => k >= 0 && k < N * N && p[k] > p[j] && sl[m[k]] === s), dark = s === 2 ? rel ? 1 : 0 : 0, face = M0 === M.SKIN && p[j] === P.HEAD, chk = (y + (x + 3 >> 1)) % 2;
+      if (up) q = Math.min(q, -1.3);
+      if (up && s === 0 && p[j] === P.FLEG) continue; // dunkle Beine: schmale Luecke trennt hinten von vorn
+      if (s > 0) { if (q < (face ? -1.55 : -1.2)) r = dark; else if (dit && !face && q < -.4 && chk) r = dark; else if (s === 1 && !face) { if (rel && q > (dit ? 1.25 : 1)) r = 2; else if (dit && q > .55 && chk && (rel || M0 !== M.SKIN)) r = 2; } }
+      else if (dit && huesNear(col[0], col[1]) && M0 !== M.SHOES && q > .6 && chk) r = 1;
+    }
+    if (i >= 0) out[i] = r; if (e >= 0) out[e] = r;
+  }
+  return out;
+}
 function raw(c, row, f, edits) {
   const q0 = plain(c, row, f), F = q0.F, n = F.w * F.h, out = q0.out.slice(), mask = q0.mask.slice();
   const e = edits && edits[editKey(c, row.id, f)], on = isMono(c) ? 1 : 0;
-  if (e) { const q = outColors(c).length; for (const i in e) if (+i < n) { out[i] = Math.min(e[i], q - 1); mask[i] = out[i] === on ? 1 : 0; } }
+  const B = q0.box, free = i => !B || i % F.w >= B.x && i % F.w < B.x + B.n * 24 && (i / F.w | 0) >= B.y && (i / F.w | 0) < B.y + B.r * 21; // ausserhalb der Sprites laesst sich nichts malen
+  if (e) { const q = outColors(c).length; for (const i in e) if (+i < n && free(+i)) { out[i] = Math.min(e[i], q - 1); mask[i] = out[i] === on ? 1 : 0; } }
   return { out, mask, F };
 }
 function frame(c, row, f, edits) { const { out } = raw(c, row, f, edits); if (isMono(c) && c.shadow) for (let i = 0; i < out.length; i++) if (!out[i]) out[i] = -1; return out; }
@@ -1459,23 +1524,85 @@ function spriteBytes(c, px, col) {
   for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x += multi ? 2 : 1) { const v = px[y * F.w + x], X = x + dx, i = (y + dy) * 3 + (X >> 3); if (multi) { if (v >= 0) o[i] |= v + 1 << 6 - (X & 7); } else if (on(v)) o[i] |= 128 >> (X & 7); }
   o[63] = (multi ? 128 : 0) | col; return o;
 }
-function sprites(c, edits, dedupe) {
-  const main = c.mode === 'multi' ? mcColors(c)[1] : isC64(c) ? c.hiresColor : 1, sc = isC64(c) ? c.shadowColor : 0, front = [], back = [], seen = new Map(), sh = hasShadow(c); let total = 0;
-  const table = rowsFor(c).map(r => ({ row: r, idx: Array.from({ length: c.phases }, (_, f) => {
-    total++; const a = spriteBytes(c, frame(c, r, f, edits), main), q = shadow(c, r, f, edits), z = sh ? spriteBytes({ ...c, mode: isC64(c) ? 'hires' : 'bit' }, isC64(c) ? q : q.map(v => v + 1), sc) : null, key = a.join() + (z ? z.join() : '');
-    if (dedupe && seen.has(key)) return seen.get(key); const n = front.length; seen.set(key, n); front.push(a); if (z) back.push(z); return n; }) }));
-  const join = l => { const o = new Uint8Array(l.length * 64); l.forEach((q, i) => o.set(q, i * 64)); return o; };
-  return { count: front.length, total, table, front: join(front), back: sh ? join(back) : null, color: main, shadow: sc };
+// Ein Bild besteht aus 1, 2 oder 4 Sprites. table[..].parts[k][f] = Spritenummer von Teil k in Phase f, gelesen von links nach rechts, dann von oben nach unten
+const TEILE = { 1: [['', '']], '1x2': [['oben', 'top'], ['unten', 'bottom']], '2x1': [['links', 'left'], ['rechts', 'right']], '2x2': [['oben links', 'top left'], ['oben rechts', 'top right'], ['unten links', 'bottom left'], ['unten rechts', 'bottom right']] };
+function cut(px, F, b, k) { // ein 24 x 21 grosses Stueck aus dem Feld
+  const o = new Int8Array(504).fill(-1), x0 = b.x + k % b.n * 24, y0 = b.y + (k / b.n | 0) * 21; for (let y = 0; y < 21; y++) for (let x = 0; x < 24; x++) if (x0 + x < F.w && y0 + y < F.h) o[y * 24 + x] = px[(y0 + y) * F.w + x0 + x]; return o;
 }
+function sprites(c, edits, dedupe) {
+  const main = c.mode === 'multi' ? mcColors(c)[1] : isC64(c) ? c.hiresColor : 1, sc = isC64(c) ? c.shadowColor : 0, front = [], back = [], use = [], seen = new Map(), sh = hasShadow(c), big = bigC64(c), F = field(c), one = { ...c, spr: 1 }; let total = 0;
+  const table = rowsFor(c).map(r => {
+    const boxes = [], parts = [];
+    for (let f = 0; f < c.phases; f++) {
+      const p = frame(c, r, f, edits), q = sh ? shadow(c, r, f, edits) : null, b = big ? plain(c, r, f).box : { x: 0, y: 0, n: 1, r: 1 }; boxes.push(b);
+      for (let k = 0; k < b.n * b.r; k++) {
+        total++; const get = z => big ? cut(z, F, b, k) : z, a = spriteBytes(one, get(p), main), z = sh ? spriteBytes({ ...one, mode: isC64(c) ? 'hires' : 'bit' }, isC64(c) ? get(q) : q.map(v => v + 1), sc) : null, key = a.join() + (z ? z.join() : ''), l = parts[k] || (parts[k] = []);
+        if (dedupe && seen.has(key)) { l.push(seen.get(key)); use[seen.get(key)].more++; continue; } const n = front.length; seen.set(key, n); front.push(a); if (z) back.push(z); use.push({ row: r, f, k, b, more: 0 }); l.push(n);
+      }
+    }
+    return { row: r, idx: parts[0], parts, boxes };
+  });
+  const join = l => { const o = new Uint8Array(l.length * 64); l.forEach((q, i) => o.set(q, i * 64)); return o; };
+  return { count: front.length, total, table, use, front: join(front), back: sh ? join(back) : null, color: main, shadow: sc };
+}
+const teil = u => TEILE[u.b.n * u.b.r === 1 ? 1 : u.b.n + 'x' + u.b.r][u.k];
 const ascii = t => t.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-function asm(c, edits, opt) { // ACME
-  const sp = sprites(c, edits, opt.dedupe), t = opt.t || (x => x), n = (/^\d/.test(ascii(opt.name)) ? 'f_' : '') + (ascii(opt.name) || 'figur'), hx = v => '$' + v.toString(16).padStart(2, '0'), L = [], mc = c.mode === 'multi' ? mcColors(c) : null;
-  const data = (label, d) => { L.push('', '!align 63, 0', label + ':'); for (let i = 0; i < d.length; i += 64) { L.push('; ' + i / 64); for (let q = 0; q < 63; q += 9) L.push('  !byte ' + Array.from(d.subarray(i + q, i + q + 9), hx).join(',')); L.push('  !byte ' + hx(d[i + 63])); } };
-  const wide = sp.count > 256; // Nummern passen dann nicht mehr in ein Byte
-  L.push(`; ${opt.name} - Sprite Forge (ACME)`, `; ${sp.count} Sprites, ${c.phases} ${t('Phasen')}, ${t(MODES[c.mode])}`, wide ? `; ${t('Mehr als 256 Sprites: Nummern als !word, bitte auf mehrere VIC-Bänke verteilen')}` : `; ${t('Zeiger')}: lda ${n}_${ascii(t(sp.table[0].row.name))},x : clc : adc #<(${n}_sprites / 64)`, ...(sp.back ? [`; ${t('Schatten: gleiche Nummern ab')} ${n}_shadow. ${t('Die Figur braucht die kleinere Hardware-Sprite-Nummer, sie liegt dann vorn.')}`] : []), '');
-  L.push(`${n}_phases = ${c.phases}`, `${n}_count = ${sp.count}`, `${n}_multicolor = ${mc ? 1 : 0}`, `${n}_color = ${sp.color} ; $d027+`); if (mc) L.push(`${n}_mc1 = ${mc[0]} ; $d025`, `${n}_mc2 = ${mc[2]} ; $d026`); if (sp.back) L.push(`${n}_shadow_color = ${sp.shadow}`);
-  L.push('', '; ' + t('Spritenummern je Bewegung')); sp.table.forEach(r => L.push(`${n}_${ascii(t(r.row.name))}: ${wide ? '!word' : '!byte'} ${r.idx.join(',')}`));
-  data(n + '_sprites', sp.front); if (sp.back) data(n + '_shadow', sp.back); return L.join('\n') + '\n';
+const EN_FARBE = ['black', 'white', 'red', 'cyan', 'purple', 'green', 'blue', 'yellow', 'orange', 'brown', 'light red', 'dark grey', 'grey', 'light green', 'light blue', 'light grey'];
+// ACME-Quelltext: lauffaehige Vorschau, Tabellen und Sprites, jede Erklaerung deutsch und englisch
+function asm(c, edits, opt) {
+  const sp = sprites(c, edits, opt.dedupe), t = opt.t || (x => x), en = opt.en || (x => x), n = (/^\d/.test(ascii(opt.name)) ? 'f_' : '') + (ascii(opt.name) || 'figur'), hx = v => '$' + v.toString(16).padStart(2, '0'), L = [], mc = c.mode === 'multi' ? mcColors(c) : null, big = bigC64(c), wide = sp.count > 256, w = wide ? 2 : 1, ph = c.phases, rows = sp.table, N = rows.length, sh = !!sp.back, F = field(c), maxT = Math.max(...rows.map(r => r.parts.length));
+  const say = (de, e) => { for (const q of [].concat(de)) L.push('; DE: ' + q); for (const q of [].concat(e)) L.push('; EN: ' + q); }, head = (de, e) => L.push('', '; ' + '='.repeat(74), '; ' + de + '  /  ' + e, '; ' + '='.repeat(74)), op = (code, de, e) => L.push('  ' + (de ? code.padEnd(30) + '; ' + de + (e ? ' / ' + e : '') : code)), lab = l => L.push(l + ':'), plainTxt = q => q.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss');
+  const rl = r => `${n}_${ascii(t(r.row.name))}`, col = i => `${C64_NAMES[i]} / ${EN_FARBE[i]}`, once = r => BASE[r.row.base].once, ticks = r => { const B = BASE[r.row.base]; return Math.max(1, Math.min(255, Math.round(50 * (once(r) ? 1 : .8 / B.fps) / ph))); };
+  L.push('; ' + '='.repeat(74), `; ${plainTxt(opt.name)} - Sprite Forge`, '; ' + '='.repeat(74));
+  say([`${sp.count} Sprites, ${N} Bewegungen mit je ${ph} Phasen, Modus: ${MODES[c.mode]}${c.mode === 'multi' && big && c.mcDither ? ' mit Dithering' : ''}`, ...(big ? [`Jedes Bild besteht aus ${maxT > 2 ? 'bis zu 4 Sprites' : '2 Sprites'}: aufrecht uebereinander, beim Kriechen und Liegen nebeneinander.`] : ['Jedes Bild ist ein Sprite.'])], [`${sp.count} sprites, ${N} movements with ${ph} phases each, mode: ${en(MODES[c.mode])}${c.mode === 'multi' && big && c.mcDither ? ' with dithering' : ''}`, ...(big ? [`Each frame uses ${maxT > 2 ? 'up to 4 sprites' : '2 sprites'}: stacked when upright, side by side when crawling or lying.`] : ['Each frame is one sprite.'])]);
+  L.push(';'); say(['Uebersetzen und starten:', '  acme -f cbm -o figur.prg diese_datei.asm', '  x64sc figur.prg', 'Die Vorschau zeigt alle Bewegungen. Joystick in Port 2: links/rechts = Bewegung, Feuer = Pause.'], ['Assemble and run:', '  acme -f cbm -o figure.prg this_file.asm', '  x64sc figure.prg', 'The preview shows every movement. Joystick in port 2: left/right = movement, fire = pause.']);
+  L.push(';'); say(['Im eigenen Spiel: DEMO = 0 setzen und die Datei mit !source an einer durch 64 teilbaren Adresse einbinden.', 'Dann bleiben nur Farben, Tabellen und Spritedaten uebrig.'], ['In your own game: set DEMO = 0 and !source this file at an address divisible by 64.', 'Only colours, tables and sprite data remain.']);
+  L.push('', '!ifndef DEMO { DEMO = 1 }'.padEnd(32) + '; 1 = Vorschau / preview, 0 = nur Daten / data only');
+  head('Konstanten', 'Constants');
+  const K = (name, v, de, e) => L.push(`${n}_${name} = ${v}`.padEnd(32) + `; ${de} / ${e}`);
+  K('phases', ph, 'Bilder je Bewegung', 'frames per movement'); K('moves', N, 'Anzahl der Bewegungen', 'number of movements'); K('count', sp.count, 'Anzahl der Sprites', 'number of sprites'); K('parts', maxT, 'hoechstens so viele Sprites je Bild', 'maximum sprites per frame'); K('multicolor', mc ? 1 : 0, '1 = Multicolor, Register $d01c', '1 = multicolour, register $d01c'); K('color', sp.color, `Spritefarbe $d027-$d02e: ${C64_NAMES[sp.color]}`, `sprite colour: ${EN_FARBE[sp.color]}`);
+  if (mc) { K('mc1', mc[0], `gemeinsame Farbe 1, $d025: ${C64_NAMES[mc[0]]}`, `shared colour 1: ${EN_FARBE[mc[0]]}`); K('mc2', mc[2], `gemeinsame Farbe 2, $d026: ${C64_NAMES[mc[2]]}`, `shared colour 2: ${EN_FARBE[mc[2]]}`); } if (sh) K('shadow_color', sp.shadow, `Farbe des Schattens: ${C64_NAMES[sp.shadow]}`, `shadow colour: ${EN_FARBE[sp.shadow]}`);
+  const oS = big ? 3 * ph : 0; // Tabellen vor den Spritenummern
+  L.push('', '!if DEMO {'); head('Vorschau', 'Preview');
+  say(['Speicher: Programm ab $0801, zwei Bildpuffer zu je 8 Sprites ab $0c00, Tabellen und Daten ab $1000.', 'Der VIC sieht nur 16 KB auf einmal. Darum kopiert die Vorschau jedes Bild in den unsichtbaren Puffer', 'und schaltet dann um. So darf die Figur groesser als eine VIC-Bank sein, auch in deinem Spiel.'], ['Memory: code from $0801, two frame buffers of 8 sprites each from $0c00, tables and data from $1000.', 'The VIC only sees 16 KB at a time. The preview therefore copies each frame into the hidden buffer', 'and then swaps. That way the figure may be larger than one VIC bank, in your game as well.']);
+  const Z = (name, v, de, e) => L.push(`${name} = ${v}`.padEnd(32) + `; ${de} / ${e}`);
+  Z('demo_ptr', '$f7', 'Zeiger auf die Tabelle der Bewegung', 'pointer to the movement table'); Z('demo_src', '$f9', 'Quelle beim Kopieren', 'copy source'); Z('demo_dst', '$fb', 'Ziel beim Kopieren', 'copy target'); Z('demo_tmp', '$fd', 'Zwischenwert', 'scratch'); Z('demo_part', '$fe', 'aktueller Teil des Bildes', 'current part of the frame');
+  Z('demo_move', '$02', 'Nummer der Bewegung', 'movement number'); Z('demo_phase', '$03', 'Phase 0 bis phases-1', 'phase 0 to phases-1'); Z('demo_buf', '$04', 'sichtbarer Puffer 0 oder 1', 'visible buffer 0 or 1'); Z('demo_tick', '$05', 'Bildwechsel bis zur naechsten Phase', 'video frames until next phase'); Z('demo_joy', '$06', 'letzter Joystickwert', 'last joystick value'); Z('demo_pause', '$07', 'ungleich 0 = Pause', 'non-zero = paused'); Z('demo_x', '$08', 'linker Rand des Bildes im Feld', 'left edge of the frame in its cell'); Z('demo_y', '$09', 'oberer Rand', 'top edge'); Z('demo_lay', '$0a', 'Anordnung 0 bis 3', 'layout 0 to 3'); Z('demo_num', '$0b', 'Anzahl der Teile', 'number of parts'); Z('demo_bufs', '$0c00', 'Puffer: 16 Sprites, Zeiger $30 bis $3f', 'buffers: 16 sprites, pointers $30 to $3f'); Z('demo_posx', 160, 'Bildschirmposition des Feldes', 'screen position of the cell'); Z('demo_posy', 120, 'dito, senkrecht', 'same, vertical');
+  L.push('', '* = $0801'); op('!word demo_basic', 'BASIC-Zeile: 10 SYS 2061', 'BASIC line'); op('!word 10'); op('!byte $9e'); op('!text "2061"'); op('!byte 0'); lab('demo_basic'); op('!word 0');
+  L.push('', '; ----- Start / start -----'); lab('demo_start');
+  op('sei', 'keine Interrupts, wir warten selbst auf den Rasterstrahl', 'no interrupts, we poll the raster beam'); op('lda #$35'); op('sta $01', 'BASIC und KERNAL aus: RAM bis $cfff frei, $d000 bleibt I/O', 'BASIC and KERNAL off'); op('lda #$7f'); op('sta $dc0d', 'Timer-Interrupts der CIAs abschalten', 'disable CIA timer interrupts'); op('sta $dd0d'); op('lda $dc0d'); op('lda $dd0d'); op('lda #$1b'); op('sta $d011', 'Textmodus, Bild an', 'text mode, screen on'); op('lda #$c8'); op('sta $d016'); op('lda #$15'); op('sta $d018', 'Bildschirm $0400, Zeichensatz-ROM', 'screen $0400, character ROM'); op('lda #$03'); op('sta $dd00', 'VIC-Bank 0 ($0000-$3fff)', 'VIC bank 0');
+  op(`lda #${sp.color === 11 || sh && sp.shadow === 11 ? 12 : 11}`); op('sta $d020', 'Rahmen', 'border'); op('sta $d021', 'Hintergrund', 'background');
+  op('ldx #0'); lab('demo_clear'); op('lda #$20', 'Bildschirm loeschen', 'clear the screen'); for (const a of ['$0400', '$0500', '$0600', '$06e8']) op(`sta ${a},x`); op('lda #1'); for (const a of ['$d800', '$d900', '$da00', '$dae8']) op(`sta ${a},x`); op('inx'); op('bne demo_clear');
+  op('lda #0'); op('sta $d010', 'alle X-Positionen unter 256', 'all x positions below 256'); op('sta $d017', 'keine doppelte Hoehe', 'no double height'); op('sta $d01d', 'keine doppelte Breite', 'no double width'); op('sta $d01b', 'Sprites vor dem Text', 'sprites in front of text'); op(`lda #${mc ? '%00001111' : 0}`); op('sta $d01c', 'Multicolor fuer Sprite 0-3 oder Hires', 'multicolour for sprites 0-3 or hires'); if (mc) { op(`lda #${n}_mc1`); op('sta $d025', 'gemeinsame Farbe 1', 'shared colour 1'); op(`lda #${n}_mc2`); op('sta $d026', 'gemeinsame Farbe 2', 'shared colour 2'); }
+  op('ldx #3'); lab('demo_colors'); op(`lda #${n}_color`); op('sta $d027,x', 'Figur: Sprite 0 bis 3', 'figure: sprites 0 to 3'); if (sh) { op(`lda #${n}_shadow_color`); op('sta $d02b,x', 'Schatten: Sprite 4 bis 7, liegt dahinter', 'shadow: sprites 4 to 7, behind'); } op('dex'); op('bpl demo_colors');
+  op('lda #0'); for (const v of ['move', 'phase', 'buf', 'pause', ...(big ? [] : ['x', 'y', 'lay'])]) op('sta demo_' + v); op('lda #$ff'); op('sta demo_joy');
+  op('jsr demo_name', 'Name der Bewegung anzeigen', 'print the movement name'); op('jsr demo_build', 'erstes Bild in den Puffer', 'first frame into the buffer'); op('jsr demo_sync'); op('jsr demo_show'); op('jsr demo_speed');
+  L.push('', '; ----- Hauptschleife, einmal je Bildwechsel / main loop, once per video frame -----'); lab('demo_loop'); op('jsr demo_sync'); op('jsr demo_input', 'Joystick lesen', 'read the joystick'); op('lda demo_pause'); op('bne demo_loop'); op('dec demo_tick'); op('bne demo_loop', 'Phase noch nicht vorbei', 'phase not finished yet'); op('ldx demo_phase', 'naechste Phase', 'next phase'); op('inx'); op(`cpx #${n}_phases`); op('bcc demo_next'); op('ldx #0', 'von vorn', 'start over'); lab('demo_next'); op('stx demo_phase'); lab('demo_new'); op('jsr demo_build'); op('jsr demo_sync'); op('jsr demo_show'); op('jsr demo_speed'); op('jmp demo_loop');
+  L.push('', '; ----- Warten bis der Strahl unter dem Bild ist / wait until the beam is below the picture -----'); lab('demo_sync'); op('lda $d012'); op('cmp #251'); op('beq demo_sync', 'noch die alte Zeile 251 abwarten', 'leave the previous line 251 first'); lab('demo_wait'); op('lda $d012'); op('cmp #251'); op('bne demo_wait'); op('rts');
+  L.push('', '; ----- Tempo der Bewegung / speed of the movement -----'); lab('demo_speed'); op('ldx demo_move'); op(`lda ${n}_speed,x`); op('sta demo_tick'); op('rts');
+  L.push('', '; ----- Joystick in Port 2 / joystick in port 2 -----'); lab('demo_input'); op('lda $dc00'); op('and #%00011100', 'nur links, rechts, Feuer (0 = gedrueckt)', 'left, right, fire only (0 = pressed)'); op('cmp demo_joy'); op('beq demo_same', 'nichts Neues', 'nothing new'); op('sta demo_joy'); op('tax'); op('and #%00000100'); op('beq demo_left'); op('txa'); op('and #%00001000'); op('beq demo_right'); op('txa'); op('and #%00010000'); op('bne demo_same'); op('lda demo_pause', 'Feuer: Pause umschalten', 'fire: toggle pause'); op('eor #1'); op('sta demo_pause'); lab('demo_same'); op('rts');
+  lab('demo_left'); op('ldx demo_move'); op('bne demo_dec'); op(`ldx #${n}_moves`); lab('demo_dec'); op('dex'); op('jmp demo_set'); lab('demo_right'); op('ldx demo_move'); op('inx'); op(`cpx #${n}_moves`); op('bcc demo_set'); op('ldx #0'); lab('demo_set'); op('stx demo_move'); op('lda #0'); op('sta demo_phase'); op('jsr demo_name'); op('pla', 'Ruecksprung verwerfen und gleich neu aufbauen', 'drop the return address and rebuild at once'); op('pla'); op('jmp demo_new');
+  L.push('', '; ----- Name in die oberste Zeile schreiben / print the name in the top line -----'); lab('demo_name'); op('ldx demo_move'); op('lda demo_names_lo,x'); op('sta demo_src'); op('lda demo_names_hi,x'); op('sta demo_src+1'); op('ldy #39'); lab('demo_char'); op('lda (demo_src),y'); op('sta $0400,y'); op('dey'); op('bpl demo_char'); op('rts');
+  L.push('', '; ----- Aktuelles Bild in den unsichtbaren Puffer kopieren / copy the current frame into the hidden buffer -----'); lab('demo_build'); op('ldx demo_move'); op(`lda ${n}_table_lo,x`); op('sta demo_ptr'); op(`lda ${n}_table_hi,x`); op('sta demo_ptr+1');
+  if (big) { op('ldy demo_phase'); op('lda (demo_ptr),y', 'Lage des Bildes: X, Y und Anordnung', 'position of the frame: x, y and layout'); op('sta demo_x'); op('tya'); op('clc'); op(`adc #${n}_phases`); op('tay'); op('lda (demo_ptr),y'); op('sta demo_y'); op('tya'); op('clc'); op(`adc #${n}_phases`); op('tay'); op('lda (demo_ptr),y'); op('sta demo_lay'); op('tax'); op('lda demo_count,x'); op('sta demo_num'); } else { op('lda #1'); op('sta demo_num'); }
+  op('ldx #0'); lab('demo_each'); op('stx demo_part'); op('lda demo_phase'); if (wide) op('asl', 'Nummern sind zwei Byte gross', 'numbers are two bytes each'); op('clc'); op('adc demo_first,x', 'Tabelle dieses Teils', 'table of this part'); op('tay'); op('lda #0'); op('sta demo_src'); op('sta demo_tmp'); op('lda (demo_ptr),y', 'Spritenummer, niedriges Byte', 'sprite number, low byte'); op('sta demo_src+1'); if (wide) { op('iny'); op('lda (demo_ptr),y', 'hohes Byte', 'high byte'); op('sta demo_tmp'); }
+  op('lsr demo_tmp', 'Nummer * 64 = (Nummer * 256) / 4', 'number * 64 = (number * 256) / 4'); op('ror demo_src+1'); op('ror demo_src'); op('lsr demo_tmp'); op('ror demo_src+1'); op('ror demo_src'); op('clc'); op('lda demo_src'); op(`adc #<${n}_sprites`); op('sta demo_src'); op('lda demo_src+1'); op(`adc #>${n}_sprites`); op('sta demo_src+1');
+  op('lda demo_offs,x', 'Ziel: Teil * 64 im unsichtbaren Puffer', 'target: part * 64 in the hidden buffer'); op('sta demo_dst'); op('lda demo_buf'); op('eor #1'); op('asl', 'Puffer sind 512 Byte gross', 'buffers are 512 bytes each'); op('clc'); op('adc #>demo_bufs'); op('sta demo_dst+1'); op('jsr demo_copy');
+  if (sh) { op('clc', 'gleicher Sprite aus den Schattendaten, 256 Byte weiter hinten', 'same sprite from the shadow data, 256 bytes further'); op('lda demo_src'); op(`adc #<(${n}_shadow - ${n}_sprites)`); op('sta demo_src'); op('lda demo_src+1'); op(`adc #>(${n}_shadow - ${n}_sprites)`); op('sta demo_src+1'); op('inc demo_dst+1'); op('jsr demo_copy'); }
+  op('ldx demo_part'); op('inx'); op('cpx demo_num'); op('bcc demo_each'); op('rts'); lab('demo_copy'); op('ldy #63'); lab('demo_byte'); op('lda (demo_src),y'); op('sta (demo_dst),y'); op('dey'); op('bpl demo_byte'); op('rts');
+  L.push('', '; ----- Puffer umschalten und Sprites setzen / swap buffers and place the sprites -----'); lab('demo_show'); op('lda demo_buf'); op('eor #1'); op('sta demo_buf'); op('asl'); op('asl'); op('asl', '8 Zeiger je Puffer', '8 pointers per buffer'); op('clc'); op('adc #demo_bufs/64'); op('ldx #0'); lab('demo_ptrs'); op('sta $07f8,x', 'Spritezeiger', 'sprite pointers'); op('clc'); op('adc #1'); op('inx'); op('cpx #8'); op('bcc demo_ptrs');
+  op('lda demo_lay'); op('asl'); op('asl'); op('tax', 'Anordnung * 4', 'layout * 4'); op('ldy #0'); lab('demo_place'); op('lda demo_x'); op('clc'); op('adc demo_ox,x', 'Versatz dieses Teils', 'offset of this part'); op('clc'); op('adc #demo_posx'); op('sta $d000,y'); if (sh) op('sta $d008,y', 'Schatten an gleicher Stelle', 'shadow at the same place'); op('lda demo_y'); op('clc'); op('adc demo_oy,x'); op('clc'); op('adc #demo_posy'); op('sta $d001,y'); if (sh) op('sta $d009,y'); op('inx'); op('iny'); op('iny'); op('cpy #8'); op('bcc demo_place'); op('ldx demo_lay'); op('lda demo_on,x'); op('sta $d015', 'nur benutzte Sprites einschalten', 'enable only the sprites in use'); op('rts');
+  L.push('', '; ----- Kleine Tabellen / small tables -----'); say(['Anordnung: 0 = ein Sprite, 1 = zwei uebereinander, 2 = zwei nebeneinander, 3 = vier im Quadrat'], ['Layout: 0 = one sprite, 1 = two stacked, 2 = two side by side, 3 = four in a square']);
+  L.push('demo_count: !byte 1,2,2,4', `demo_on:    !byte ${[1, 3, 3, 15].map(v => '%' + (sh ? v * 17 : v).toString(2).padStart(8, '0')).join(',')}`, 'demo_ox:    !byte 0,0,0,0, 0,0,0,0, 0,24,0,0, 0,24,0,24', 'demo_oy:    !byte 0,0,0,0, 0,21,0,0, 0,0,0,0, 0,0,21,21', 'demo_offs:  !byte 0,64,128,192', `demo_first: !byte ${[0, 1, 2, 3].map(k => oS + k * ph * w).join(',')}`);
+  op('!if * > $0c00 { !error "Vorschau zu gross / preview too large" }'); L.push('', '* = $1000');
+  const nm = r => plainTxt(`${r.row.name} / ${en(r.row.name)}`).toLowerCase().replace(/"/g, '').slice(0, 40).padEnd(40); L.push('demo_names_lo: !byte ' + rows.map((r, i) => '<demo_n' + i).join(','), 'demo_names_hi: !byte ' + rows.map((r, i) => '>demo_n' + i).join(',')); rows.forEach((r, i) => L.push(`demo_n${i}: !scr "${nm(r)}"`)); L.push('} ; DEMO');
+  head('Bewegungen', 'Movements'); if (big) say(['Jede Bewegung hat mehrere Zeilen mit je einem Wert je Phase:', '  _x, _y  linke obere Ecke des Bildes in einem Feld von 48 x 42 Punkten, die Figur bleibt so ruhig stehen', '  _lay    Anordnung: 0 = ein Sprite, 1 = zwei uebereinander, 2 = zwei nebeneinander, 3 = vier', '  _s0 ... Spritenummern der Teile, von links nach rechts und von oben nach unten'], ['Each movement has several lines with one value per phase:', '  _x, _y  top left corner of the frame inside a 48 x 42 cell, this keeps the figure steady', '  _lay    layout: 0 = one sprite, 1 = two stacked, 2 = two side by side, 3 = four', '  _s0 ... sprite numbers of the parts, left to right, then top to bottom']); else say('Je Phase eine Spritenummer.', 'One sprite number per phase.');
+  say(wide ? ['Mehr als 256 Sprites: Nummern als !word. Bilder in Puffer kopieren wie in der Vorschau.'] : ['Liegen die Sprites in der VIC-Bank, ist der Spritezeiger:', `  lda ${rl(rows[0])}${big ? '_s0' : ''},x : clc : adc #<(${n}_sprites / 64) : sta $07f8`], wide ? ['More than 256 sprites: numbers as !word. Copy frames into buffers as the preview does.'] : ['If the sprites are inside the VIC bank, the sprite pointer is number + sprites / 64, see the line above.']);
+  for (const r of rows) { L.push('', `; ${plainTxt(r.row.name)} / ${en(r.row.name)}`); const l = rl(r); if (big) { L.push(l + ':', `${l}_x:   !byte ${r.boxes.map(b => b.x).join(',')}`, `${l}_y:   !byte ${r.boxes.map(b => b.y).join(',')}`, `${l}_lay: !byte ${r.boxes.map(b => b.n * b.r === 1 ? 0 : b.n * b.r === 4 ? 3 : b.r === 2 ? 1 : 2).join(',')}`); r.parts.forEach((p, k) => L.push(`${l}_s${k}:  ${wide ? '!word' : '!byte'} ${p.join(',')}`)); } else L.push(`${l}: ${wide ? '!word' : '!byte'} ${r.idx.join(',')}`); }
+  L.push(''); say('Verzeichnis aller Bewegungen, Reihenfolge wie oben: Adresse der Tabelle und Tempo (Bildwechsel je Phase, 50 Hz)', 'Index of all movements in the order above: table address and speed (video frames per phase, 50 Hz)'); const cut8 = (l, f) => { const o = []; for (let i = 0; i < rows.length; i += 6) o.push('  !byte ' + rows.slice(i, i + 6).map(f).join(',')); L.push(l + ':', ...o); }; cut8(n + '_table_lo', r => '<' + rl(r)); cut8(n + '_table_hi', r => '>' + rl(r)); cut8(n + '_speed', ticks);
+  const data = (label, d, de, e) => { head(de, e); say(['64 Byte je Sprite: 21 Zeilen zu 3 Byte, Byte 64 enthaelt Farbe und Multicolor-Bit wie in SpritePad.'], ['64 bytes per sprite: 21 lines of 3 bytes, byte 64 holds colour and multicolour bit as in SpritePad.']); L.push('!align 63, 0', label + ':'); for (let i = 0; i < d.length; i += 64) { const u = sp.use[i / 64], k = teil(u); L.push(`; ${i / 64}: ${plainTxt(u.row.name)}, Phase ${u.f + 1}${k[0] ? ', ' + k[0] : ''} / ${en(u.row.name)}, phase ${u.f + 1}${k[1] ? ', ' + k[1] : ''}${u.more ? ` (+${u.more}x)` : ''}`); for (let q = 0; q < 63; q += 9) L.push('  !byte ' + Array.from(d.subarray(i + q, i + q + 9), hx).join(',')); L.push('  !byte ' + hx(d[i + 63])); } };
+  data(n + '_sprites', sp.front, 'Spritedaten der Figur', 'Sprite data of the figure'); if (sh) { data(n + '_shadow', sp.back, 'Schatten, gleiche Nummern wie die Figur', 'Shadow, same numbers as the figure'); say('Der Schatten braucht die hoeheren Hardware-Sprites (4 bis 7), dann liegt er hinter der Figur.', 'The shadow needs the higher hardware sprites (4 to 7), so it stays behind the figure.'); }
+  L.push('', '!if DEMO { !if * > $d000 {', '  !error "Zu viele Sprites fuer die Vorschau: weniger Phasen, gleiche Bilder zusammenfassen oder DEMO = 0 / Too many sprites for the preview: fewer phases, merge equal frames or DEMO = 0"', '} }'); return plainTxt(L.join('\n')).replace(/[^\x00-\x7f]/g, '?') + '\n';
 }
 
 /* ---------- PNG (indiziert, mit echter Palette) ---------- */
@@ -1507,7 +1634,7 @@ function zip(files) { // unkomprimiert, reicht fuer die kleinen Dateien
 const DEF = {
   kind: 'mensch', sex: 'm', size: 'gross', build: 'normal', age: 'erwachsen', brust: 'normal', hair: 'kurz', face: 'normal', hat: 'keine', top: 'kurz', bottom: 'hose', weapon: 'pistole', wurf: 'stein', back: 'keiner', brille: 'keine', schuh: 'schuhe', hand: 'keine', auge: 'braun', ohr: 'normal', schweif: 'keiner', schmuck: 'keiner', bein: 'keine',
   colors: { skin: '#e8b08a', hair: '#5a3a1a', top: '#3a6ad8', bottom: '#3a3a6a', shoes: '#4a2f1c', hat: '#8a5a2a', accent: '#f0c840', weapon: '#8a8a96' },
-  mode: 'color', style: '16', outline: true, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', fall: 'ruecken', fix: false, fixed: { 16: 'sweetie-16', 32: 'endesga-32', 64: 'resurrect-64' }, sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
+  mode: 'color', style: '16', outline: true, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', fall: 'ruecken', fix: false, fixed: { 16: 'sweetie-16', 32: 'endesga-32', 64: 'resurrect-64' }, spr: 1, mcDither: false, sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
 };
 const P_ = (group, name, o, colors) => ({ group, name, o, colors });
 const PRESETS = [
@@ -1603,8 +1730,12 @@ const PRESETS = [
   P_('Kleine Monster', 'Kätzchen', { kind: 'tier', size: 'klein', face: 'katze', top: 'kurz', weapon: 'keine' }, { skin: '#d08a48', hair: '#8e5029', top: '#706deb', bottom: '#706deb' })
 ];
 OPT.bottom.keine = 'Fell / Haut';
+// Mischwesen, gezeichnet in misch.js
+OPT.kopf = { normal: 'Passend zur Art', katze: 'Katze', tiger: 'Tiger', loewe: 'Löwe', hund: 'Hund', wolf: 'Wolf', fuchs: 'Fuchs', baer: 'Bär', panda: 'Panda', hase: 'Hase', ratte: 'Ratte', schwein: 'Schwein', stier: 'Stier', pferd: 'Pferd', einhorn: 'Einhorn', ziege: 'Ziege', widder: 'Widder', hirsch: 'Hirsch', elefant: 'Elefant', adler: 'Adler', eule: 'Eule', hai: 'Hai', fisch: 'Fisch', frosch: 'Frosch', schildkroete: 'Schildkröte', krokodil: 'Krokodil', echse: 'Echse', drache: 'Drache', fliege: 'Fliege', biene: 'Biene', tintenfisch: 'Tintenfisch', kuerbis: 'Kürbis', totenkopf: 'Totenkopf', zyklop: 'Zyklop', augapfel: 'Augapfel', pilz: 'Pilz', flamme: 'Flamme', monitor: 'Bildschirm', gasmaske: 'Gasmaske', puppe: 'Stoffpuppe' };
+OPT.unten = { normal: 'Beine', huf: 'Hufbeine (Faun)', kralle: 'Vogelbeine', pferd: 'Pferd (Zentaur)', schlange: 'Schlange (Naga)', fisch: 'Fischschwanz (Meerwesen)', spinne: 'Spinne (Arachne)', skorpion: 'Skorpion', krake: 'Tentakel', geist: 'Geisterschweif', ketten: 'Kettenfahrwerk', rad: 'Einrad' };
+DEF.kopf = DEF.unten = 'normal';
 const clone = o => JSON.parse(JSON.stringify(o));
-const FIG = ['kind', 'sex', 'size', 'build', 'age', 'brust', 'hair', 'face', 'auge', 'ohr', 'brille', 'hat', 'schmuck', 'top', 'bottom', 'bein', 'schuh', 'hand', 'weapon', 'wurf', 'back', 'schweif'];
+const FIG = ['kind', 'sex', 'size', 'build', 'age', 'brust', 'kopf', 'unten', 'hair', 'face', 'auge', 'ohr', 'brille', 'hat', 'schmuck', 'top', 'bottom', 'bein', 'schuh', 'hand', 'weapon', 'wurf', 'back', 'schweif'];
 function preset(p, cur) {
   const c = clone(cur || DEF), d = clone(DEF); FIG.forEach(k => c[k] = d[k]); Object.assign(c, p.o); if (!p.o.auge) c.auge = ['braun', 'blau', 'gruen', 'braun', 'grau', 'violett', 'blau', 'gold', 'tuerkis', 'gruen'][[...p.name].reduce((a, q) => a * 31 + q.charCodeAt(0) >>> 0, 7) % 10]; c.colors = Object.assign(d.colors, p.colors);
   if (!facesOf(c.kind)[c.face]) c.face = Object.keys(facesOf(c.kind))[0]; c.mcAuto = true; c.mcMap = {}; return c;
@@ -1618,11 +1749,11 @@ const RC = {
   cloth: ['#813338', '#c03a34', '#c46c2a', '#8e5029', '#edf171', '#56ac4d', '#2f5a34', '#75cec8', '#3a6ad8', '#2e2c9b', '#706deb', '#8e3c97', '#d86a98', '#eeeeee', '#b2b2b2', '#7b7b7b', '#4a4a4a'],
   monster: ['#56ac4d', '#6cc05c', '#a9ff9f', '#8e3c97', '#706deb', '#c03a34', '#c46c71', '#c46c2a', '#75cec8', '#edf171', '#8e5029', '#b2b2b2'], metal: ['#b2b2b2', '#9a9aa6', '#75cec8', '#706deb', '#c46c2a', '#edf171', '#56ac4d', '#c03a34'], weapon: ['#7b7b7b', '#a0a0a8', '#8e5029', '#4a4a4a']
 };
-const RANDOM_GROUPS = { alle: 'Alle', menschen: 'Menschen', tiere: 'Tiere', roboter: 'Roboter', aliens: 'Aliens', goblins: 'Goblins', monster: 'Monster', klein: 'Kleine Wesen' };
+const RANDOM_GROUPS = { alle: 'Alle', menschen: 'Menschen', tiere: 'Tiere', roboter: 'Roboter', aliens: 'Aliens', goblins: 'Goblins', monster: 'Monster', klein: 'Kleine Wesen', misch: 'Mischwesen' };
 function randomize(cur, seed, locks, group) {
   const r = rng(seed), c = clone(cur), pick = a => a[Math.floor(r() * a.length)], K = o => Object.keys(o); locks = locks || {};
   const set = (k, v) => { if (!locks[k]) c[k] = v; }; // v wird immer gewuerfelt, damit Schloesser den Rest nicht verschieben
-  const kinds = { alle: ['mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'roboter', 'roboter', 'goblin', 'alien', 'monster', 'skelett', 'tier', 'affe', ...CREATURES], tiere: [...ANIMALS, 'affe'], menschen: ['mensch'], roboter: ['roboter', 'roboter', 'roboter', ...BOTS], aliens: ['alien', 'alien', 'alien', 'ufo', 'qualle', 'dreibein', 'flausch', 'stielauge', 'krake', 'raubpflanze', 'tausendfuss'], goblins: ['goblin'], monster: ['monster', 'monster', 'skelett', 'tier', 'auge', 'schleim', 'drache', 'dino', 'geist', ...NEU, ...NEU], klein: ['goblin', 'tier', 'roboter', ...CREATURES] }[group || 'alle'];
+  const kinds = { alle: ['mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'roboter', 'roboter', 'goblin', 'alien', 'monster', 'skelett', 'tier', 'affe', ...CREATURES], tiere: [...ANIMALS, 'affe'], menschen: ['mensch'], roboter: ['roboter', 'roboter', 'roboter', ...BOTS], aliens: ['alien', 'alien', 'alien', 'ufo', 'qualle', 'dreibein', 'flausch', 'stielauge', 'krake', 'raubpflanze', 'tausendfuss'], goblins: ['goblin'], monster: ['monster', 'monster', 'skelett', 'tier', 'auge', 'schleim', 'drache', 'dino', 'geist', ...NEU, ...NEU], misch: ['mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'roboter', 'goblin'], klein: ['goblin', 'tier', 'roboter', ...CREATURES] }[group || 'alle'];
   set('kind', pick(kinds)); const k = c.kind, hum = k === 'mensch', cr = isCreature(k);
   set('sex', pick(['m', 'w'])); set('size', group === 'klein' ? pick(['klein', 'klein', 'mittel']) : cr ? pick(['klein', 'mittel', 'mittel', 'gross']) : pick(['gross', 'gross', 'gross', 'gross', 'mittel', 'klein']));
   set('build', pick(['schlank', 'normal', 'normal', 'normal', 'muskel', 'maechtig'])); set('age', pick(['jung', 'erwachsen', 'erwachsen', 'erwachsen', 'alt']));
@@ -1640,10 +1771,15 @@ function randomize(cur, seed, locks, group) {
   col.top = dif(RC.cloth, col.skin); col.bottom = r() < .3 ? col.top : dif(RC.cloth, col.skin, col.top); col.shoes = dif(['#4a4a4a', '#553800', '#8e5029', '#813338', '#eeeeee', '#7b7b7b'], col.bottom); col.hat = r() < .4 ? col.top : dif(RC.cloth, col.hair); col.accent = dif(RC.cloth, col.top, col.hat, col.skin); col.weapon = pick(RC.weapon);
   if (k === 'roboter') { col.top = r() < .5 ? col.skin : col.top; }
   COLOR_KEYS.forEach(q => { if (!locks['c_' + q]) c.colors[q] = col[q]; });
+  { // eigener Zufall, damit alte Seeds in den anderen Gruppen gleich bleiben
+    const q = rng(seed ^ 0x5f3759df), one = o => { const l = K(o).slice(1); return l[Math.floor(q() * l.length)]; }, w = q(), a = one(OPT.kopf), b = one(OPT.unten), mix = group === 'misch';
+    set('kopf', mix && w < .72 ? a : 'normal'); set('unten', mix && w > .4 ? b : 'normal');
+    if (mix) { const fur = RC.monster.concat(RC.fur.sonst), f1 = fur[Math.floor(q() * fur.length)], f2 = fur[Math.floor(q() * fur.length)]; if (c.kopf !== 'normal' && !locks.c_skin) c.colors.skin = f1; if (c.unten !== 'normal' && !locks.c_bottom) c.colors.bottom = f2; if (c.kopf !== 'normal' && q() < .75) set('hat', 'keine'); }
+  }
   c.mcAuto = true; c.mcMap = {}; return c;
 }
 
 const hasBust = c => c.sex === 'w' && c.age !== 'jung' && c.size !== 'klein' && !isCreature(c.kind) && !['roboter', 'skelett'].includes(c.kind);
-const api = { FIXPAL, FIXGROUPS, fixedPal, setFixed: (l, g) => { Object.assign(FIXPAL, l); Object.assign(FIXGROUPS, g); memoKey = ''; }, hasBust, NEU, TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, resOf, field, isC64, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, ROWS: ROWS.concat(FXROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
+const api = { FIXPAL, FIXGROUPS, fixedPal, setFixed: (l, g) => { Object.assign(FIXPAL, l); Object.assign(FIXGROUPS, g); memoKey = ''; }, hasBust, NEU, TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, resOf, field, isC64, bigC64, SPR, boxOf: (c, row, f) => plain(c, row, f).box || null, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, ROWS: ROWS.concat(FXROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Forge = api;
 })(typeof window !== 'undefined' ? window : globalThis);

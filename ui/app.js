@@ -4,7 +4,7 @@
 const F = window.Forge, t = window.I18N.t, $ = id => document.getElementById(id);
 let FW = 16, FH = 16; // Ausgabefeld
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); kids.forEach(k => e.append(k)); return e; };
-const LABEL = { kind: 'Art', sex: 'Geschlecht', size: 'Größe', build: 'Körperbau', brust: 'Brust', age: 'Alter', hair: 'Haare', face: 'Gesicht', hat: 'Kopfbedeckung', top: 'Oberteil', bottom: 'Unterteil', weapon: 'Waffe', wurf: 'Wurfobjekt', brille: 'Brille', schuh: 'Schuhe', hand: 'Hände', back: 'Rücken', auge: 'Augenfarbe', ohr: 'Ohren / Hörner', schweif: 'Schweif', schmuck: 'Hals und Schmuck', bein: 'Strümpfe' };
+const LABEL = { kind: 'Art', kopf: 'Kopf', unten: 'Unterkörper', sex: 'Geschlecht', size: 'Größe', build: 'Körperbau', brust: 'Brust', age: 'Alter', hair: 'Haare', face: 'Gesicht', hat: 'Kopfbedeckung', top: 'Oberteil', bottom: 'Unterteil', weapon: 'Waffe', wurf: 'Wurfobjekt', brille: 'Brille', schuh: 'Schuhe', hand: 'Hände', back: 'Rücken', auge: 'Augenfarbe', ohr: 'Ohren / Hörner', schweif: 'Schweif', schmuck: 'Hals und Schmuck', bein: 'Strümpfe' };
 const UIMODES = { bit: F.MODES.bit, dither: F.MODES.dither, color: F.MODES.color, color32: '32 Farben', color64: '64 Farben', hires: F.MODES.hires, hdither: F.MODES.hdither, multi: F.MODES.multi };
 const setMode = k => change(() => { const c = st.c, m = /^color/.test(k) ? 'color' : k, d = +k.slice(5) || 16; c.mode = m; view.open = null; if (m !== 'color') return; if (c.palette === 'own' && c.ownPalette.length < d) { const o = c.ownPalette.slice(); for (const h of F.colorsOf({ ...c, depth: d, palette: 'auto' })) if (o.length < d && !o.includes(h)) o.push(h); while (o.length < d) o.push('#000000'); c.ownPalette = o; } c.depth = d; if (!F.palFor(c.palette, d)) c.palette = d > 16 || c.look !== 'comic' ? 'auto' : 'c64'; });
 const CLABEL = { skin: 'Haut / Körper', hair: 'Haare', top: 'Oberteil', bottom: 'Unterteil', shoes: 'Schuhe', hat: 'Kopfbedeckung', accent: 'Akzent', weapon: 'Waffe' };
@@ -19,7 +19,7 @@ const canvas = cls => el('canvas', { width: FW, height: FH, className: cls || ''
 const snap = () => JSON.stringify(st);
 function change(fn, quiet) { hist.push(snap()); if (hist.length > 120) hist.shift(); fut = []; fn(); if (!quiet) refresh(); }
 function step(from, to) { if (!from.length) return; to.push(snap()); st = JSON.parse(from.pop()); refresh(); }
-let saveT; const autosave = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('sprite-forge', JSON.stringify({ st: { version: 6, ...st }, bg: view.bg, speed: view.speed, lang: window.I18N.lang })); } catch (e) { /* ohne Zwischenspeicher weiter */ } }, 300); };
+let saveT; const autosave = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('sprite-forge', JSON.stringify({ st: { version: 7, ...st }, bg: view.bg, speed: view.speed, lang: window.I18N.lang })); } catch (e) { /* ohne Zwischenspeicher weiter */ } }, 300); };
 let toastT; const toast = m => { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 3200); };
 
 /* ---------- Bilder ---------- */
@@ -38,7 +38,7 @@ const LOCK = ['<svg viewBox="0 0 16 16"><path d="M3.5 7.5h9v6h-9zM5.5 7.500V5a2.
 function lock(key, name) { const on = !!st.locks[key], b = el('button', { className: 'lock', title: t(on ? 'Wird beim Würfeln behalten' : 'Beim Würfeln behalten'), innerHTML: LOCK[+on], onclick: () => change(() => { on ? delete st.locks[key] : st.locks[key] = true; }) }); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', name + ': ' + t('festhalten')); return b; }
 const dropEdits = () => { const had = Object.keys(st.edits).length; st.edits = {}; return had; };
 const uses = k => {
-  const kd = st.c.kind; if (['kind', 'size', 'face'].includes(k)) return true; if (k === 'brust') return F.hasBust(st.c); if (F.isCreature(kd)) return kd === 'minibot' && k === 'weapon' || k === 'wurf' || k === 'auge' && !['roboter'].includes(kd) && st.c.look !== 'real';
+  const kd = st.c.kind; if (['kind', 'size', 'face'].includes(k)) return true; if (k === 'brust') return F.hasBust(st.c); if (k === 'kopf' || k === 'unten') return !F.isCreature(kd); if (!F.isCreature(kd) && (st.c.kopf !== 'normal' && ['hair', 'brille', 'ohr'].includes(k) || F.MISCH.LEER.includes(st.c.unten) && ['bottom', 'schuh', 'bein', 'schweif'].includes(k))) return false; if (F.isCreature(kd)) return kd === 'minibot' && k === 'weapon' || k === 'wurf' || k === 'auge' && !['roboter'].includes(kd) && st.c.look !== 'real';
   if (k === 'brille') return F.GLASS_KINDS.includes(kd); if (k === 'hair') return ['mensch', 'goblin', 'monster', 'tier'].includes(kd); if (k === 'age' || k === 'auge') return kd === 'mensch' || k === 'auge' && kd === 'goblin'; if (kd === 'roboter' && ['ohr', 'schweif', 'bein'].includes(k)) return false; return true;
 };
 
@@ -107,7 +107,7 @@ function thumbs() {
   $('groups').replaceChildren(...gs.map(g => { const n = g === 'Alle' ? F.PRESETS.length : F.PRESETS.filter(p => p.group === g).length, b = el('button', { onclick: () => { view.pg = g; $('find').value = ''; thumbs(); $('thumbs').scrollTop = 0; } }, t(g) + ' ', el('small', { textContent: n })); b.setAttribute('aria-pressed', !q && g === view.pg); return b; }));
   const list = F.PRESETS.filter(p => q ? [p.name, t(p.name), t(p.group)].some(x => x.toLowerCase().includes(q)) : view.pg === 'Alle' || p.group === view.pg), row = F.ROWS.find(x => x.id === 'idleR');
   $('thumbs').replaceChildren(...list.map(p => {
-    const c = F.preset(p, { ...c0, phases: 8, sheet: 'figur', res: c0.look !== 'comic' && !F.isC64(c0) ? 48 : 16 }), fd = F.field(c), cv = el('canvas', { width: fd.w, height: fd.h }), l = [[F.frame(c, row, 2), F.outColors(c)]]; if (F.hasShadow(c)) l.unshift([F.shadow(c, row, 2), [F.shadowColor(c)]]); toImage(cv.getContext('2d'), fd.w, fd.h, l);
+    const c = F.preset(p, { ...c0, phases: 8, sheet: 'figur', spr: 1, res: c0.look !== 'comic' && !F.isC64(c0) ? 48 : 16 }), fd = F.field(c), cv = el('canvas', { width: fd.w, height: fd.h }), l = [[F.frame(c, row, 2), F.outColors(c)]]; if (F.hasShadow(c)) l.unshift([F.shadow(c, row, 2), [F.shadowColor(c)]]); toImage(cv.getContext('2d'), fd.w, fd.h, l);
     return el('button', { onclick: () => { let had; change(() => { had = dropEdits(); st.c = F.preset(p, st.c); st.name = t(p.name); }); if (had) toast(t('Handarbeit entfernt. Rückgängig holt sie zurück.')); } }, cv, t(p.name));
   })); if (!list.length) $('thumbs').append(el('p', { className: 'hint', textContent: t('Nichts gefunden') }));
 }
@@ -117,7 +117,7 @@ let cards = [];
 function grid() {
   rows = F.rowsFor(st.c); if (!rows.some(r => r.id === view.row)) view.row = st.c.sheet === 'fx' ? rows[0].id : 'walkR'; if (view.f >= st.c.phases) view.f = 0;
   if (cards.length !== rows.length || cards.some((q, i) => q.r.id !== rows[i].id) || lang !== window.I18N.lang) { lang = window.I18N.lang; cards = rows.map(r => { const cv = canvas(), b = el('button', { className: 'card', onclick: () => { view.row = r.id; select(); } }, el('span', {}, cv), t(r.name)); return { b, cv, r, last: -2 }; }); $('grid').replaceChildren(...cards.map(c => c.b)); }
-  cards.forEach(c => { c.last = -2; c.cv.parentNode.className = 'bg-' + view.bg; }); $('sheetinfo').textContent = `PNG: ${st.c.phases * FW} x ${rows.length * FH} ${t('Pixel')}, ${rows.length} ${t('Reihen mit je')} ${st.c.phases} ${lang === 'en' ? 'phases' : 'Phasen'}, ${t('je Bild')} ${FW} x ${FH}`; $('stage').dataset.res = F.isC64(st.c) ? 'c64' : FW; document.querySelector('main').classList.toggle('big', FW >= 32);
+  cards.forEach(c => { c.last = -2; c.cv.parentNode.className = 'bg-' + view.bg; }); $('sheetinfo').textContent = `PNG: ${st.c.phases * FW} x ${rows.length * FH} ${t('Pixel')}, ${rows.length} ${t('Reihen mit je')} ${st.c.phases} ${lang === 'en' ? 'phases' : 'Phasen'}, ${t('je Bild')} ${FW} x ${FH}`; $('stage').dataset.res = F.isC64(st.c) && !F.bigC64(st.c) ? 'c64' : FW; document.querySelector('main').classList.toggle('big', FW >= 32);
 }
 let clock = 0, lastT = 0;
 function tick(t) {
@@ -134,13 +134,14 @@ function select() {
   $('edtitle').textContent = t('Pixel-Editor') + ': ' + t(curRow().name);
   $('strip').replaceChildren(...Array.from({ length: n }, (_, f) => { const cv = canvas('bg-' + view.bg); blit(cv, ri, f); const b = el('button', { title: t('Phase') + ' ' + (f + 1), onclick: () => { view.f = f; select(); } }, cv); b.setAttribute('aria-pressed', f === view.f); b.setAttribute('aria-label', t('Phase') + ' ' + (f + 1)); return b; }));
   $('pad').className = 'bg-' + view.bg; blit($('ed'), ri, view.f); $('mesh').style.backgroundSize = `${100 / FW * (st.c.mode === 'multi' ? 2 : 1)}% ${100 / FH}%`; $('pad').style.aspectRatio = `${FW} / ${FH}`;
+  { const b = F.boxOf(st.c, curRow(), view.f), q = $('sprbox'); q.hidden = !b; if (b) { Object.assign(q.style, { left: b.x / FW * 100 + '%', top: b.y / FH * 100 + '%', width: b.n * 24 / FW * 100 + '%', height: b.r * 21 / FH * 100 + '%' }); q.className = 'n' + b.n + ' r' + b.r; } }
   const cols = F.outColors(st.c); if (view.ink >= cols.length) view.ink = cols.length - 1; if (mono() && view.ink < 0) view.ink = 1;
   const inks = []; if (!mono()) inks.push([-1, null, t('Durchsichtig')]); cols.forEach((h, i) => inks.push([i, h, st.c.mode === 'multi' ? F.MC_ROLES[i] : h]));
   $('inks').replaceChildren(...inks.map(([i, h, n]) => { const b = el('button', { title: n, className: h ? '' : 'none', onclick: () => { view.ink = i; if (view.tool === 'erase' || view.tool === 'pick') view.tool = 'pen'; select(); } }); b.setAttribute('aria-label', n); if (h) b.style.background = h; b.setAttribute('aria-pressed', i === view.ink); return b; }));
   $('brush').hidden = FW < 32; seg($('brush'), { 1: '1', 2: '2', 3: '3', 4: '4' }, view.brush, k => { view.brush = +k; select(); });
   seg($('tools'), TOOLS, view.tool, k => { view.tool = k; select(); });
   $('paste').disabled = !clip || clip.mode !== st.c.mode || clip.fw !== FW; $('reset').disabled = !st.edits[F.editKey(st.c, view.row, view.f)]; $('resetall').disabled = !Object.keys(st.edits).length;
-  $('edhint').textContent = t(st.c.mode === 'multi' ? 'Multicolor: Jeder Bildpunkt ist zwei Pixel breit.' : F.hasShadow(st.c) ? 'Der Schatten passt sich deiner Zeichnung an.' : 'Rechte Maustaste löscht.');
+  $('edhint').textContent = t(F.bigC64(st.c) ? 'Der Rahmen zeigt die Sprites, außerhalb lässt sich nicht malen.' : st.c.mode === 'multi' ? 'Multicolor: Jeder Bildpunkt ist zwei Pixel breit.' : F.hasShadow(st.c) ? 'Der Schatten passt sich deiner Zeichnung an.' : 'Rechte Maustaste löscht.');
 }
 // Zielframes: aktueller Frame und, wenn gewuenscht, sein Gegenstueck
 function targets() {
@@ -181,21 +182,21 @@ async function saveFile(file, bytes, type) {
   const a = el('a', { href: URL.createObjectURL(new Blob([bytes], { type: type || 'application/octet-stream' })), download: file }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast(t('Gespeichert') + ': ' + file); }
 const MODEFILE = { bit: '1bit', dither: '1bit-dither', color: '16farben', hires: 'c64-hires', hdither: 'c64-hires-dither', multi: 'c64-multicolor' };
 const guard = fn => async () => { try { await fn(); } catch (e) { toast(t('Fehler') + ': ' + t(e.message || String(e))); } };
-const base = () => `${st.c.sheet === 'fx' ? t('explosionen') : safe(st.name) + (st.c.look !== 'comic' ? '_' + st.c.look : '')}_${F.depthOf(st.c) > 16 ? F.depthOf(st.c) + 'farben' : MODEFILE[st.c.mode]}${F.resOf(st.c) > 16 ? `_${FW}x${FH}` : ''}_${st.c.phases}`, SH = () => t('schatten');
+const base = () => `${st.c.sheet === 'fx' ? t('explosionen') : safe(st.name) + (st.c.look !== 'comic' ? '_' + st.c.look : '')}_${F.depthOf(st.c) > 16 ? F.depthOf(st.c) + 'farben' : MODEFILE[st.c.mode]}${F.resOf(st.c) > 16 ? `_${FW}x${FH}` : F.bigC64(st.c) ? `_${st.c.spr}sprites` + (st.c.mode === 'multi' && st.c.mcDither ? '-dither' : '') : ''}_${st.c.phases}`, SH = () => t('schatten');
 const make = {
   png: async () => [base() + '.png', await F.png(F.sheet(st.c, st.edits))],
   shadow: async () => [`${base()}_${SH()}.png`, await F.png(F.sheet(st.c, st.edits, true))],
   bin: async () => [base() + '.bin', F.sprites(st.c, st.edits, $('dedupe').checked).front],
   shbin: async () => [`${base()}_${SH()}.bin`, F.sprites(st.c, st.edits, $('dedupe').checked).back],
-  asm: async () => [base() + '.asm', new TextEncoder().encode(F.asm(st.c, st.edits, { name: st.c.sheet === 'fx' ? t('explosionen') : safe(st.name), dedupe: $('dedupe').checked, t }))],
-  project: async () => [safe(st.name) + '.spriteforge', new TextEncoder().encode(JSON.stringify({ format: 'sprite-forge', version: 6, ...st }, null, 1))]
+  asm: async () => [base() + '.asm', new TextEncoder().encode(F.asm(st.c, st.edits, { name: st.c.sheet === 'fx' ? t('explosionen') : safe(st.name), dedupe: $('dedupe').checked, t, en: q => window.I18N.EN[q] || q }))],
+  project: async () => [safe(st.name) + '.spriteforge', new TextEncoder().encode(JSON.stringify({ format: 'sprite-forge', version: 7, ...st }, null, 1))]
 };
 const saveOne = k => guard(async () => saveFile(...await make[k]()))();
-const kinds = () => ['png', ...(F.hasShadow(st.c) ? ['shadow'] : []), ...(st.c.mode === 'color' || FW > 24 ? [] : ['bin', ...(F.hasShadow(st.c) ? ['shbin'] : []), 'asm']), 'project'];
-const KIND = { png: ['Figur als PNG', 'Alle Bewegungen in einem Bild'], shadow: ['Schatten als PNG', 'Gleicher Aufbau, komplett gefüllt'], bin: ['Sprites als BIN', '64 Byte je Sprite, Zeile für Zeile'], shbin: ['Schatten als BIN', 'Gleiche Reihenfolge wie die Figur'], asm: ['ACME-Quelltext (ASM)', 'Sprites, Farben und Tabellen je Bewegung'], project: ['Projekt', 'Zum späteren Weiterbearbeiten'] };
+const kinds = () => ['png', ...(F.hasShadow(st.c) ? ['shadow'] : []), ...(st.c.mode === 'color' || FW > 24 && !F.isC64(st.c) ? [] : ['bin', ...(F.hasShadow(st.c) ? ['shbin'] : []), 'asm']), 'project'];
+const KIND = { png: ['Figur als PNG', 'Alle Bewegungen in einem Bild'], shadow: ['Schatten als PNG', 'Gleicher Aufbau, komplett gefüllt'], bin: ['Sprites als BIN', '64 Byte je Sprite, Bild für Bild, Teile von links oben nach rechts unten'], shbin: ['Schatten als BIN', 'Gleiche Reihenfolge wie die Figur'], asm: ['ACME-Quelltext (ASM)', 'Lauffähige Vorschau, Tabellen und Sprites, deutsch und englisch kommentiert'], project: ['Projekt', 'Zum späteren Weiterbearbeiten'] };
 function exportUI() {
   $('files').replaceChildren(...kinds().map(k => el('div', { className: 'file' }, el('div', {}, el('b', { textContent: t(k === 'png' && st.c.sheet === 'fx' ? 'Explosionen als PNG' : KIND[k][0]) }), el('span', { textContent: t(KIND[k][1]) })), el('button', { textContent: t('Speichern'), ariaLabel: t(KIND[k][0]) + ': ' + t('Speichern'), onclick: () => saveOne(k) }))));
-  const c64 = st.c.mode !== 'color' && FW <= 24; $('c64info').hidden = !c64; if (!c64) return; const s = F.sprites(st.c, st.edits, $('dedupe').checked), mul = s.back ? 2 : 1, kb = s.count * mul / 16;
+  const c64 = st.c.mode !== 'color' && (FW <= 24 || F.isC64(st.c)); $('c64info').hidden = !c64; if (!c64) return; const s = F.sprites(st.c, st.edits, $('dedupe').checked), mul = s.back ? 2 : 1, kb = s.count * mul / 16;
   $('spritecount').textContent = `${s.count * mul} ${t('Sprites')}, ${kb.toLocaleString(window.I18N.lang, { maximumFractionDigits: 1 })} KB. ` + (kb > 16 ? t('Das ist mehr als eine VIC-Bank (16 KB). Weniger Phasen oder zusammengefasste Bilder helfen.') : '') + (!F.isC64(st.c) ? ' ' + t('Die 16x16-Figur steht unten mittig im 24x21-Sprite.') : '');
 }
 $('more').onclick = () => { exportUI(); $('exp').showModal(); }; $('dedupe').onchange = exportUI;
@@ -206,7 +207,7 @@ function clean(d) { // fremde oder alte Dateien auf gueltige Werte bringen
   for (const k of F.FIG) if (k !== 'face' && F.OPT[k][c[k]]) D[k] = c[k]; const OLD = { brille: 'brille', sonnenbrille: 'sonnen', augenklappe: 'klappe' }; if (OLD[c.face] && !(d.version >= 3)) D.brille = OLD[c.face]; D.face = F.facesOf(D.kind)[c.face] ? c.face : Object.keys(F.facesOf(D.kind))[0];
   for (const k of F.COLOR_KEYS) if (c.colors && hex(c.colors[k])) D.colors[k] = c.colors[k].toLowerCase();
   if (F.MODES[c.mode]) D.mode = c.mode; if (F.PALETTES[c.palette]) D.palette = c.palette; D.fixed = { ...D.fixed }; for (const n of F.DEPTHS) if (F.FIXPAL[n].some(p => p.id === c.fixed?.[n])) D.fixed[n] = c.fixed[n]; if (['8', '16'].includes(c.style)) D.style = c.style; if ([2, 4, 8].includes(c.phases)) D.phases = c.phases; if (F.RES.includes(c.res)) D.res = c.res; if (F.DEPTHS.includes(c.depth)) D.depth = c.depth; if (['comic', 'real', 'manga'].includes(c.look)) D.look = c.look; if (['ruecken', 'boden'].includes(c.fall)) D.fall = c.fall; if (['figur', 'fx'].includes(c.sheet)) D.sheet = c.sheet; if (F.FXCOLORS[c.fxcolor]) D.fxcolor = c.fxcolor; if (c.fxseed > 0) D.fxseed = c.fxseed >>> 0;
-  for (const k of ['outline', 'extras', 'objects', 'fight', 'shadow', 'rim', 'fix']) D[k] = !!c[k]; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && c.mc.length === 3 && c.mc.every(n16)) D.mc = c.mc;
+  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'shadow', 'rim', 'fix']) D[k] = !!c[k]; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && c.mc.length === 3 && c.mc.every(n16)) D.mc = c.mc;
   for (const k of F.COLOR_KEYS) if (c.mcMap && [0, 1, 2].includes(c.mcMap[k])) D.mcMap[k] = c.mcMap[k];
   const old = !(d.version >= 2);
   for (const k0 in d.edits || {}) { let k = k0; if (old) { if (/^(hires|multi)\//.test(k) || k.includes('/climbD/')) continue; k = k.replace('/climbU/', '/climb/'); } const e = {}; for (const i in d.edits[k0]) if (+i >= 0 && +i < 4096 && (n64(d.edits[k0][i]) || d.edits[k0][i] === -1)) e[i] = d.edits[k0][i]; o.edits[k] = e; }
@@ -228,7 +229,7 @@ $('speed').oninput = () => { view.speed = +$('speed').value; autosave(); };
 const togglePlay = () => { view.play = !view.play; playText(); };
 function playText() { $('play').textContent = t(view.play ? 'Pause' : 'Abspielen'); $('play').setAttribute('aria-pressed', view.play); } $('play').onclick = togglePlay;
 $('extras').onchange = () => change(() => { st.c.extras = $('extras').checked; });
-$('find').oninput = thumbs;
+$('find').oninput = thumbs; $('mcdither').onchange = () => change(() => { st.c.mcDither = $('mcdither').checked; });
 $('fight').onchange = () => change(() => { st.c.fight = $('fight').checked; });
 $('fxroll').onclick = () => change(() => { st.c.fxseed = Math.floor(Math.random() * 99999) + 1; st.edits = {}; }); $('fxcolor').onchange = () => change(() => { st.c.fxcolor = $('fxcolor').value; });
 $('objects').onchange = () => change(() => { st.c.objects = $('objects').checked; });
@@ -248,6 +249,7 @@ function refresh() {
   const c = st.c; seg($('modes'), UIMODES, c.mode + (F.depthOf(c) > 16 ? F.depthOf(c) : ''), setMode);   const fx = c.sheet === 'fx'; document.body.classList.toggle('fx', fx); seg($('sheets'), { figur: 'Figuren', fx: 'Explosionen' }, c.sheet, k => change(() => { st.c.sheet = k; view.open = null; $('stage').scrollTop = 0; $('left').scrollTop = 0; })); seg($('looks'), { comic: 'Comic', real: 'Real', manga: 'Manga' }, c.look, setLook); $('fight').checked = c.fight;
   $('fxcolor').replaceChildren(...Object.keys(F.FXCOLORS).map(k => el('option', { value: k, textContent: t(F.FXCOLORS[k]) }))); $('fxcolor').value = c.fxcolor;
   $('res').hidden = F.isC64(c); seg($('res'), { 16: '16', 32: '32', 48: '48', 64: '64' }, c.res, k => change(() => { c.res = +k; }));
+  $('spr').hidden = !F.isC64(c); seg($('spr'), { 1: '1 Sprite', 2: '2 Sprites', 4: 'bis 4 Sprites' }, c.spr, k => change(() => { c.spr = +k; })); $('mcdlab').hidden = !(c.mode === 'multi' && F.bigC64(c)); $('mcdither').checked = c.mcDither;
   seg($('phases'), { 2: 2, 4: 4, 8: 8 }, c.phases, k => change(() => { c.phases = +k; })); seg($('bgs'), BGS, view.bg, k => { view.bg = k; refresh(); });
   groupList(); playText(); $('seed').value = st.seed; $('group').value = st.group; $('name').value = st.name; $('extras').checked = c.extras; $('objects').checked = c.objects; $('speed').value = view.speed; $('undo').disabled = !hist.length; $('redo').disabled = !fut.length;
   const x = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('aria-label');

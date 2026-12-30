@@ -1,3 +1,10 @@
+**Neu in 1.0**
+
+- C64-Figuren aus mehreren Sprites: 2 Sprites (aufrecht 24x42, beim Kriechen und Liegen 48x21) oder bis zu 4 Sprites, für Hires, Hires Dithering und Multicolor
+- Multicolor mit Dithering für Figuren aus mehreren Sprites
+- ACME-Quelltext mit lauffähiger Vorschau (Joystick in Port 2), Tabellen und Sprites, durchgehend deutsch und englisch kommentiert
+- Mischwesen: 39 Köpfe und 11 Unterkörper, frei kombinierbar mit Kleidung, Waffen und allen Bewegungen, dazu 65 neue Vorlagen und eine eigene Zufallsgruppe
+
 **Neu in 0.10**
 
 - Feste Palette für alle Figuren: einschalten, Palette wählen, sie bleibt bei Vorlagen, Würfeln und Stilwechsel erhalten

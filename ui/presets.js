@@ -1,13 +1,80 @@
 /* Sprite Forge - weitere Vorlagen
  * Zeile: Name = English | Bausteine | Farben (Haut Haare Oberteil Unterteil Schuhe Hut Akzent Waffe, - = Standard)
  * Bausteine: k Art, x Geschlecht, z Groesse, c Koerperbau, o Alter, h Haare, f Gesicht, g Brille, a Kopfbedeckung,
- *            e Augenfarbe, q Ohren, y Schweif, m Schmuck, n Struempfe,
+ *            e Augenfarbe, q Ohren, y Schweif, v Kopf, u Unterkoerper, m Schmuck, n Struempfe,
  *            t Oberteil, b Unterteil, s Schuhe, l Haende, w Waffe, i Wurfobjekt, r Ruecken */
 (root => {
 'use strict';
 const C = { k: '#2a2a30', w: '#eeeeee', r: '#c03a34', d: '#813338', o: '#c46c2a', n: '#8e5029', b: '#553800', y: '#edf171', Y: '#edc83a', g: '#56ac4d', G: '#2f8a34', l: '#a9ff9f', c: '#75cec8', u: '#2e2c9b', U: '#706deb', v: '#8e3c97', p: '#d86a98', 1: '#4a4a4a', 2: '#7b7b7b', 3: '#b2b2b2', s: '#e8b08a', m: '#c88858', t: '#a0683c', T: '#6a4226', z: '#d8d8e0', h: '#c86428', e: '#d0a070', R: '#c46c71' };
-const KEY = { k: 'kind', x: 'sex', z: 'size', c: 'build', o: 'age', h: 'hair', f: 'face', g: 'brille', a: 'hat', t: 'top', b: 'bottom', s: 'schuh', l: 'hand', w: 'weapon', i: 'wurf', r: 'back', e: 'auge', q: 'ohr', y: 'schweif', m: 'schmuck', n: 'bein' };
+const KEY = { k: 'kind', x: 'sex', z: 'size', c: 'build', o: 'age', h: 'hair', f: 'face', g: 'brille', a: 'hat', t: 'top', b: 'bottom', s: 'schuh', l: 'hand', w: 'weapon', i: 'wurf', r: 'back', e: 'auge', q: 'ohr', y: 'schweif', m: 'schmuck', n: 'bein', v: 'kopf', u: 'unten' };
 const LIST = {
+'Mischwesen': `
+Minotaurus mit Hufen = Hoofed minotaur | v:stier u:huf c:maechtig f:streng t:frei b:schurz l:bandage w:axt | n-nbb-Y3
+Stierkrieger = Bull warrior | v:stier c:maechtig t:ruestung b:hose s:stiefel w:hammer | k-31b-Y3
+Zentaur = Centaur | u:pferd c:muskel h:lang f:vollbart t:frei r:koecher w:bogen | snnnb-wn
+Zentaurin = Centauress | x:w u:pferd h:mega e:gruen t:traeger m:amulett w:speer | shgeb-wn
+Zentaurenritter = Centaur knight | u:pferd c:muskel a:ritter t:ruestung w:speer | sn3wk3r3
+Einhorn-Zentaur = Unicorn centaur | x:w v:einhorn u:pferd t:weste w:stab | wpvwp-pY
+Meerjungfrau = Mermaid | x:w u:fisch h:mega e:tuerkis t:bikini m:perlen w:keine | shpGk-c3
+Meermann = Merman | u:fisch c:muskel h:lang f:vollbart t:frei a:krone w:speer | sGuuUYc3
+Tiefseewächter = Deep sea guard | v:hai u:fisch c:muskel t:ruestung w:speer | 2kuuk-cY
+Naga = Naga | x:w u:schlange h:lang e:gold t:korsett m:amulett w:schwert | mkvGG-Y3
+Schlangenkönig = Serpent king | v:echse u:schlange c:muskel t:ruestung a:krone r:umhang w:stab | G-YGkYdY
+Schlangenpriesterin = Serpent priestess | x:w u:schlange h:boden e:gruen t:kimono w:stab | tkwYY-dY
+Arachne = Arachne | x:w u:spinne h:lang e:violett t:korsett w:dolch | zk1kk-v3
+Spinnenritter = Spider knight | v:totenkopf u:spinne t:ruestung w:sense | w-11k-r3
+Skorpionkönig = Scorpion king | u:skorpion c:muskel h:zopf f:kinnbart t:frei a:pharao w:speer | tkYnkYYY
+Skorpionwächterin = Scorpion guard | x:w u:skorpion h:pferd t:ruestung w:schwert | mknnb-Y3
+Faun = Faun | u:huf h:locken q:hoerner f:kinnbart t:frei b:schurz w:stab | snnnb-gn
+Faunin = Fauness | x:w u:huf h:wellen q:widder t:mini b:rock w:bogen | shGnb-Yn
+Teufel = Devil | v:ziege u:huf c:muskel t:frei b:schurz y:teufel r:schwingen w:sense | dkddk-kr
+Krampus = Krampus | v:ziege u:huf c:maechtig t:fell b:schurz m:kette w:keule | bkbbk-3n
+Harpyie = Harpy | x:w u:kralle h:wild e:gold t:fell b:kurzhose r:fluegel w:keine | snGkk--n
+Vogelkrieger = Bird warrior | v:adler u:kralle c:muskel t:ruestung b:kurzhose r:fluegel w:speer | e-nnY-Y3
+Eulenmagier = Owl mage | v:eule u:kralle t:kimono b:robe w:stab | n-vvY-Yn
+Horusgott = Horus god | v:adler t:frei c:muskel b:schurz m:kette s:sandalen a:krone w:speer | m-YwnYYY
+Anubis = Anubis | v:wolf t:frei c:muskel b:schurz m:kette s:sandalen w:stab | k-YwnYYY
+Katzengöttin = Cat goddess | x:w v:katze t:traeger b:langrock m:kette s:sandalen w:stab | k-YwnYYY
+Krokodilgott = Crocodile god | v:krokodil t:frei c:maechtig b:schurz m:kette s:sandalen w:axt | G-YwnYYY
+Elefantengott = Elephant god | v:elefant c:maechtig t:weste b:hose a:turban w:keine | c-oYnorY
+Großer Werwolf = Great werewolf | v:wolf u:huf c:maechtig t:frei b:kurzhose l:krallen y:fuchs w:keine | 1-1uk-22
+Wolfsjäger = Wolf hunter | v:wolf t:leder b:cargo s:stiefel w:gewehr | 2-bkk-r1
+Fuchsdieb = Fox thief | v:fuchs c:schlank t:jacke b:hose s:stiefel m:halstuch y:fuchs w:dolch | o-Gnb-r3
+Tigerkämpfer = Tiger fighter | v:tiger c:muskel t:gi b:hose s:barfuss l:bandage y:katze w:keine | o-wwk-k2
+Löwenkönig = Lion king | v:loewe c:muskel t:ruestung b:hose s:stiefel r:umhang w:schwert | e-rdb-n3
+Pandamönch = Panda monk | v:panda c:maechtig t:gi b:hose s:sandalen w:stab | k-okn-rn
+Bärenschmied = Bear blacksmith | v:baer c:maechtig t:schuerze b:hose s:stiefel w:hammer | n-2kk-b3
+Hasenspion = Rabbit spy | v:hase c:schlank t:anzug b:hose s:schuhe m:fliege w:pistole | w-kkk-r1
+Rattengangster = Rat gangster | v:ratte t:anzug b:hose a:hut w:gewehr | 2-11k1p1
+Schweinepolizist = Pig cop | v:schwein c:maechtig t:kurz b:hose a:schirm w:pistole | p-ukkup1
+Widderwächter = Ram guard | v:widder c:maechtig t:ruestung b:hose s:stiefel r:schild w:keule | e-2nb-rn
+Hirschkönig = Stag king | v:hirsch u:huf t:mantel r:umhang w:stab | n-Gnb-gn
+Haipirat = Shark pirate | v:hai c:muskel t:streifen b:hose s:stiefel w:schwert | 2-wuk-r3
+Froschkönig = Frog king | v:frosch z:mittel t:anzug b:hose a:krone r:umhang w:stab | g-uwkYrY
+Fischkopf = Fish head | v:fisch t:frei b:kurzhose s:barfuss l:krallen w:speer | c-GGG-G3
+Drachenritter = Dragon knight | v:drache c:muskel t:ruestung b:hose s:stiefel y:echse w:schwert | r-1kk-Y3
+Leguankrieger = Iguana warrior | v:echse c:muskel t:fell b:schurz s:barfuss y:echse w:speer | G-nnb-on
+Schildkrötenmeister = Turtle master | v:schildkroete t:kimono b:hose s:sandalen r:schild w:stab | g-nbn-Gn
+Fliegenmensch = Fly man | v:fliege t:lang b:hose l:krallen w:keine | 1-w1k-r2
+Bienenkönigin = Bee queen | x:w v:biene t:traeger b:tutu r:fluegel a:krone w:stab | Y-kYkYYY
+Tiefenpriester = Abyss priest | v:tintenfisch t:kimono b:robe r:umhang w:stab | G-uuk-gY
+Tentakelhexe = Tentacle witch | x:w u:krake h:mega e:violett t:korsett a:zauberhut w:stab | lkkvk1pY
+Tiefseegott = Deep sea god | v:tintenfisch u:krake c:maechtig t:ruestung w:speer | v-uvk-pY
+Kürbiskopf = Pumpkin head | v:kuerbis c:schlank t:mantel b:hose r:umhang w:sense | o-kGk-v3
+Lebende Vogelscheuche = Living scarecrow | v:puppe c:schlank t:lang b:hose a:stroh w:sense | enonnerY3
+Flammenschädel = Flame skull | v:flamme t:leder b:hose s:stiefel m:kette w:keule | s-kkk-32
+Flaschengeist = Genie | u:geist c:muskel h:knoten f:kinnbart t:weste m:kette l:bandage w:keine | UkvUk-YY
+Geisterritter = Ghost knight | v:totenkopf u:geist t:ruestung r:umhang w:schwert | w-2ck-1z
+Augenkultist = Eye cultist | v:augapfel t:kimono b:robe w:dolch | s-ddk-Y3
+Pilzkrieger = Mushroom warrior | v:pilz z:mittel t:fell b:hose s:stiefel w:keule | wnnbbrYn
+Zyklopenschmied = Cyclops blacksmith | v:zyklop c:maechtig t:schuerze b:hose w:hammer | e-2nk-b3
+Bildschirmkopf = Screen head | v:monitor t:hoodie b:cargo s:turn w:strahler | 2-Ukw-c2
+Kettenpanzerbot = Tank bot | k:roboter v:monitor u:ketten c:muskel w:minigun | 2-gGk-Y1
+Einradroboter = Unicycle robot | k:roboter u:rad f:zyklop w:blaster | 3-Uuk-c2
+Grenadier auf Ketten = Tracked grenadier | u:ketten a:helm t:tarn w:werfer | sbG1kGY2
+Gasmaskensoldat = Gas mask soldier | v:gasmaske t:tarn b:cargo s:stiefel a:helm r:rucksack w:gewehr | skGbkGn1
+Seuchendoktor = Plague doctor | v:gasmaske t:mantel b:hose s:stiefel a:zylinder w:stab | skkkkkdn
+`,
 'Anime-Helden': `
 Sternenhüterin = Star keeper | x:w h:wellen a:schleife e:violett t:matrose b:falten s:hoch l:lang m:ohrringe w:stab | svwcU-UY
 Mondpriesterin = Moon priestess | x:w h:boden e:violett t:kimono b:langrock s:sandalen m:amulett w:stab | zvwvw-cY
@@ -531,7 +598,7 @@ function add(F) {
     F.PRESETS.push({ group, name, o, colors }); EN[name] = en;
   }
   // Reihenfolge der Gruppen festlegen
-  const order = ['Anime-Helden', 'Tierohren und Elfen', 'Alltag und Mode', 'Strand und Sport', 'Kämpfer', 'Amazonen', 'Dschungelkämpfer', 'Endgegner', 'SciFi', 'Abenteuer', 'Fantasy', 'Berufe', 'Roboter', 'Kleine Roboter', 'Aliens', 'Kleine Aliens', 'Goblins', 'Monster', 'Kleine Monster', 'Tiere'];
+  const order = ['Mischwesen', 'Anime-Helden', 'Tierohren und Elfen', 'Alltag und Mode', 'Strand und Sport', 'Kämpfer', 'Amazonen', 'Dschungelkämpfer', 'Endgegner', 'SciFi', 'Abenteuer', 'Fantasy', 'Berufe', 'Roboter', 'Kleine Roboter', 'Aliens', 'Kleine Aliens', 'Goblins', 'Monster', 'Kleine Monster', 'Tiere'];
   F.PRESETS.forEach((p, i) => { p.n = i; if (p.name === 'Krake') p.group = 'Kleine Aliens'; }); F.PRESETS.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.n - b.n); F.PRESET_EN = EN; return F;
 }
 if (typeof module !== 'undefined' && module.exports) module.exports = add(require('./core.js')); else add(root.Forge);

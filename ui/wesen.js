@@ -269,6 +269,6 @@ function creature(c, base, i, N) {
   let dx = 0, dy = 0; if (climb && !UPRIGHT.includes(c.kind)) { dx = 32 - (b[0] + b[2]) / 2; dy = V - .6 - b[3] - (i % 4 < 2 ? 1.4 : 0); } else { if (b[0] < .4) dx = .4 - b[0]; else if (b[2] > V - .4) dx = V - .4 - b[2]; if (base === 'die' && i > 1 || b[3] > V - .2) dy = V - .3 - b[3]; } if (b[1] + dy < .3) dy = .3 - b[1];
   run(g, c, base, i, k, [o[0] + dx, o[1] + dy], B0()); return g;
 }
-F.WESEN = creature; F.WESEN_KINDS = Object.keys(KINDS);
+F.TIER = { Wx, eye, snout, HEADS, FUR, SCALE, limb, tri }; F.WESEN = creature; F.WESEN_KINDS = Object.keys(KINDS);
 if (typeof module !== 'undefined' && module.exports) module.exports = F;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -115,3 +115,6 @@ body.fx #left>section:not(#fxpanel):not(:last-child),body.fx #looks,body.fx #set
 .fixrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;margin:4px 0 2px}.fixrow select{width:100%;min-width:0}.shade{min-width:0}
 .strip{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));border-radius:3px;overflow:hidden}.strip i{height:14px}
 .shade a{color:inherit}
+#sprbox{position:absolute;pointer-events:none;outline:1px solid var(--hot)}
+#sprbox.n2{background:linear-gradient(90deg,transparent calc(50% - .5px),var(--hot) calc(50% - .5px),var(--hot) calc(50% + .5px),transparent calc(50% + .5px))}
+#sprbox.r2::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--hot)}
