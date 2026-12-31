@@ -138,6 +138,7 @@ body.fx #looks,body.fx #setup .check,body.fx .bar .line:first-child{display:none
 #team .four{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
 #team .four button{padding:4px 1px;height:auto;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;line-height:1.15;white-space:normal;background:var(--cell);overflow-wrap:anywhere;hyphens:auto}
 #team canvas{width:56px;height:auto}
+body:not(.gesicht) #gspanel,body.gesicht #s_bewegungen{display:none}
 body.fx .fold,body.fx .sec:not(#s_farben){display:none}
 
 #inkedit{margin-bottom:10px}#inkedit:empty{display:none}

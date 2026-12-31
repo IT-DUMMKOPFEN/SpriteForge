@@ -5,8 +5,8 @@ const F = window.Forge, t = window.I18N.t, $ = id => document.getElementById(id)
 let FW = 16, FH = 16; // Ausgabefeld
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); kids.forEach(k => e.append(k)); return e; };
 const LABEL = { kind: 'Art', kopf: 'Kopf', unten: 'Unterkörper', sex: 'Geschlecht', size: 'Größe', build: 'Körperbau', brust: 'Brust', age: 'Alter', hair: 'Haare', face: 'Gesicht', hat: 'Kopfbedeckung', top: 'Oberteil', bottom: 'Unterteil', weapon: 'Waffe', wurf: 'Wurfobjekt', brille: 'Brille', schuh: 'Schuhe', hand: 'Hände', back: 'Rücken', auge: 'Augenfarbe', ohr: 'Ohren / Hörner', schweif: 'Schweif', schmuck: 'Hals und Schmuck', bein: 'Strümpfe' };
-const UIMODES = { bit: F.MODES.bit, dither: F.MODES.dither, color: F.MODES.color, color32: '32 Farben', color64: '64 Farben', hires: F.MODES.hires, hdither: F.MODES.hdither, multi: F.MODES.multi };
-const setMode = k => change(() => { const c = st.c, m = /^color/.test(k) ? 'color' : k, d = +k.slice(5) || 16; c.mode = m; view.open = null; if (m !== 'color') return; if (c.palette === 'own' && c.ownPalette.length < d) { const o = c.ownPalette.slice(); for (const h of F.colorsOf({ ...c, depth: d, palette: 'auto' })) if (o.length < d && !o.includes(h)) o.push(h); while (o.length < d) o.push('#000000'); c.ownPalette = o; } c.depth = d; if (!F.palFor(c.palette, d)) c.palette = d > 16 || c.look !== 'comic' ? 'auto' : 'c64'; });
+const UIMODES = { bit: F.MODES.bit, dither: F.MODES.dither, color: F.MODES.color, color32: '32 Farben', color64: '64 Farben', hires: F.MODES.hires, hdither: F.MODES.hdither, multi: F.MODES.multi, plus: 'C64 Multicolor+' };
+const setMode = k => change(() => { const c = st.c, m = /^color/.test(k) ? 'color' : k === 'plus' ? 'multi' : k, d = +k.slice(5) || 16; c.mode = m; c.plus = k === 'plus'; view.open = null; if (m !== 'color') return; if (c.palette === 'own' && c.ownPalette.length < d) { const o = c.ownPalette.slice(); for (const h of F.colorsOf({ ...c, depth: d, palette: 'auto' })) if (o.length < d && !o.includes(h)) o.push(h); while (o.length < d) o.push('#000000'); c.ownPalette = o; } c.depth = d; if (!F.palFor(c.palette, d)) c.palette = d > 16 || c.look !== 'comic' ? 'auto' : 'c64'; });
 const CLABEL = { skin: 'Haut / Körper', hair: 'Haare', top: 'Oberteil', bottom: 'Unterteil', shoes: 'Schuhe', hat: 'Kopfbedeckung', accent: 'Akzent', weapon: 'Waffe' };
 const CREATURE_COLORS = { schleim: ['skin', 'accent'], pilz: ['skin', 'hat', 'shoes'], spinne: ['skin', 'accent', 'shoes'], flieger: ['skin', 'accent', 'shoes'], auge: ['skin', 'accent'], wurm: ['skin', 'accent', 'hat'], krake: ['skin', 'accent'], minibot: ['skin', 'accent', 'shoes', 'weapon'], drohne: ['skin', 'accent', 'shoes', 'weapon'], geist: ['skin', 'accent'], schlange: ['skin', 'accent'], huhn: ['skin', 'accent'], vogel: ['skin', 'accent'], roehrenpflanze: ['skin', 'accent', 'hat', 'shoes'] };
 const BGS = { dunkel: 'Dunkel', hell: 'Hell', karo: 'Karo', level: 'Test-Level' }, TOOLS = { pen: 'Stift', erase: 'Radierer', fill: 'Füllen', pick: 'Pipette' };
@@ -75,8 +75,8 @@ function figure() {
   }
 }
 // Bewegungen: ganze Gruppen an- und abschalten
-const GRUPPE = { extras: 'Gehen, Treffer, Fallen, Nahkampf, Werfen', aim: 'Zielen in alle Richtungen', fight: 'Kampf', ...F.GRUPPEN, objects: 'Geschoss, Wurfobjekt' }, KOPFZEILE = { extras: 'Gehen, Treffer, Nahkampf', aim: 'Zielen' };
-const gruppeVon = r => r.neu || (r.aim ? 'aim' : r.fight ? 'fight' : r.obj ? 'objects' : r.extra ? 'extras' : '');
+const GRUPPE = { extras: 'Gehen, Treffer, Fallen, Nahkampf, Werfen', aim: 'Zielen in alle Richtungen', fight: 'Kampf', ...F.GRUPPEN, objects: 'Geschoss, Wurfobjekt' }, KOPFZEILE = { ...Object.fromEntries(Object.entries(F.STIMMUNG).map(([k, v]) => [k, v[0]])), extras: 'Gehen, Treffer, Nahkampf', aim: 'Zielen' };
+const gruppeVon = r => r.gs || r.neu || (r.aim ? 'aim' : r.fight ? 'fight' : r.obj ? 'objects' : r.extra ? 'extras' : '');
 function moves() {
   const c = st.c, box = $('moves'), n = g => F.ROWS.filter(r => !r.fx && gruppeVon(r) === g && F.passt(c, r.base)).length, an = Object.keys(GRUPPE).filter(g => c[g] && n(g)).length;
   const zeile = (id, txt, z, on, fn) => { const q = el('input', { type: 'checkbox', id, checked: on, disabled: !fn || !z, onchange: () => change(() => fn(q.checked)) }); return el('label', { className: 'mv' + (z ? '' : ' off'), title: z ? '' : t('Passt nicht zu dieser Figur') }, q, el('span', { textContent: t(txt) }), el('small', { textContent: z })); };
@@ -101,11 +101,11 @@ function colorsUI() {
   if (F.canShadow(c)) shadowUI(box);
   if (c.mode === 'hires' || c.mode === 'hdither') { box.append(el('p', { className: 'hint', textContent: t('Farbe der Figur, Hintergrund durchsichtig:') }), swatches(c64, c.hiresColor, i => change(() => { c.hiresColor = i; }), NAMES)); if (c.mode === 'hires' || fx) return; }
   if (c.mode === 'multi') {
-    const mc = F.mcColors(c), names = ['MC1 (dunkel)', 'Spritefarbe', 'MC2 (hell)'].map(t);
+    const mc = F.mcColors(c), names = (mc.length > 3 ? F.bigC64(c) ? ['MC1 (dunkel)', 'Spritefarbe oben', 'MC2 (hell)', 'Spritefarbe unten'] : ['MC1 (dunkel)', 'Spritefarbe', 'MC2 (hell)'] : ['MC1 (dunkel)', 'Spritefarbe', 'MC2 (hell)']).map(t);
     names.forEach((n, s) => { box.append(colorRow('mc' + s, n, c64[mc[s]])); if (view.open === 'mc' + s) box.append(swatches(c64, mc[s], i => change(() => { c.mc = mc.slice(); c.mc[s] = i; c.mcAuto = false; }), NAMES)); });
-    const a = el('input', { type: 'checkbox', checked: c.mcAuto, onchange: () => change(() => { c.mc = mc.slice(); c.mcAuto = a.checked; }) }); box.append(el('label', { className: 'check' }, a, t('Farben automatisch aus der Figur')));
+    const a = el('input', { type: 'checkbox', checked: c.mcAuto, onchange: () => change(() => { c.mc = mc.slice(); c.mcAuto = a.checked; }) }); box.append(el('label', { className: 'check' }, a, t('Farben automatisch aus der Figur'))); if (c.plus && F.bigC64(c) && !fx) { const q = el('input', { type: 'checkbox', id: 'plusrand', checked: c.plusRand !== false, onchange: () => change(() => { c.plusRand = q.checked; }) }); box.append(el('label', { className: 'check' }, q, t('Dunkler Umriss'))); }
     if (fx) return;
-    box.append(el('p', { className: 'hint', textContent: t('Welches Teil bekommt welche der drei Farben?') })); const sl = F.mcSlots(c);
+    box.append(el('p', { className: 'hint', textContent: t('Welches Teil bekommt welche der drei Farben?') })); const sl = c.plus ? F.PLUS.slots(c) : F.mcSlots(c);
     colorKeys().forEach(k => { const i = F.COLOR_KEYS.indexOf(k) + 1, g = el('div', { className: 'seg tri' }); seg(g, F.MC_ROLES, sl[i], v => change(() => { c.mcMap = { ...c.mcMap, [k]: +v }; })); box.append(el('div', { className: 'opt' }, el('span', { textContent: t(CLABEL[k]) }), g)); }); return;
   }
   if (c.mode === 'color') { fixUI(box);
@@ -140,7 +140,7 @@ let thumbKey = '';
 function thumbs() {
   if (!$('s_vorlagen').open) { info('vorlagen', t(view.pg)); return; }
   const gs = ['Alle', ...new Set(F.PRESETS.map(p => p.group))], c0 = st.c, q = $('find').value.trim().toLowerCase();
-  const key = JSON.stringify([view.pg, q, window.I18N.lang, c0.mode, c0.depth, c0.look, c0.palette, c0.fix && F.colorsOf(c0), c0.style, c0.outline, c0.shadow, c0.rim, c0.shadowColor, c0.hiresColor, c0.palette === 'own' && c0.ownPalette]); if (key === thumbKey) return; thumbKey = key;
+  const key = JSON.stringify([view.pg, q, window.I18N.lang, c0.mode, c0.plus, c0.plusRand, c0.depth, c0.look, c0.palette, c0.fix && F.colorsOf(c0), c0.style, c0.outline, c0.shadow, c0.rim, c0.shadowColor, c0.hiresColor, c0.palette === 'own' && c0.ownPalette]); if (key === thumbKey) return; thumbKey = key;
   $('groups').replaceChildren(...gs.map(g => el('option', { value: g, textContent: `${t(g)} (${g === 'Alle' ? F.PRESETS.length : F.PRESETS.filter(p => p.group === g).length})` }))); $('groups').value = view.pg; info('vorlagen', t(view.pg));
   const list = F.PRESETS.filter(p => q ? [p.name, t(p.name), t(p.group)].some(x => x.toLowerCase().includes(q)) : view.pg === 'Alle' || p.group === view.pg), row = F.ROWS.find(x => x.id === 'idleR');
   $('thumbs').replaceChildren(...list.map(p => {
@@ -167,11 +167,12 @@ function tick(t) {
 const curRow = () => rows.find(r => r.id === view.row), rowIdx = () => rows.findIndex(r => r.id === view.row);
 const mono = () => F.isMono(st.c), blank = () => mono() ? 0 : -1;
 // Gewaehlte Zeichenfarbe aendern: gilt fuer alle Bilder. C64: eine der 16 Farben, sonst frei
+const rolle = i => st.c.plus && F.bigC64(st.c) ? ['MC1', t('Sprite oben'), 'MC2', t('Sprite unten')][i] : F.MC_ROLES[i];
 function inkEdit() {
   const c = st.c, box = $('inkedit'), i = view.ink; box.replaceChildren(); if (mono() || i < 0) return; const cur = F.outColors(c)[i], c64 = F.PALETTES.c64.colors;
   if (F.isC64(c)) {
     const multi = c.mode === 'multi', NAMES = F.C64_NAMES.map(t), n = multi ? F.mcColors(c)[i] : c.hiresColor, b = el('button', { id: 'inkbtn', textContent: t(view.farbe ? 'Auswahl schließen' : 'Farbe ändern'), onclick: () => { view.farbe = !view.farbe; select(); } }), sw = el('span', { className: 'sw' }); sw.style.background = cur; b.setAttribute('aria-expanded', !!view.farbe);
-    box.append(el('div', { className: 'row' }, sw, el('span', { className: 'grow', textContent: (multi ? F.MC_ROLES[i] + ': ' : '') + NAMES[n] }), b));
+    box.append(el('div', { className: 'row' }, sw, el('span', { className: 'grow', textContent: (multi ? rolle(i) + ': ' : '') + NAMES[n] }), b));
     if (view.farbe) box.append(swatches(c64, n, k => change(() => { if (multi) { st.c.mc = F.mcColors(st.c).slice(); st.c.mc[i] = k; st.c.mcAuto = false; } else st.c.hiresColor = k; }), NAMES));
     if (multi && !c.mcAuto) box.append(el('p', { className: 'hint' }, el('button', { className: 'link', id: 'inkback', textContent: t('Farben wieder automatisch wählen'), onclick: () => change(() => { st.c.mcAuto = true; }) }))); return;
   }
@@ -186,7 +187,7 @@ function select() {
   $('pad').className = 'bg-' + view.bg; blit($('ed'), ri, view.f); $('mesh').style.backgroundSize = `${100 / FW * (st.c.mode === 'multi' ? 2 : 1)}% ${100 / FH}%`; $('pad').style.aspectRatio = `${FW} / ${FH}`;
   { const b = F.boxOf(st.c, curRow(), view.f), q = $('sprbox'); q.hidden = !b; if (b) { Object.assign(q.style, { left: b.x / FW * 100 + '%', top: b.y / FH * 100 + '%', width: b.n * 24 / FW * 100 + '%', height: b.r * 21 / FH * 100 + '%' }); q.className = 'n' + b.n + ' r' + b.r; } }
   const cols = F.outColors(st.c); if (view.ink >= cols.length) view.ink = cols.length - 1; if (mono() && view.ink < 0) view.ink = 1;
-  const inks = []; if (!mono()) inks.push([-1, null, t('Durchsichtig')]); cols.forEach((h, i) => inks.push([i, h, st.c.mode === 'multi' ? F.MC_ROLES[i] : h]));
+  const inks = []; if (!mono()) inks.push([-1, null, t('Durchsichtig')]); cols.forEach((h, i) => inks.push([i, h, st.c.mode === 'multi' ? rolle(i) : h]));
   $('inks').replaceChildren(...inks.map(([i, h, n]) => { const b = el('button', { title: n, className: h ? '' : 'none', onclick: e => { const zwei = e.detail > 1 && i >= 0; view.ink = i; if (view.tool === 'erase' || view.tool === 'pick') view.tool = 'pen'; if (zwei) view.farbe = true; select(); if (zwei) $('inkedit').querySelector('input[type=color]')?.click(); } }); b.setAttribute('aria-label', n); if (h) b.style.background = h; b.setAttribute('aria-pressed', i === view.ink); return b; }));
   inkEdit();
   $('brush').hidden = FW < 32; seg($('brush'), { 1: '1', 2: '2', 3: '3', 4: '4' }, view.brush, k => { view.brush = +k; select(); });
@@ -233,11 +234,11 @@ async function saveFile(file, bytes, type) {
   const a = el('a', { href: URL.createObjectURL(new Blob([bytes], { type: type || 'application/octet-stream' })), download: file }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast(t('Gespeichert') + ': ' + file); }
 const MODEFILE = { bit: '1bit', dither: '1bit-dither', color: '16farben', hires: 'c64-hires', hdither: 'c64-hires-dither', multi: 'c64-multicolor' };
 const guard = fn => async () => { try { await fn(); } catch (e) { toast(t('Fehler') + ': ' + t(e.message || String(e))); } };
-const base = () => `${st.c.sheet === 'fx' ? t('explosionen') : safe(st.name) + (st.c.look !== 'comic' ? '_' + st.c.look : '')}_${F.depthOf(st.c) > 16 ? F.depthOf(st.c) + 'farben' : MODEFILE[st.c.mode]}${F.resOf(st.c) !== 16 ? `_${FW}x${FH}` : F.bigC64(st.c) ? `_${st.c.spr}sprites` + (st.c.mode === 'multi' && st.c.mcDither ? '-dither' : '') : ''}_${st.c.phases}`, SH = () => t('schatten');
+const base = () => `${st.c.sheet === 'fx' ? t('explosionen') : safe(st.name) + (st.c.look !== 'comic' ? '_' + st.c.look : '')}${st.c.sheet === 'gesicht' ? '_' + t('gesicht') : ''}_${F.depthOf(st.c) > 16 ? F.depthOf(st.c) + 'farben' : MODEFILE[st.c.mode] + (st.c.plus ? '-plus' : '')}${F.resOf(st.c) !== 16 ? `_${FW}x${FH}` : F.bigC64(st.c) ? `_${st.c.spr}sprites` + (st.c.mode === 'multi' && st.c.mcDither ? '-dither' : '') : ''}_${st.c.phases}`, SH = () => t('schatten');
 // Uebersicht zum Ansehen: Name links, Phasen oben, Bilder ganzzahlig vergroessert
 async function namedPng() {
   drawSheet(); const n = st.c.phases, z = FW >= 48 ? 2 : FW >= 32 ? 3 : 4, cw = FW * z + 8, ch = FH * z + 8, cv = document.createElement('canvas'), g = cv.getContext('2d'), names = rows.map(r => t(r.name)), font = 'px system-ui, sans-serif';
-  g.font = '600 15' + font; const lw = Math.ceil(Math.max(...names.map(q => g.measureText(q).width))) + 28, title = st.c.sheet === 'fx' ? t('Explosionen') : st.name; g.font = '700 20' + font; const top = 74;
+  g.font = '600 15' + font; const lw = Math.ceil(Math.max(...names.map(q => g.measureText(q).width))) + 28, title = st.c.sheet === 'fx' ? t('Explosionen') : st.name + (st.c.sheet === 'gesicht' ? ', ' + t('Gesichter') : ''); g.font = '700 20' + font; const top = 74;
   cv.width = Math.max(lw + n * cw + 12, Math.ceil(g.measureText(title).width) + 28); cv.height = top + rows.length * ch + 12; g.fillStyle = '#23272f'; g.fillRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false; g.textBaseline = 'middle';
   g.fillStyle = '#fff'; g.font = '700 20' + font; g.fillText(title, 14, 24); g.font = '13' + font; g.fillStyle = '#b8bfca'; g.textAlign = 'center'; for (let f = 0; f < n; f++) g.fillText(f + 1, lw + f * cw + cw / 2, 56); g.textAlign = 'left'; g.fillText(t('Phase'), 14, 56);
   rows.forEach((r, i) => { const y = top + i * ch; g.fillStyle = i % 2 ? '#3a404b' : '#444b57'; g.fillRect(0, y, cv.width, ch); g.fillStyle = '#fff'; g.font = '600 15' + font; g.fillText(names[i], 14, y + ch / 2); for (let f = 0; f < n; f++) { g.fillStyle = '#59616e'; g.fillRect(lw + f * cw + 2, y + 2, cw - 4, ch - 4); g.drawImage(sheetCv, f * FW, i * FH, FW, FH, lw + f * cw + 4, y + 4, FW * z, FH * z); } });
@@ -249,14 +250,14 @@ const make = {
   shadow: async () => [`${base()}_${SH()}.png`, await F.png(F.sheet(st.c, st.edits, true))],
   bin: async () => [base() + '.bin', F.sprites(st.c, st.edits, $('dedupe').checked).front],
   shbin: async () => [`${base()}_${SH()}.bin`, F.sprites(st.c, st.edits, $('dedupe').checked).back],
-  asm: async () => [base() + '.asm', new TextEncoder().encode(F.asm(st.c, st.edits, { name: st.c.sheet === 'fx' ? t('explosionen') : safe(st.name), dedupe: $('dedupe').checked, t, en: q => window.I18N.EN[q] || q }))],
+  asm: async () => [base() + '.asm', new TextEncoder().encode(F.asm(st.c, st.edits, { name: st.c.sheet === 'fx' ? t('explosionen') : safe(st.name) + (st.c.sheet === 'gesicht' ? '_' + t('gesicht') : ''), dedupe: $('dedupe').checked, t, en: q => window.I18N.EN[q] || q }))],
   project: async () => [safe(st.name) + '.spriteforge', new TextEncoder().encode(JSON.stringify({ format: 'sprite-forge', version: 7, ...st }, null, 1))]
 };
 const saveOne = k => guard(async () => saveFile(...await make[k]()))();
 const kinds = () => ['png', 'named', ...(F.hasShadow(st.c) ? ['shadow'] : []), ...(st.c.mode === 'color' || FW > 24 && !F.isC64(st.c) ? [] : ['bin', ...(F.hasShadow(st.c) ? ['shbin'] : []), 'asm']), 'project'];
 const KIND = { png: ['Figur als PNG', 'Nur die Bilder, zum Importieren'], named: ['Figur als PNG mit Namen', 'Zum Ansehen: jede Bewegung beschriftet, Phasen nummeriert'], shadow: ['Schatten als PNG', 'Gleicher Aufbau, komplett gefüllt'], bin: ['Sprites als BIN', '64 Byte je Sprite, Bild für Bild, Teile von links oben nach rechts unten'], shbin: ['Schatten als BIN', 'Gleiche Reihenfolge wie die Figur'], asm: ['ACME-Quelltext (ASM)', 'Lauffähige Vorschau, Tabellen und Sprites, deutsch und englisch kommentiert'], project: ['Projekt', 'Zum späteren Weiterbearbeiten'] };
 function exportUI() {
-  $('files').replaceChildren(...kinds().map(k => el('div', { className: 'file' }, el('div', {}, el('b', { textContent: t(st.c.sheet === 'fx' && k === 'png' ? 'Explosionen als PNG' : st.c.sheet === 'fx' && k === 'named' ? 'Explosionen als PNG mit Namen' : KIND[k][0]) }), el('span', { textContent: t(KIND[k][1]) })), el('button', { textContent: t('Speichern'), ariaLabel: t(KIND[k][0]) + ': ' + t('Speichern'), onclick: () => saveOne(k) }))));
+  $('files').replaceChildren(...kinds().map(k => el('div', { className: 'file' }, el('div', {}, el('b', { textContent: t(st.c.sheet === 'fx' && k === 'png' ? 'Explosionen als PNG' : st.c.sheet === 'fx' && k === 'named' ? 'Explosionen als PNG mit Namen' : st.c.sheet === 'gesicht' && k === 'png' ? 'Gesichter als PNG' : st.c.sheet === 'gesicht' && k === 'named' ? 'Gesichter als PNG mit Namen' : KIND[k][0]) }), el('span', { textContent: t(KIND[k][1]) })), el('button', { textContent: t('Speichern'), ariaLabel: t(KIND[k][0]) + ': ' + t('Speichern'), onclick: () => saveOne(k) }))));
   const c64 = st.c.mode !== 'color' && (FW <= 24 || F.isC64(st.c)); $('c64info').hidden = !c64; if (!c64) return; const s = F.sprites(st.c, st.edits, $('dedupe').checked), mul = s.back ? 2 : 1, kb = s.count * mul / 16;
   $('spritecount').textContent = `${s.count * mul} ${t('Sprites')}, ${kb.toLocaleString(window.I18N.lang, { maximumFractionDigits: 1 })} KB. ` + (kb > 16 ? t('Das ist mehr als eine VIC-Bank (16 KB). Weniger Phasen oder zusammengefasste Bilder helfen.') : '') + (!F.isC64(st.c) ? ' ' + t('Die Figur steht unten mittig im 24x21-Sprite.') : '');
 }
@@ -267,8 +268,8 @@ function clean(d) { // fremde oder alte Dateien auf gueltige Werte bringen
   const hex = h => /^#[0-9a-f]{6}$/i.test(h), D = F.clone(F.DEF), n16 = v => Number.isInteger(v) && v >= 0 && v < 16, n64 = v => Number.isInteger(v) && v >= 0 && v < 64;
   for (const k of F.FIG) if (k !== 'face' && F.OPT[k][c[k]]) D[k] = c[k]; const OLD = { brille: 'brille', sonnenbrille: 'sonnen', augenklappe: 'klappe' }; if (OLD[c.face] && !(d.version >= 3)) D.brille = OLD[c.face]; D.face = F.facesOf(D.kind)[c.face] ? c.face : Object.keys(F.facesOf(D.kind))[0];
   for (const k of F.COLOR_KEYS) if (c.colors && hex(c.colors[k])) D.colors[k] = c.colors[k].toLowerCase();
-  if (F.MODES[c.mode]) D.mode = c.mode; if (F.PALETTES[c.palette]) D.palette = c.palette; D.fixed = { ...D.fixed }; for (const n of F.DEPTHS) if (F.FIXPAL[n].some(p => p.id === c.fixed?.[n])) D.fixed[n] = c.fixed[n]; if (['8', '16'].includes(c.style)) D.style = c.style; if (F.PHASEN.includes(c.phases)) D.phases = c.phases; if (F.RES.includes(c.res)) D.res = c.res; if (F.DEPTHS.includes(c.depth)) D.depth = c.depth; if (['comic', 'real', 'manga'].includes(c.look)) D.look = c.look; if (['ruecken', 'boden'].includes(c.fall)) D.fall = c.fall; if (['figur', 'fx'].includes(c.sheet)) D.sheet = c.sheet; if (F.FXCOLORS[c.fxcolor]) D.fxcolor = c.fxcolor; if (c.fxseed > 0) D.fxseed = c.fxseed >>> 0;
-  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'aim', ...Object.keys(F.GRUPPEN), 'shadow', 'rim', 'fix']) D[k] = !!c[k]; D.blitz = c.blitz !== false; D.kulisse = c.kulisse !== false; for (const h in c.tausch || {}) if (hex(h) && hex(c.tausch[h])) D.tausch[h.toLowerCase()] = c.tausch[h].toLowerCase(); D.schaden = [1, 2].includes(c.schaden) ? c.schaden : 0; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && c.mc.length === 3 && c.mc.every(n16)) D.mc = c.mc;
+  if (F.MODES[c.mode]) D.mode = c.mode; if (F.PALETTES[c.palette]) D.palette = c.palette; D.fixed = { ...D.fixed }; for (const n of F.DEPTHS) if (F.FIXPAL[n].some(p => p.id === c.fixed?.[n])) D.fixed[n] = c.fixed[n]; if (['8', '16'].includes(c.style)) D.style = c.style; if (F.PHASEN.includes(c.phases)) D.phases = c.phases; if (F.RES.includes(c.res)) D.res = c.res; if (F.DEPTHS.includes(c.depth)) D.depth = c.depth; if (['comic', 'real', 'manga'].includes(c.look)) D.look = c.look; if (['ruecken', 'boden'].includes(c.fall)) D.fall = c.fall; if (['figur', 'gesicht', 'fx'].includes(c.sheet)) D.sheet = c.sheet; if (F.FXCOLORS[c.fxcolor]) D.fxcolor = c.fxcolor; if (c.fxseed > 0) D.fxseed = c.fxseed >>> 0;
+  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'aim', ...Object.keys(F.GRUPPEN), 'shadow', 'rim', 'fix']) D[k] = !!c[k]; D.blitz = c.blitz !== false; D.kulisse = c.kulisse !== false; D.plus = !!c.plus && D.mode === 'multi'; D.plusRand = c.plusRand !== false; for (const h in c.tausch || {}) if (hex(h) && hex(c.tausch[h])) D.tausch[h.toLowerCase()] = c.tausch[h].toLowerCase(); D.schaden = [1, 2].includes(c.schaden) ? c.schaden : 0; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && [3, 4].includes(c.mc.length) && c.mc.every(n16)) D.mc = c.mc;
   for (const k of F.COLOR_KEYS) if (c.mcMap && [0, 1, 2].includes(c.mcMap[k])) D.mcMap[k] = c.mcMap[k];
   const old = !(d.version >= 2);
   for (const k0 in d.edits || {}) { let k = k0; if (old) { if (/^(hires|multi)\//.test(k) || k.includes('/climbD/')) continue; k = k.replace('/climbU/', '/climb/'); } const e = {}; for (const i in d.edits[k0]) if (+i >= 0 && +i < 4096 && (n64(d.edits[k0][i]) || d.edits[k0][i] === -1)) e[i] = d.edits[k0][i]; o.edits[k] = e; }
@@ -308,14 +309,14 @@ addEventListener('keydown', e => {
 
 const TEAMNAMEN = () => F.TEAM.map(t).join(', ');
 function refresh() {
-  const c = st.c; seg($('modes'), UIMODES, c.mode + (F.depthOf(c) > 16 ? F.depthOf(c) : ''), setMode);   const fx = c.sheet === 'fx'; document.body.classList.toggle('fx', fx); seg($('sheets'), { figur: 'Figuren', fx: 'Explosionen' }, c.sheet, k => change(() => { st.c.sheet = k; view.open = null; $('stage').scrollTop = 0; $('left').scrollTop = 0; })); seg($('looks'), { comic: 'Comic', real: 'Real', manga: 'Manga' }, c.look, setLook);
+  const c = st.c; seg($('modes'), UIMODES, c.plus ? 'plus' : c.mode + (F.depthOf(c) > 16 ? F.depthOf(c) : ''), setMode);   const fx = c.sheet === 'fx'; document.body.classList.toggle('fx', fx); document.body.classList.toggle('gesicht', c.sheet === 'gesicht'); seg($('sheets'), { figur: 'Figuren', gesicht: 'Gesichter', fx: 'Explosionen' }, c.sheet, k => change(() => { st.c.sheet = k; view.open = null; $('stage').scrollTop = 0; $('left').scrollTop = 0; })); seg($('looks'), { comic: 'Comic', real: 'Real', manga: 'Manga' }, c.look, setLook);
   $('fxcolor').replaceChildren(...Object.keys(F.FXCOLORS).map(k => el('option', { value: k, textContent: t(F.FXCOLORS[k]) }))); $('fxcolor').value = c.fxcolor;
   $('res').hidden = F.isC64(c); seg($('res'), { 8: '8', 16: '16', 32: '32', 48: '48', 64: '64' }, c.res, k => change(() => { c.res = +k; }));
   $('spr').hidden = !F.isC64(c); seg($('spr'), { 1: '1 Sprite', 2: '2 Sprites', 4: 'bis 4 Sprites' }, c.spr, k => change(() => { c.spr = +k; })); $('mcdlab').hidden = !(c.mode === 'multi' && F.bigC64(c)); $('mcdither').checked = c.mcDither;
   seg($('phases'), { 2: 2, 3: '3 (1-2-3-2)', 4: 4, 8: 8 }, c.phases, k => change(() => { c.phases = +k; })); seg($('bgs'), BGS, view.bg, k => { view.bg = k; refresh(); });
   groupList(); playText(); $('seed').value = st.seed; $('group').value = st.group; $('name').value = st.name; $('speed').value = view.speed; $('undo').disabled = !hist.length; $('redo').disabled = !fut.length;
   const x = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('aria-label');
-  drawSheet(); grid(); figure(); moves(); colorsUI(); thumbs(); teamUI(); select(); autosave(); info('zufall', `Seed ${st.seed}`); info('farben', c.mode === 'color' ? c.fix ? F.fixedPal(c).name : t(F.PALETTES[c.palette].name) : t(F.MODES[c.mode])); info('team', TEAMNAMEN());
+  drawSheet(); grid(); figure(); moves(); colorsUI(); thumbs(); teamUI(); select(); autosave(); info('zufall', `Seed ${st.seed}`); info('farben', c.mode === 'color' ? c.fix ? F.fixedPal(c).name : t(F.PALETTES[c.palette].name) : t(F.MODES[c.mode]) + (c.plus ? '+' : '')); info('team', TEAMNAMEN());
   if (x && !document.activeElement?.getAttribute('aria-label')) { const f = [...document.querySelectorAll('[aria-label]')].find(q => q.getAttribute('aria-label') === x); if (f) f.focus({ preventScroll: true }); }
 }
 

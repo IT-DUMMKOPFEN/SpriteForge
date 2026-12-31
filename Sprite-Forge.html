@@ -145,6 +145,7 @@ body.fx #looks,body.fx #setup .check,body.fx .bar .line:first-child{display:none
 #team .four{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
 #team .four button{padding:4px 1px;height:auto;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;line-height:1.15;white-space:normal;background:var(--cell);overflow-wrap:anywhere;hyphens:auto}
 #team canvas{width:56px;height:auto}
+body:not(.gesicht) #gspanel,body.gesicht #s_bewegungen{display:none}
 body.fx .fold,body.fx .sec:not(#s_farben){display:none}
 
 #inkedit{margin-bottom:10px}#inkedit:empty{display:none}
@@ -184,6 +185,7 @@ body.fx .fold,body.fx .sec:not(#s_farben){display:none}
       <div class="opt" style="margin-top:9px"><span>Farbe</span><select id="fxcolor" aria-label="Farbe der Explosionen"></select></div>
       <p class="hint">22 Effekte mit 2, 3, 4 oder 8 Phasen. Jedes Würfeln verteilt Funken, Rauch und Trümmer neu.</p>
     </section>
+    <section id="gspanel"><h2>Gesichter</h2><p class="hint">Die aktuelle Figur aus fünf Blickrichtungen und in sieben Stimmungen, zum Beispiel für Dialoge.</p></section>
     <div class="fold"><button class="link" id="foldall">Alle aufklappen</button><button class="link" id="foldnone">Alle zuklappen</button></div>
     <details class="sec" id="s_zufall"><summary><b>Zufall</b><em></em></summary>
       <div class="dice">
@@ -256,6 +258,8 @@ body.fx .fold,body.fx .sec:not(#s_farben){display:none}
     <p><b>Mischwesen</b>: Mit „Kopf“ und „Unterkörper“ setzt du Figuren neu zusammen, zum Beispiel Stierkopf mit Hufbeinen oder Mensch auf Pferdekörper. 39 Köpfe und 11 Unterkörper passen zu jeder menschenähnlichen Art. Die Farbe des Unterkörpers ist „Unterteil“. Beim Würfeln gibt es dafür die Gruppe „Mischwesen“.</p>
     <h3>Kampf und Explosionen</h3>
     <p>Mit „Kampf“ kommen 15 Bewegungen für Karate- und Prügelspiele dazu. Oben links wechselst du zu den Explosionen, sie nutzen dieselben Farbmodi, Größen und Exporte.</p>
+    <h3>Gesichter</h3>
+    <p>Oben links wechselst du zu den Gesichtern der aktuellen Figur, zum Beispiel für Dialoge. Es gibt fünf Blickrichtungen (von vorn, vorn links, vorn rechts, links, rechts) und sieben Stimmungen: ruhig mit Blinzeln, reden, lachen, wütend, traurig, erschrocken und Schmerz. Frisur, Hut, Brille, Bart, Kleidung und Tierköpfe kommen von der Figur. Farbmodi, Größen, Phasen, Editor und Exporte sind dieselben. Arten ohne Kopf, etwa Ufos und Geschütze, zeigen sich ganz.</p>
     <h3>Farbmodi</h3>
     <ul>
       <li><b>1-Bit</b> und <b>1-Bit Dithering</b>: weiß auf schwarz</li>
@@ -264,6 +268,7 @@ body.fx .fold,body.fx .sec:not(#s_farben){display:none}
       <li><b>32 Farben</b> und <b>64 Farben</b>: feinere Schattierung mit bis zu 7 oder 13 Tönen je Teil. Paletten: passend zur Figur, Amiga (64 als Extra Halfbrite), NES (nur bei 64) oder eigene</li>
       <li><b>C64 Hires</b> und <b>C64 Hires Dithering</b>: eine Farbe, Figur 20x20 in einem Sprite oder 42 Pixel hoch aus mehreren</li>
       <li><b>C64 Multicolor</b>: drei Farben, jeder Bildpunkt ist zwei Pixel breit, Größen wie bei Hires</li>
+      <li><b>C64 Multicolor+</b>: wie von Hand gesetzt, mit dunklen Trennlinien und klaren Gesichtern. Aus 2 oder 4 Sprites haben die oberen und die unteren Sprites je eine eigene Spritefarbe, dazu die zwei gemeinsamen Farben. Den dunklen Umriss schaltest du unter „Farben“ ein und aus.</li>
     </ul>
     <h3>Größe</h3>
     <p>1-Bit, 1-Bit Dithering und 16, 32 oder 64 Farben gibt es in 8x8, 16x16, 32x32, 48x48 und 64x64 Pixel. Große Figuren haben mehr Details und eine feinere Schattierung. In den C64-Modi wählst du, aus wie vielen Sprites die Figur besteht:</p>
@@ -313,6 +318,8 @@ body.fx .fold,body.fx .sec:not(#s_farben){display:none}
     <p><b>Hybrids</b>: “Head” and “Lower body” let you rebuild characters, for example a bull head with hooves or a human on a horse body. 39 heads and 11 lower bodies fit every humanoid kind. The lower body uses the “Bottom” color. The random group “Hybrids” rolls them.</p>
     <h3>Combat and explosions</h3>
     <p>“Combat” adds 15 animations for karate and brawler games. Switch to explosions at the top left, they use the same color modes, sizes and exports.</p>
+    <h3>Faces</h3>
+    <p>Switch to the faces of the current character at the top left, for example for dialogs. There are five view directions (front, front left, front right, left, right) and seven moods: calm with blinking, talking, laughing, angry, sad, startled and pain. Hair, hat, glasses, beard, clothes and animal heads come from the character. Color modes, sizes, phases, editor and exports are the same. Kinds without a head, such as UFOs and turrets, are shown whole.</p>
     <h3>Color modes</h3>
     <ul>
       <li><b>1-bit</b> and <b>1-bit dithering</b>: white on black</li>
@@ -321,6 +328,7 @@ body.fx .fold,body.fx .sec:not(#s_farben){display:none}
       <li><b>32 colors</b> and <b>64 colors</b>: finer shading with up to 7 or 13 tones per part. Palettes: match character, Amiga (64 as Extra Halfbrite), NES (64 only) or your own</li>
       <li><b>C64 hires</b> and <b>C64 hires dithering</b>: one color, 20x20 character in one sprite or 42 pixels tall from several</li>
       <li><b>C64 multicolor</b>: three colors, every dot is two pixels wide, same sizes as hires</li>
+      <li><b>C64 Multicolor+</b>: drawn like by hand, with dark dividing lines and clear faces. With 2 or 4 sprites the upper and the lower sprites each have their own sprite color, plus the two shared colors. Turn the dark outline on and off under “Colors”.</li>
     </ul>
     <h3>Size</h3>
     <p>1-bit, 1-bit dithering and 16, 32 or 64 colors come in 8x8, 16x16, 32x32, 48x48 and 64x64 pixels. Large characters have more detail and finer shading. In the C64 modes you choose how many sprites make up the character:</p>
@@ -669,6 +677,59 @@ festhalten=lock
 ändern=change
 Farbe der Figur, Hintergrund durchsichtig:=Character color, transparent background:
 MC1 (dunkel)=MC1 (dark)
+Spritefarbe oben=Upper sprite color
+Spritefarbe unten=Lower sprite color
+Sprite oben=Upper sprite
+Sprite unten=Lower sprite
+Dunkler Umriss=Dark outline
+C64 Multicolor+=C64 Multicolor+
+Gesichter=Faces
+Ruhig=Calm
+Reden=Talking
+Lachen=Laughing
+Wütend=Angry
+Traurig=Sad
+Erschrocken=Startled
+Schmerz=Pain
+gesicht=face
+Gesichter als PNG=Faces as PNG
+Gesichter als PNG mit Namen=Faces as PNG with names
+Die aktuelle Figur aus fünf Blickrichtungen und in sieben Stimmungen, zum Beispiel für Dialoge.=The current character from five view directions and in seven moods, for example for dialogs.
+Ruhig: von vorn=Calm: front
+Ruhig: vorn links=Calm: front left
+Ruhig: vorn rechts=Calm: front right
+Ruhig: links=Calm: left
+Ruhig: rechts=Calm: right
+Reden: von vorn=Talking: front
+Reden: vorn links=Talking: front left
+Reden: vorn rechts=Talking: front right
+Reden: links=Talking: left
+Reden: rechts=Talking: right
+Lachen: von vorn=Laughing: front
+Lachen: vorn links=Laughing: front left
+Lachen: vorn rechts=Laughing: front right
+Lachen: links=Laughing: left
+Lachen: rechts=Laughing: right
+Wütend: von vorn=Angry: front
+Wütend: vorn links=Angry: front left
+Wütend: vorn rechts=Angry: front right
+Wütend: links=Angry: left
+Wütend: rechts=Angry: right
+Traurig: von vorn=Sad: front
+Traurig: vorn links=Sad: front left
+Traurig: vorn rechts=Sad: front right
+Traurig: links=Sad: left
+Traurig: rechts=Sad: right
+Erschrocken: von vorn=Startled: front
+Erschrocken: vorn links=Startled: front left
+Erschrocken: vorn rechts=Startled: front right
+Erschrocken: links=Startled: left
+Erschrocken: rechts=Startled: right
+Schmerz: von vorn=Pain: front
+Schmerz: vorn links=Pain: front left
+Schmerz: vorn rechts=Pain: front right
+Schmerz: links=Pain: left
+Schmerz: rechts=Pain: right
 Spritefarbe=Sprite color
 MC2 (hell)=MC2 (light)
 Farben automatisch aus der Figur=Take colors from the character
@@ -1523,7 +1584,10 @@ function passt(c, base) {
 }
 const FX = { feuerball: 'Feuerball', gross: 'Große Explosion', boden: 'Boden-Explosion', pilz: 'Pilzwolke', kette: 'Kettenexplosion', flamme: 'Flammensäule', muendung: 'Mündungsfeuer', funken: 'Funkenregen', treffer: 'Treffer-Stern', truemmer: 'Trümmer', rauch: 'Rauchwolke', staub: 'Staubwolke', welle: 'Druckwelle', plasma: 'Plasma-Explosion', blitz: 'Blitzschlag', eis: 'Eis-Splitter', gift: 'Giftwolke', wasser: 'Wasserfontäne', magie: 'Magie-Funkeln', sog: 'Schwarzes Loch', konfetti: 'Konfetti', pixel: 'Pixel-Zerfall' };
 const FXROWS = Object.keys(FX).map(k => ({ id: 'fx_' + k, base: 'fx_' + k, dir: '', fx: k, name: FX[k] })); for (const k in FX) BASE['fx_' + k] = { name: FX[k], p: { 2: [1, 4], 3: [1, 3, 6], 4: [0, 2, 4, 6] }, fps: 1, once: true, vor: true };
-const rowsFor = c => c.sheet === 'fx' ? FXROWS : ROWS.filter(r => (!r.extra || c.extras) && (!r.obj || c.objects) && (!r.fight || c.fight) && (!r.aim || c.aim) && (!r.neu || c[r.neu]) && passt(c, r.base));
+const rowsFor = c => c.sheet === 'fx' ? FXROWS : c.sheet === 'gesicht' ? GSROWS : ROWS.filter(r => (!r.extra || c.extras) && (!r.obj || c.objects) && (!r.fight || c.fight) && (!r.aim || c.aim) && (!r.neu || c[r.neu]) && passt(c, r.base));
+// Gesichter: fuenf Blickrichtungen mal sieben Stimmungen, gezeichnet in gesicht.js
+const STIMMUNG = { ruhe: ['Ruhig', { 2: [0, 5], 3: [0, 3, 5], 4: [0, 2, 4, 5] }, .35], reden: ['Reden', { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] }, .8], lachen: ['Lachen', { 2: [0, 1], 3: [0, 1, 3], 4: [0, 1, 2, 3] }, .7], wut: ['Wütend', { 2: [0, 3], 3: [0, 1, 3], 4: [0, 1, 2, 3] }, .8], trauer: ['Traurig', { 2: [0, 5], 3: [0, 3, 5], 4: [0, 2, 4, 6] }, .4], schreck: ['Erschrocken', { 2: [0, 3], 3: [0, 2, 3], 4: [0, 2, 3, 4] }, .7], schmerz: ['Schmerz', { 2: [0, 2], 3: [0, 2, 5], 4: [0, 2, 4, 5] }, .7] };
+const GSROWS = []; for (const s in STIMMUNG) { const [name, p, fps] = STIMMUNG[s]; for (const r of ['v', 'h', 's']) BASE[`g${r}_${s}`] = { name, p, fps, gs: s, vor: false }; for (const [r, d, t] of [['v', '', 'von vorn'], ['h', 'L', 'vorn links'], ['h', 'R', 'vorn rechts'], ['s', 'L', 'links'], ['s', 'R', 'rechts']]) GSROWS.push({ id: `g${r}_${s}${d}`, base: `g${r}_${s}`, dir: d, gs: s, name: `${name}: ${t}` }); }
 const phasesOf = (base, n) => n === 8 ? PICK[8] : BASE[base].p[n];
 // Reihenfolge beim Abspielen, bei drei Phasen wird Bild 2 zweimal gezeigt
 const PHASEN = [2, 3, 4, 8], playOf = (base, n) => n === 3 && !BASE[base].vor ? [0, 1, 2, 1] : Array.from({ length: n }, (_, i) => i);
@@ -2611,7 +2675,8 @@ function mcSlots(c) { // Material -> 0 (MC1, dunkel), 1 (Spritefarbe), 2 (MC2, h
   return s;
 }
 function mcColors(c) {
-  if (!c.mcAuto) return c.mc;
+  if (c.plus && c.mode === 'multi' && c.sheet !== 'fx' && api.PLUS) return api.PLUS.palette(c);
+  if (!c.mcAuto) return c.mc.slice(0, 3);
   if (c.sheet === 'fx') return { original: [2, 8, 7], feuer: [2, 8, 7], plasma: [6, 14, 3], gift: [11, 5, 13], magie: [4, 10, 1], eis: [14, 3, 1], rauch: [11, 12, 15] }[c.fxcolor] || [2, 8, 7];
   const s = mcSlots(c), used = [], pick = (m) => { const i = match(c.colors[COLOR_KEYS[m - 1]], c64, (q, j) => j !== 0 && !used.includes(j), m === M.SKIN); used.push(i); return i; };
   const main = isCreature(c.kind) || s[1] === 1 ? (c.kind === 'pilz' ? 6 : 1) : 3, light = s[1] === 2 ? 1 : isCreature(c.kind) ? 7 : c.top === 'frei' ? 7 : 3;
@@ -2796,18 +2861,19 @@ function finish(o, c) {
 const editClass = c => c.mode;
 // Kleine Tiere und Monster im Comic-Stil: Punkt fuer Punkt gesetzt, in 16 x 16 besser lesbar als verkleinert
 const byHand = c => c.look === 'comic' && !c.schaden && isCreature(c.kind) && !NEU.includes(c.kind) && (isC64(c) && !bigC64(c) || !isC64(c) && resOf(c) === 16);
-const editKey = (c, rowId, f) => [(c.sheet !== 'fx' && !byHand(c) ? c.look + (c.look === 'comic' ? '2-' : '-') : '') + c.mode + (depthOf(c) > 16 ? depthOf(c) : '') + (resOf(c) !== 16 ? '@' + resOf(c) : bigC64(c) ? '@' + c.spr + 's' : ''), c.phases, rowId, f].join('/');
+const editKey = (c, rowId, f) => [(c.sheet !== 'fx' && (!byHand(c) || c.sheet === 'gesicht') ? c.look + (c.look === 'comic' ? '2-' : '-') : '') + c.mode + (c.plus && c.mode === 'multi' ? '+' : '') + (depthOf(c) > 16 ? depthOf(c) : '') + (resOf(c) !== 16 ? '@' + resOf(c) : bigC64(c) ? '@' + c.spr + 's' : ''), c.phases, rowId, f].join('/');
 // Bild im Ausgabefeld (16 x 16 oder 24 x 21), Handarbeit liegt in Feldkoordinaten
 let REAL = null, FXD = null; // realer Stil und Explosionen haengen sich hier ein
 let memo = new Map(), memoKey = ''; // gezeichnete Frames der aktuellen Figur, damit Malen und Vorschau fluessig bleiben
 const flipped = (row, i8) => !!(BASE[row.base].flip && BASE[row.base].flip.includes(i8));
 function plain(c, row, f) {
-  c = dress(c); if (resOf(c) === 8 && c.outline && !isC64(c)) c = { ...c, outline: false }; // in 8x8 waere der Rand halb so gross wie die Figur
+  c = dress(c); if (c.plus && c.mode !== 'multi') c = { ...c, plus: false }; if (resOf(c) === 8 && c.outline && !isC64(c)) c = { ...c, outline: false }; // in 8x8 waere der Rand halb so gross wie die Figur
   const k = JSON.stringify(c); if (k !== memoKey) { memoKey = k; memo = new Map(); } const id = row.id + f; if (memo.has(id)) return memo.get(id);
   if (row.dir === 'L') { // Blick nach links ist das gespiegelte Bild der rechten Reihe
     const q = plain(c, { ...row, id: row.base + 'R', dir: 'R' }, f), { w, h } = q.F, out = q.out.slice(), mask = q.mask.slice(); for (const z of [out, mask]) for (let y = 0; y < h; y++) z.subarray(y * w, y * w + w).reverse(); const r = { out, mask, F: q.F }; if (q.box) r.box = { ...q.box, x: w - q.box.x - q.box.n * 24 }; memo.set(id, r); return r;
   }
-  setSize(c); const N = resOf(c), F = field(c), n = F.w * F.h, i8 = phasesOf(row.base, c.phases)[f], real = REAL && !byHand(c) && !row.fx && !BASE[row.base].obj; let px, mk, W = S, b = null;
+  setSize(c); const N = resOf(c), F = field(c), n = F.w * F.h, i8 = phasesOf(row.base, c.phases)[f], real = REAL && (!byHand(c) || row.gs) && !row.fx && !BASE[row.base].obj; let px, mk, W = S, b = null;
+  if (c.plus && c.mode === 'multi' && !bigC64(c) && !row.fx && !BASE[row.base].obj) { const r = plusBild(c, row, i8, null); memo.set(id, r); return r; }
   if (bigC64(c)) { const r = plainBig(c, row, i8, real); memo.set(id, r); return r; }
   if (row.fx) { W = isC64(c) ? 20 : N; ({ px, mk } = FXD(c, row.fx, i8, W)); }
   else if (real) { W = isC64(c) ? 20 : N; const o = REAL(c, row.base, i8, W); o.real = true; if (isC64(c) || c.mode !== 'color' && N === 16) { S = W; b = new Buf(); b.m.set(o.m); b.p.set(o.p); b.f.set(o.f); px = render(c, b); mk = new Int8Array(W * W); for (let i = 0; i < W * W; i++) mk[i] = b.m[i] ? 1 : 0; } else ({ px, mk } = finish(o, c)); }
@@ -2825,7 +2891,7 @@ function plain(c, row, f) {
 const bounds = (o, fx) => { const N = o.N, b = [N, N, -1, -1]; let t = 0, n = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (!o.m[i] || fx && o.p[i] === P.FX) continue; if (x < b[0]) b[0] = x; if (x > b[2]) b[2] = x; if (y < b[1]) b[1] = y; if (y > b[3]) b[3] = y; if (o.p[i] === P.TORSO || o.p[i] === P.HEAD) { t += x; n++; } } return { b, t, n }; };
 const unite = l => { const r = { b: [99, 99, -1, -1], t: 0, n: 0 }; for (const q of l) { r.b[0] = Math.min(r.b[0], q.b[0]); r.b[1] = Math.min(r.b[1], q.b[1]); r.b[2] = Math.max(r.b[2], q.b[2]); r.b[3] = Math.max(r.b[3], q.b[3]); r.t += q.t; r.n += q.n; } return r; };
 function layout(c, u) { // u: Umriss in Punkten -> Kasten und, wenn noetig, neue Spalten und Zeilen
-  const [x0, y0, x1, y1] = u.b, w = x1 - x0 + 1, h = y1 - y0 + 1, ev = v => Math.max(0, Math.min(24, Math.floor(v / 2) * 2)), one = (a, z) => ev(a + 3) + 24 >= z + 4, cr = isCreature(c.kind), mid = u.n ? u.t / u.n + .5 : (x0 + x1 + 1) / 2;
+  const pr = c.plus && c.mode === 'multi' && c.plusRand !== false ? 2 : 0, [x0, y0, x1, y1] = [u.b[0] - pr, u.b[1], u.b[2] + pr, u.b[3]], w = x1 - x0 + 1, h = y1 - y0 + 1, ev = v => Math.max(0, Math.min(24, Math.floor(v / 2) * 2)), one = (a, z) => ev(a + 3) + 24 >= z + 4, cr = isCreature(c.kind), mid = u.n ? u.t / u.n + .5 : (x0 + x1 + 1) / 2;
   const line = f => Float64Array.from({ length: GN }, (_, i) => f(i + .5) * 64 / GN);
   // Zielbreite: die Figur darf das Sprite fuellen, Multicolor braucht etwas mehr Breite als Hires
   const B0 = cr ? c.spr === 4 ? 1.1 : 1 : c.mode === 'multi' ? 1.18 : 1.05, wide = (f, dx = 0) => ({ xm: f === 1 ? null : line(x => mid + (x - mid) / f), a: mid - (mid - x0) * f, z: mid + (x1 + 1 - mid) * f - 1 });
@@ -2844,7 +2910,8 @@ const lay = new Map(); let layKey = '';
 function boxesOf(c, row, real) { // je Phase 0 bis 7 ein Kasten; nur "Sterben" darf mitten in der Bewegung kippen
   const k = memoKey; if (k !== layKey) { layKey = k; lay.clear(); } const id = row.base || row.id; if (lay.has(id)) return lay.get(id);
   const out = {}, ph = [...new Set(phasesOf(row.base, c.phases))];
-  if (row.fx) { const b = c.spr === 4 ? { x: 0, y: 0, n: 2, r: 2 } : { x: 12, y: 21, n: 1, r: 1 }; ph.forEach(i => out[i] = b); }
+  if (row.gs) { const b = c.spr === 4 ? { x: 0, y: 0, n: 2, r: 2 } : { x: 12, y: 0, n: 1, r: 2 }; ph.forEach(i => out[i] = b); }
+  else if (row.fx) { const b = c.spr === 4 ? { x: 0, y: 0, n: 2, r: 2 } : { x: 12, y: 21, n: 1, r: 1 }; ph.forEach(i => out[i] = b); }
   else { let each = ph.map(i => bounds(label(c, row, i, real), c.spr === 2 && !BASE[row.base].obj)), all = unite(each), e = 0;
     // Zu breit fuer ein Sprite: erst die Haltung enger zeichnen (Arm angewinkelt, Waffe kuerzer, kleinerer Schritt), dann erst stauchen
     if (c.spr === 2 && real && !isCreature(c.kind) && row.base !== 'die') for (const t of [.5, 1]) { if (all.b[2] - all.b[0] < 21 || all.b[3] - all.b[1] < 28) break; e = t; each = ph.map(i => bounds(label(c, row, i, real, { e }), true)); all = unite(each); } if (c.spr === 2 && row.base === 'die') ph.forEach((i, n) => out[i] = layout(c, each[n])); else if (BASE[row.base].obj && all.b[2] - all.b[0] < 23 && all.b[3] - all.b[1] < 21) { const b = { x: Math.max(0, Math.min(24, Math.round((all.b[0] + all.b[2] + 7) / 4 - 6) * 2)), y: Math.max(0, Math.min(21, Math.round((all.b[1] + all.b[3] + 1) / 2 - 10.5))), n: 1, r: 1 }; ph.forEach(i => out[i] = b); } else { const b = layout(c, all); b.e = e; ph.forEach(i => out[i] = b); } }
@@ -2854,7 +2921,19 @@ function label(c, row, i8, real, map) { // Material, Teil und Licht je Punkt, 42
   if (real) { const o = REAL(c, row.base, i8, GN, map); o.real = true; return o; }
   setSize(c); const f = phasesOf(row.base, c.phases).indexOf(i8), o = enlarge(frameBuf(c, { ...row, dir: 'R' }, f), GN, 0); detail(o, { ...o, m: new Uint8Array(S * S), p: new Uint8Array(S * S) }, c, row); lightUp(o, c, row); return o;
 }
+// Multicolor+: Doppelpunkte aus plus.js ins Feld setzen, jedes Sprite behaelt eine der beiden Spritefarben
+function plusBild(c, row, i8, box) {
+  const Fd = field(c), big = bigC64(c), z = api.PLUS.zeichne(c, row.base, i8, box, big), n = Fd.w * Fd.h, out = new Int8Array(n).fill(-1), mask = new Uint8Array(n), b = box ? { x: box.x, y: box.y, n: box.n, r: box.r } : null;
+  for (let y = 0; y < z.H; y++) for (let x = 0; x < z.W; x++) { const v = z.out[y * z.W + x], X = x * 2; if (v < 0 || b && (X < b.x || X >= b.x + b.n * 24 || y < b.y || y >= b.y + b.r * 21)) continue; const i = y * Fd.w + X; out[i] = out[i + 1] = v; mask[i] = mask[i + 1] = 1; }
+  eineFarbe(out, Fd, b); if (flipped(row, i8)) { if (b) b.x = Fd.w - b.x - b.n * 24; for (const q of [out, mask]) for (let y = 0; y < Fd.h; y++) q.subarray(y * Fd.w, y * Fd.w + Fd.w).reverse(); }
+  const r = { out, mask, F: Fd }; if (b) r.box = b; return r;
+}
+const BLOCK1 = { x: 0, y: 0, n: 1, r: 1 };
+function eineFarbe(out, Fd, box) { // obere Sprites zeigen Farbe 1, untere Farbe 3
+  const b = box || BLOCK1, wahl = []; for (let k = 0; k < b.n * b.r; k++) { const x0 = b.x + k % b.n * 24, y0 = b.y + (k / b.n | 0) * 21; const s = b.r === 2 ? k >= b.n ? 3 : 1 : 1; wahl.push(s); for (let y = y0; y < y0 + 21; y++) for (let x = x0; x < x0 + 24; x++) { const i = y * Fd.w + x; if (out[i] === 1 || out[i] === 3) out[i] = s; } } return wahl;
+}
 function plainBig(c, row, i8, real) {
+  if (c.plus && c.mode === 'multi' && !row.fx && !BASE[row.base].obj) return plusBild(c, row, i8, boxesOf(c, row, real)[i8]);
   const F = field(c), n = F.w * F.h, box = boxesOf(c, row, real)[i8], out = new Int8Array(n).fill(-1), mask = new Uint8Array(n); let px, mk, W = GN, dx = F.ox, dy = 0;
   if (row.fx) { if (c.spr === 2) { W = 20; dx = 14; dy = 22; } ({ px, mk } = FXD(c, row.fx, i8, W)); if (c.mode === 'multi' && c.spr === 4) { const q = px.slice(), g = mk.slice(); for (let y = 0; y < W; y++) for (let x = -1; x < W; x += 2) { const i = y * W, v = x < 0 ? q[i] : q[i + x]; for (const X of [x, x + 1]) if (X >= 0 && X < W) { px[i + X] = v; mk[i + X] = x < 0 ? g[i] : g[i + x]; } } } }
   else { const o = label(c, row, i8, real, box.xm || box.ym || box.e ? box : null); if (c.mode === 'multi') px = multiBig(o, c); else { px = finish(o, { ...c, mode: c.mode === 'hires' ? 'bit' : 'dither' }).px.map(v => v ? 0 : -1); } mk = o.m; }
@@ -2892,7 +2971,7 @@ function raw(c, row, f, edits) {
   const q0 = plain(c, row, f), F = q0.F, n = F.w * F.h, out = q0.out.slice(), mask = q0.mask.slice();
   const e = edits && edits[editKey(c, row.id, f)], on = isMono(c) ? 1 : 0;
   const B = q0.box, free = i => !B || i % F.w >= B.x && i % F.w < B.x + B.n * 24 && (i / F.w | 0) >= B.y && (i / F.w | 0) < B.y + B.r * 21; // ausserhalb der Sprites laesst sich nichts malen
-  if (e) { const q = outColors(c).length; for (const i in e) if (+i < n && free(+i)) { out[i] = Math.min(e[i], q - 1); mask[i] = out[i] === on ? 1 : 0; } }
+  if (e) { const q = outColors(c).length; for (const i in e) if (+i < n && free(+i)) { out[i] = Math.min(e[i], q - 1); mask[i] = out[i] === on ? 1 : 0; } if (c.plus && c.mode === 'multi') eineFarbe(out, F, B); }
   return { out, mask, F };
 }
 function frame(c, row, f, edits) { const { out } = raw(c, row, f, edits); if (isMono(c) && c.shadow) for (let i = 0; i < out.length; i++) if (!out[i]) out[i] = -1; return out; }
@@ -2917,7 +2996,7 @@ function sheet(c, edits, shade) {
 // Byte 64: Bit 7 = Multicolor, Bits 0-3 = Farbe (wie SpritePad)
 function spriteBytes(c, px, col) {
   const o = new Uint8Array(64), F = field(c), dx = isC64(c) ? 0 : 24 - F.w >> 1, dy = 21 - F.h, multi = c.mode === 'multi', on = v => v >= 0 && !(isMono(c) && v === 0);
-  for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x += multi ? 2 : 1) { const v = px[y * F.w + x], X = x + dx, i = (y + dy) * 3 + (X >> 3); if (multi) { if (v >= 0) o[i] |= v + 1 << 6 - (X & 7); } else if (on(v)) o[i] |= 128 >> (X & 7); }
+  for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x += multi ? 2 : 1) { const v = px[y * F.w + x], X = x + dx, i = (y + dy) * 3 + (X >> 3); if (multi) { if (v >= 0) o[i] |= (v === 3 ? 1 : v) + 1 << 6 - (X & 7); } else if (on(v)) o[i] |= 128 >> (X & 7); }
   o[63] = (multi ? 128 : 0) | col; return o;
 }
 // Ein Bild besteht aus 1, 2 oder 4 Sprites. table[..].parts[k][f] = Spritenummer von Teil k in Phase f, gelesen von links nach rechts, dann von oben nach unten
@@ -2926,20 +3005,21 @@ function cut(px, F, b, k) { // ein 24 x 21 grosses Stueck aus dem Feld
   const o = new Int8Array(504).fill(-1), x0 = b.x + k % b.n * 24, y0 = b.y + (k / b.n | 0) * 21; for (let y = 0; y < 21; y++) for (let x = 0; x < 24; x++) if (x0 + x < F.w && y0 + y < F.h) o[y * 24 + x] = px[(y0 + y) * F.w + x0 + x]; return o;
 }
 function sprites(c, edits, dedupe) {
+  const zwei = c.plus && c.mode === 'multi' && bigC64(c) && c.sheet !== 'fx' ? mcColors(c)[3] : 0;
   const main = c.mode === 'multi' ? mcColors(c)[1] : isC64(c) ? c.hiresColor : 1, sc = isC64(c) ? c.shadowColor : 0, front = [], back = [], use = [], seen = new Map(), sh = hasShadow(c), big = bigC64(c), F = field(c), one = { ...c, spr: 1 }; let total = 0;
   const table = rowsFor(c).map(r => {
     const boxes = [], parts = [];
     for (let f = 0; f < c.phases; f++) {
       const p = frame(c, r, f, edits), q = sh ? shadow(c, r, f, edits) : null, b = big ? plain(c, r, f).box : { x: 0, y: 0, n: 1, r: 1 }; boxes.push(b);
       for (let k = 0; k < b.n * b.r; k++) {
-        total++; const get = z => big ? cut(z, F, b, k) : z, a = spriteBytes(one, get(p), main), z = sh ? spriteBytes({ ...one, mode: isC64(c) ? 'hires' : 'bit' }, isC64(c) ? get(q) : q.map(v => v + 1), sc) : null, key = a.join() + (z ? z.join() : ''), l = parts[k] || (parts[k] = []);
+        total++; const get = z => big ? cut(z, F, b, k) : z, a = spriteBytes(one, get(p), zwei && b.r === 2 && k >= b.n ? zwei : main), z = sh ? spriteBytes({ ...one, mode: isC64(c) ? 'hires' : 'bit' }, isC64(c) ? get(q) : q.map(v => v + 1), sc) : null, key = a.join() + (z ? z.join() : ''), l = parts[k] || (parts[k] = []);
         if (dedupe && seen.has(key)) { l.push(seen.get(key)); use[seen.get(key)].more++; continue; } const n = front.length; seen.set(key, n); front.push(a); if (z) back.push(z); use.push({ row: r, f, k, b, more: 0 }); l.push(n);
       }
     }
     return { row: r, idx: parts[0], parts, boxes };
   });
   const join = l => { const o = new Uint8Array(l.length * 64); l.forEach((q, i) => o.set(q, i * 64)); return o; };
-  return { count: front.length, total, table, use, front: join(front), back: sh ? join(back) : null, color: main, shadow: sc };
+  return { count: front.length, total, table, use, front: join(front), back: sh ? join(back) : null, color: main, shadow: sc, color2: zwei };
 }
 const teil = u => TEILE[u.b.n * u.b.r === 1 ? 1 : u.b.n + 'x' + u.b.r][u.k];
 const ascii = t => t.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
@@ -2950,14 +3030,14 @@ function asm(c, edits, opt) {
   const say = (de, e) => { for (const q of [].concat(de)) L.push('; DE: ' + q); for (const q of [].concat(e)) L.push('; EN: ' + q); }, head = (de, e) => L.push('', '; ' + '='.repeat(74), '; ' + de + '  /  ' + e, '; ' + '='.repeat(74)), op = (code, de, e) => L.push('  ' + (de ? code.padEnd(30) + '; ' + de + (e ? ' / ' + e : '') : code)), lab = l => L.push(l + ':'), plainTxt = q => q.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss');
   const rl = r => `${n}_${ascii(t(r.row.name))}`, col = i => `${C64_NAMES[i]} / ${EN_FARBE[i]}`, once = r => BASE[r.row.base].once, ticks = r => { const B = BASE[r.row.base]; return Math.max(1, Math.min(255, Math.round(50 * (once(r) ? 1 : .8 / B.fps) / playOf(r.row.base, ph).length))); };
   L.push('; ' + '='.repeat(74), `; ${plainTxt(opt.name)} - Sprite Forge`, '; ' + '='.repeat(74));
-  say([`${sp.count} Sprites, ${N} Bewegungen mit je ${ph} Phasen, Modus: ${MODES[c.mode]}${c.mode === 'multi' && big && c.mcDither ? ' mit Dithering' : ''}`, ...(big ? [`Jedes Bild besteht aus ${maxT > 2 ? 'bis zu 4 Sprites' : '2 Sprites'}: aufrecht uebereinander, beim Kriechen und Liegen nebeneinander.`] : ['Jedes Bild ist ein Sprite.'])], [`${sp.count} sprites, ${N} movements with ${ph} phases each, mode: ${en(MODES[c.mode])}${c.mode === 'multi' && big && c.mcDither ? ' with dithering' : ''}`, ...(big ? [`Each frame uses ${maxT > 2 ? 'up to 4 sprites' : '2 sprites'}: stacked when upright, side by side when crawling or lying.`] : ['Each frame is one sprite.'])]);
+  say([`${sp.count} Sprites, ${N} Bewegungen mit je ${ph} Phasen, Modus: ${MODES[c.mode]}${c.plus && c.mode === 'multi' ? '+' : ''}${c.mode === 'multi' && big && c.mcDither ? ' mit Dithering' : ''}`, ...(big ? [`Jedes Bild besteht aus ${maxT > 2 ? 'bis zu 4 Sprites' : '2 Sprites'}: aufrecht uebereinander, beim Kriechen und Liegen nebeneinander.`] : ['Jedes Bild ist ein Sprite.'])], [`${sp.count} sprites, ${N} movements with ${ph} phases each, mode: ${en(MODES[c.mode])}${c.plus && c.mode === 'multi' ? '+' : ''}${c.mode === 'multi' && big && c.mcDither ? ' with dithering' : ''}`, ...(big ? [`Each frame uses ${maxT > 2 ? 'up to 4 sprites' : '2 sprites'}: stacked when upright, side by side when crawling or lying.`] : ['Each frame is one sprite.'])]);
   if (ph === 3) say(['Abspielen: 1-2-3-2, Bild 2 wird zweimal gezeigt und nur einmal gespeichert.', 'Nur vorwaerts (1-2-3) laufen Sterben, Fallen, Rolle, Wurfobjekt und Explosionen.'], ['Playback: 1-2-3-2, frame 2 is shown twice but stored once.', 'Dying, falling, rolling, thrown objects and explosions only run forward (1-2-3).']);
   L.push(';'); say(['Uebersetzen und starten:', '  acme -f cbm -o figur.prg diese_datei.asm', '  x64sc figur.prg', 'Die Vorschau zeigt alle Bewegungen. Joystick in Port 2: links/rechts = Bewegung, Feuer = Pause.'], ['Assemble and run:', '  acme -f cbm -o figure.prg this_file.asm', '  x64sc figure.prg', 'The preview shows every movement. Joystick in port 2: left/right = movement, fire = pause.']);
   L.push(';'); say(['Im eigenen Spiel: DEMO = 0 setzen und die Datei mit !source an einer durch 64 teilbaren Adresse einbinden.', 'Dann bleiben nur Farben, Tabellen und Spritedaten uebrig.'], ['In your own game: set DEMO = 0 and !source this file at an address divisible by 64.', 'Only colours, tables and sprite data remain.']);
   L.push('', '!ifndef DEMO { DEMO = 1 }'.padEnd(32) + '; 1 = Vorschau / preview, 0 = nur Daten / data only');
   head('Konstanten', 'Constants');
   const K = (name, v, de, e) => L.push(`${n}_${name} = ${v}`.padEnd(32) + `; ${de} / ${e}`);
-  K('phases', ph, 'Bilder je Bewegung', 'frames per movement'); K('moves', N, 'Anzahl der Bewegungen', 'number of movements'); K('count', sp.count, 'Anzahl der Sprites', 'number of sprites'); K('parts', maxT, 'hoechstens so viele Sprites je Bild', 'maximum sprites per frame'); K('multicolor', mc ? 1 : 0, '1 = Multicolor, Register $d01c', '1 = multicolour, register $d01c'); K('color', sp.color, `Spritefarbe $d027-$d02e: ${C64_NAMES[sp.color]}`, `sprite colour: ${EN_FARBE[sp.color]}`);
+  K('phases', ph, 'Bilder je Bewegung', 'frames per movement'); K('moves', N, 'Anzahl der Bewegungen', 'number of movements'); K('count', sp.count, 'Anzahl der Sprites', 'number of sprites'); K('parts', maxT, 'hoechstens so viele Sprites je Bild', 'maximum sprites per frame'); K('multicolor', mc ? 1 : 0, '1 = Multicolor, Register $d01c', '1 = multicolour, register $d01c'); K('color', sp.color, `Spritefarbe $d027-$d02e: ${C64_NAMES[sp.color]}`, `sprite colour: ${EN_FARBE[sp.color]}`); if (sp.color2) K('color2', sp.color2, `Spritefarbe der unteren Sprites: ${C64_NAMES[sp.color2]}`, `colour of the lower sprites: ${EN_FARBE[sp.color2]}`);
   if (mc) { K('mc1', mc[0], `gemeinsame Farbe 1, $d025: ${C64_NAMES[mc[0]]}`, `shared colour 1: ${EN_FARBE[mc[0]]}`); K('mc2', mc[2], `gemeinsame Farbe 2, $d026: ${C64_NAMES[mc[2]]}`, `shared colour 2: ${EN_FARBE[mc[2]]}`); } if (sh) K('shadow_color', sp.shadow, `Farbe des Schattens: ${C64_NAMES[sp.shadow]}`, `shadow colour: ${EN_FARBE[sp.shadow]}`);
   const oS = big ? 3 * ph : 0; // Tabellen vor den Spritenummern
   L.push('', '!if DEMO {'); head('Vorschau', 'Preview');
@@ -2987,7 +3067,7 @@ function asm(c, edits, opt) {
   op('lsr demo_tmp', 'Nummer * 64 = (Nummer * 256) / 4', 'number * 64 = (number * 256) / 4'); op('ror demo_src+1'); op('ror demo_src'); op('lsr demo_tmp'); op('ror demo_src+1'); op('ror demo_src'); op('clc'); op('lda demo_src'); op(`adc #<${n}_sprites`); op('sta demo_src'); op('lda demo_src+1'); op(`adc #>${n}_sprites`); op('sta demo_src+1');
   op('lda demo_offs,x', 'Ziel: Teil * 64 im unsichtbaren Puffer', 'target: part * 64 in the hidden buffer'); op('sta demo_dst'); op('lda demo_buf'); op('eor #1'); op('asl', 'Puffer sind 512 Byte gross', 'buffers are 512 bytes each'); op('clc'); op('adc #>demo_bufs'); op('sta demo_dst+1'); op('jsr demo_copy');
   if (sh) { op('clc', 'gleicher Sprite aus den Schattendaten, 256 Byte weiter hinten', 'same sprite from the shadow data, 256 bytes further'); op('lda demo_src'); op(`adc #<(${n}_shadow - ${n}_sprites)`); op('sta demo_src'); op('lda demo_src+1'); op(`adc #>(${n}_shadow - ${n}_sprites)`); op('sta demo_src+1'); op('inc demo_dst+1'); op('jsr demo_copy'); }
-  op('ldx demo_part'); op('inx'); op('cpx demo_num'); op('bcc demo_each'); op('rts'); lab('demo_copy'); op('ldy #63'); lab('demo_byte'); op('lda (demo_src),y'); op('sta (demo_dst),y'); op('dey'); op('bpl demo_byte'); op('rts');
+  if (sp.color2) { op('ldy #63'); op('lda (demo_src),y', 'Byte 64 enthaelt die Farbe dieses Sprites', 'byte 64 holds the colour of this sprite'); op('and #$0f'); op('ldx demo_part'); op('sta $d027,x', 'oben und unten verschieden', 'top and bottom differ'); } op('ldx demo_part'); op('inx'); op('cpx demo_num'); op('bcc demo_each'); op('rts'); lab('demo_copy'); op('ldy #63'); lab('demo_byte'); op('lda (demo_src),y'); op('sta (demo_dst),y'); op('dey'); op('bpl demo_byte'); op('rts');
   L.push('', '; ----- Puffer umschalten und Sprites setzen / swap buffers and place the sprites -----'); lab('demo_show'); op('lda demo_buf'); op('eor #1'); op('sta demo_buf'); op('asl'); op('asl'); op('asl', '8 Zeiger je Puffer', '8 pointers per buffer'); op('clc'); op('adc #demo_bufs/64'); op('ldx #0'); lab('demo_ptrs'); op('sta $07f8,x', 'Spritezeiger', 'sprite pointers'); op('clc'); op('adc #1'); op('inx'); op('cpx #8'); op('bcc demo_ptrs');
   op('lda demo_lay'); op('asl'); op('asl'); op('tax', 'Anordnung * 4', 'layout * 4'); op('ldy #0'); lab('demo_place'); op('lda demo_x'); op('clc'); op('adc demo_ox,x', 'Versatz dieses Teils', 'offset of this part'); op('clc'); op('adc #demo_posx'); op('sta $d000,y'); if (sh) op('sta $d008,y', 'Schatten an gleicher Stelle', 'shadow at the same place'); op('lda demo_y'); op('clc'); op('adc demo_oy,x'); op('clc'); op('adc #demo_posy'); op('sta $d001,y'); if (sh) op('sta $d009,y'); op('inx'); op('iny'); op('iny'); op('cpy #8'); op('bcc demo_place'); op('ldx demo_lay'); op('lda demo_on,x'); op('sta $d015', 'nur benutzte Sprites einschalten', 'enable only the sprites in use'); op('rts');
   L.push('', '; ----- Kleine Tabellen / small tables -----'); say(['Anordnung: 0 = ein Sprite, 1 = zwei uebereinander, 2 = zwei nebeneinander, 3 = vier im Quadrat'], ['Layout: 0 = one sprite, 1 = two stacked, 2 = two side by side, 3 = four in a square']);
@@ -3033,7 +3113,7 @@ function zip(files) { // unkomprimiert, reicht fuer die kleinen Dateien
 const DEF = {
   kind: 'mensch', sex: 'm', size: 'gross', build: 'normal', age: 'erwachsen', brust: 'normal', hair: 'kurz', face: 'normal', hat: 'keine', top: 'kurz', bottom: 'hose', weapon: 'pistole', wurf: 'stein', back: 'keiner', brille: 'keine', schuh: 'schuhe', hand: 'keine', auge: 'braun', ohr: 'normal', schweif: 'keiner', schmuck: 'keiner', bein: 'keine',
   colors: { skin: '#e8b08a', hair: '#5a3a1a', top: '#3a6ad8', bottom: '#3a3a6a', shoes: '#4a2f1c', hat: '#8a5a2a', accent: '#f0c840', weapon: '#8a8a96' },
-  mode: 'color', style: '16', outline: true, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', fall: 'ruecken', fix: false, fixed: { 16: 'sweetie-16', 32: 'endesga-32', 64: 'resurrect-64' }, spr: 1, mcDither: false, sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, aim: false, blitz: true, klettern: false, bewegen: false, luft: false, waffen: false, szenen: false, tode: false, endboss: false, kulisse: true, schaden: 0, tausch: {}, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
+  mode: 'color', style: '16', outline: true, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', fall: 'ruecken', fix: false, fixed: { 16: 'sweetie-16', 32: 'endesga-32', 64: 'resurrect-64' }, spr: 1, mcDither: false, sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, aim: false, blitz: true, klettern: false, bewegen: false, luft: false, waffen: false, szenen: false, tode: false, endboss: false, kulisse: true, schaden: 0, tausch: {}, plus: false, plusRand: true, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
 };
 const P_ = (group, name, o, colors) => ({ group, name, o, colors });
 const PRESETS = [
@@ -3192,7 +3272,7 @@ function team(c0) {
     return { name, c };
   });
 }
-const api = { TEAM, team, GRUPPEN, FALLEN, REITER, passt, fires, hasFlash, FIXPAL, FIXGROUPS, fixedPal, setFixed: (l, g) => { Object.assign(FIXPAL, l); Object.assign(FIXGROUPS, g); memoKey = ''; }, hasBust, BOSSE, NEU, TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, PHASEN, playOf, resOf, field, isC64, bigC64, SPR, boxOf: (c, row, f) => plain(c, row, f).box || null, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, ROWS: ROWS.concat(FXROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
+const api = { HAT_ZU: c => c.hat !== 'keine' && !HAIR_HATS.includes(c.hat), lab, match, matHex, TEAM, team, GRUPPEN, FALLEN, REITER, passt, fires, hasFlash, FIXPAL, FIXGROUPS, fixedPal, setFixed: (l, g) => { Object.assign(FIXPAL, l); Object.assign(FIXGROUPS, g); memoKey = ''; }, hasBust, BOSSE, NEU, TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, PHASEN, playOf, resOf, field, isC64, bigC64, SPR, boxOf: (c, row, f) => plain(c, row, f).box || null, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, STIMMUNG, GSROWS, ROWS: ROWS.concat(FXROWS, GSROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Forge = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -4046,12 +4126,14 @@ function body(c, tiny) {
   let s = { gross: 1, mittel: .84, klein: .64 }[c.size], head = { gross: 1, mittel: .95, klein: .86 }[c.size]; if (c.age === 'jung') { s *= .88; }
   if (kind === 'goblin') { head *= 1.14; s *= .95; } if (kind === 'alien') head *= 1.12; if (kind === 'monster') head *= 1.12;
   if (hatUp > 1 && c.size === 'gross') s *= hatUp > 3 ? .85 : hatUp > 2 ? .9 : .94;
-  const cm = c.look === 'comic', mg = cm || c.look === 'manga'; if (cm) { head *= tiny ? 2.72 : 2.46; s *= (tiny ? 1 : .96) * (hatUp > 3 ? .9 : hatUp > 1 ? .94 : 1); if (hatUp > 3) head *= .84; else if (hatUp > 2) head *= .9; else if (hatUp > 1) head *= .95; } else if (mg) { head *= tiny ? 1.95 : 1.74; s *= (tiny ? .78 : .86) * (hatUp > 3 ? .93 : hatUp > 1 ? .96 : 1); } const L = cm ? tiny ? .56 : .62 : mg && !tiny ? 1.06 : 1, slim = cm ? tiny ? 1.4 : 1.22 : mg ? .84 : 1;
+  const cm = c.look === 'comic', mg = cm || c.look === 'manga'; if (cm) { head *= tiny ? 2.72 : 2.46; s *= (tiny ? 1 : .96) * (hatUp > 3 ? .9 : hatUp > 1 ? .94 : 1); if (hatUp > 3) head *= .84; else if (hatUp > 2) head *= .9; else if (hatUp > 1) head *= .95; } else if (mg) { head *= tiny ? 1.95 : 1.74; s *= (tiny ? .78 : .86) * (hatUp > 3 ? .93 : hatUp > 1 ? .96 : 1); } const L = cm ? c.plus ? F.bigC64(c) ? 1 : .84 : tiny ? .56 : .62 : mg && (!tiny || c.plus) ? c.plus ? 1.3 : 1.06 : 1, slim = cm ? tiny ? 1.4 : 1.22 : mg ? .84 : 1;
   // C64 aus mehreren Sprites: ein Multicolor-Punkt ist zwei Pixel breit, duenne Arme und Beine wuerden dort zerfallen
-  const gr = F.bigC64(c), rz = F.resOf(c), kr = kind === 'skelett' ? 0 : gr ? (c.mode === 'multi' ? 1 : .5) : cm ? 0 : F.isC64(c) ? (c.mode === 'multi' ? .95 : .75) : rz <= 16 ? .7 : (rz === 32 ? .4 : .28) + (mg ? .1 : 0); if (kr && gr) { head *= 1 - (cm ? .13 : mg ? .04 : 0) * kr; s *= 1 + (cm ? .08 : 0) * kr; }
+  const gr = F.bigC64(c), rz = F.resOf(c), kr = kind === 'skelett' ? 0 : gr ? (c.plus ? cm ? .8 : .62 : c.mode === 'multi' ? 1 : .5) : cm ? 0 : F.isC64(c) ? (c.mode === 'multi' ? .95 : .75) : rz <= 16 ? .7 : (rz === 32 ? .4 : .28) + (mg ? .1 : 0); if (kr && gr) { head *= 1 - (cm ? .13 : mg ? .04 : 0) * kr; s *= 1 + (cm ? .08 : 0) * kr; }
+  if (c.plus) { if (cm) { head *= F.bigC64(c) ? .78 : .84; } else head *= (mg ? .9 : 1.42) * (F.bigC64(c) ? 1 : mg ? 1.06 : 1.16); s *= cm ? .9 : .95; }
   const thin = kind === 'skelett' ? .5 : 1, bw = b * s * slim;
   const o = { w, s, b, head, kind, thin, mg, cm, tiny, bust: bust(c), neck: (cm ? .9 : mg ? 2.5 : 1.9) * s, spine: 17 * s * (cm ? .76 : mg ? .94 : 1) * (b > 1.3 ? 1.04 : 1), thigh: 14.2 * s * L, shin: 13.4 * s * L, up: 10 * s * (cm ? .7 : 1), fo: 8.9 * s * (cm ? .66 : 1), foot: 5.4 * s * (w ? .9 : 1) * (cm ? 1.12 : 1), ank: 1.7 * s,
     rTh: [4.1 * bw * (w ? 1.1 : 1), 2.7 * bw], rSh: [2.5 * bw, 1.55 * bw], rUp: [2.35 * bw, 1.8 * bw], rFo: [1.9 * bw, 1.2 * bw], rHa: 1.75 * s * Math.min(b, 1.2) * (cm ? tiny ? 1.6 : 1.35 : 1), chest: 5.9 * s * (cm ? 1.08 : 1) * mix(1, b, .85) * (w ? .92 : 1), waist: 4.3 * s * (cm ? 1.22 : 1) * mix(1, b, .6) * (w ? .8 : 1) * (mg ? .88 : 1), hip: 4.7 * s * (cm ? 1.1 : 1) * mix(1, b, .5) * (w ? 1.12 : 1), sh: s * mix(1, b, .8) * (w ? .88 : 1) * (cm ? tiny ? 1.4 : 1.16 : 1), rNe: 1.85 * bw * (mg ? .82 : 1) };
+  if (c.plus && !cm) { o.foot *= 1.25; o.sh *= 1.1; o.neck *= .8; }
   if (kr) { const f = (k, v) => { o[k] = Array.isArray(o[k]) ? o[k].map((r, i) => Math.max(r, r * (1 + (v[i] - 1) * kr))) : o[k] * (1 + (v - 1) * kr); }, z = b > 1.1 ? .55 : 1, m = v => 1 + (v - 1) * z; f('rUp', [m(1.55), m(1.7)]); f('rFo', [m(1.7), m(2)]); f('rTh', [m(cm ? 1.12 : 1.3), m(cm ? 1.25 : 1.55)]); f('rSh', [m(cm ? 1.2 : 1.5), m(cm ? 1.4 : 1.7)]); if (cm) { f('thigh', 1.17); f('shin', 1.17); } f('rHa', m(1.4)); f('chest', m(mg && !cm ? 1.42 : 1.36)); f('waist', m(mg && !cm ? 1.6 : 1.42)); f('hip', m(cm ? 1.14 : 1.28)); f('sh', m(1.22)); f('rNe', m(1.5)); }
   return o;
 }
@@ -4597,6 +4679,7 @@ function climb(g, c, B, i) {
 function figure(c, base, i, N, amp) {
   const g = new Pic(N), B = body(c, N >= 64 && amp > 1); B.amp = amp; if (base === 'climb') return climb(g, c, B, i);
   const pose = (POSES[base] || POSES.idle)()[i], q = { ...pose, ph: i, base, weapon: c.weapon !== 'keine' && (HOLD.includes(base) || pose.wh) && !pose.item }; if (base === 'melee' && c.weapon === 'keine') q.swing = 0; 
+  if (c.plus && !q.rot && (base === 'idle' || F.BASE[base].as === 'shoot' || base === 'shoot')) { q.nH -= 8; q.nK += 3; q.fH += 9; q.fK += 5; } // breiter Stand wie in den alten Spielen
   if (F.REITER.includes(c.unten)) F.REITE.vor(c, q, base, i);
   const J = solve(c, B, q), rob = c.kind === 'roboter', reit = F.REITER.includes(c.unten), sitz = reit && F.REITE.sitz(c, B, J, q, base, i), an = { x: J.nh[0], y: J.nh[1], fx: J.fh[0], fy: J.fh[1], b: J.box, s: B.s, J, B, q }; g.an = an; if (F.BASE[base].neu) F.BEW.kulisse(g, c, base, i, an, false); if (base === 'jetfly') c = { ...c, back: 'jetpack' };
   arm(g, c, B, J, q, false); if (c.back !== 'rucksack' && c.back !== 'jetpack' || true) backGear(g, c, B, J, q); leg(g, c, B, J, q, false); leg(g, c, B, J, q, true);
@@ -4628,11 +4711,13 @@ function draw(c, base, i, N, map) { c = mischen(c);
   MAP = map || null; try { return paint(c, base, i, N); } finally { MAP = null; }
 }
 function paint(c, base, i, N) {
-  const wild = F.isCreature(c.kind), make = wild ? F.WESEN : figure, small = N < 30, big = make(c, base, i, N === 8 ? 64 : small ? N * 4 : N, small ? 3 : N < 40 ? 1.7 : 1); if (F.BASE[base].neu || c.schaden) F.BEW.nach(big, c, base, i); const o = small ? reduce(big, N) : big;
+  const wild = F.isCreature(c.kind), make = F.BASE[base].gs ? F.PORTRAIT : wild ? F.WESEN : figure, small = N < 30, big = make(c, base, i, N === 8 ? 64 : small ? N * 4 : N, small ? 3 : N < 40 ? 1.7 : 1); if (F.BASE[base].neu || c.schaden && !F.BASE[base].gs) F.BEW.nach(big, c, base, i); const o = small ? reduce(big, N) : big;
   if (c.look !== 'real' && fett(c)) { cel(o, c); if (!wild) stampFett(o, big.eyes, c); }
   else if (c.look !== 'real') { cel(o, c); if (c.look === 'comic') { if (N > 28) contour(o); else plainTone(o); } if (!wild) stampEyes(o, big.eyes, c, N / V, small); } return o;
 }
-F.setReal(draw); F.REAL_POSES = POSES;
+F.setReal(draw);
+// nur die Zeichnung mit Material, Teil und Licht, ohne Stilfilter: Grundlage fuer C64 Multicolor+
+F.roh = (c, base, i, N, map) => { c = mischen(c); MAP = map || null; try { const g = (F.BASE[base].gs ? F.PORTRAIT : F.isCreature(c.kind) ? F.WESEN : figure)(c, base, i, N, 1.7); if (F.BASE[base].neu || c.schaden && !F.BASE[base].gs) F.BEW.nach(g, c, base, i); return g; } finally { MAP = null; } }; F.REAL_POSES = POSES;
 if (typeof module !== 'undefined' && module.exports) module.exports = F;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -5450,6 +5535,321 @@ if (typeof module !== 'undefined' && module.exports) module.exports = F;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>
+/* Sprite Forge - C64 Multicolor+
+ * Zeichnet die Figur sechzehnfach fein und setzt daraus breite Doppelpunkte wie von Hand:
+ *   - jedes Hardware-Sprite hat seine eigene Spritefarbe (oben Oberteil, unten Hose oder Rock)
+ *   - die dunkle gemeinsame Farbe trennt Arme, Beine, Kinn und Guertel, dazu auf Wunsch ein Umriss
+ *   - Licht und Schatten nur dort, wo sich die drei Farben eines Sprites dafuer eignen
+ *   - Augen, Nase und Mund werden auf den Punkt gesetzt
+ * Farbnummern: 0 = MC1 (dunkel), 1 = Spritefarbe oben, 2 = MC2 (hell), 3 = Spritefarbe unten. */
+(root => {
+'use strict';
+const F = root.Forge || require('./core.js'), { M, P, lab, match } = F, NS = 168, V = 64;
+const C64 = F.PALETTES.c64.colors, LAB = C64.map(h => lab(h)), hell = i => LAB[i][0];
+// naechste hellere und dunklere C64-Farbe im gleichen Farbton
+const LICHT = { 0: 11, 1: 1, 2: 10, 3: 1, 4: 10, 5: 13, 6: 14, 7: 1, 8: 7, 9: 8, 10: 7, 11: 12, 12: 15, 13: 1, 14: 3, 15: 1 }, DUNKEL = { 0: 0, 1: 15, 2: 9, 3: 14, 4: 6, 5: 11, 6: 0, 7: 8, 8: 9, 9: 0, 10: 8, 11: 0, 12: 11, 13: 5, 14: 6, 15: 12 };
+const nah = (a, b) => { const p = LAB[a], q = LAB[b]; return Math.hypot((p[0] - q[0]) * .8, (p[1] - q[1]) * 1.5, (p[2] - q[2]) * 1.5); };
+const verwandt = (h, d) => LICHT[d] === h || DUNKEL[h] === d || LICHT[LICHT[d]] === h && nah(h, d) < .45 || h === 10 && [2, 8, 9, 4].includes(d) || h === 7 && [8, 9, 10].includes(d) || h === 1 && [15, 12, 3, 13, 7].includes(d) || h === 15 && [12, 11].includes(d) || h === 3 && [14, 6].includes(d) || h === 8 && [9, 2].includes(d);
+const hexOf = (c, m) => F.matHex(c, m);
+// Gesicht verdeckt: MC2 wird zum Glanzlicht der Ruestung statt zur Hautfarbe
+const glanz = c => c.kind === 'roboter' || VOLL.includes(c.top) && ['raumhelm', 'ritter'].includes(c.hat);
+const VOLL = ['ruestung', 'raumanzug'], memo = new Map();
+function palette(c) { // [MC1, Sprite oben, MC2, Sprite unten]
+  if (!c.mcAuto) return c.mc.length > 3 ? c.mc : [c.mc[0], c.mc[1], c.mc[2], c.mc[1]]; const key = JSON.stringify([c.kind, c.top, c.bottom, c.hair, c.schuh, c.unten, c.kopf, c.face, c.colors, c.sheet, c.bein, c.hat, F.bigC64(c)]); if (memo.has(key)) return memo.get(key);
+  const N = (hex, no = [], skin) => match(hex, C64, (q, j) => !no.includes(j), skin), tier = F.isCreature(c.kind), voll = glanz(c); let d = 0, a, l, b;
+  if (tier) { a = N(c.colors.skin, [0]); const z = N(c.colors.accent, [0, a]); l = hell(z) > hell(a) + .03 ? z : LICHT[a] === a ? DUNKEL[a] : LICHT[a]; if (hell(l) < hell(a)) [a, l] = [l, a]; b = a; d = hell(a) > .62 && c.colors.shoes && hell(N(c.colors.shoes)) < .5 ? N(c.colors.shoes) : 0; if (d === a || d === l) d = 0; }
+  else if (c.sheet === 'gesicht') { // Gesicht: Haut und ihr Schatten oben, Kleidung unten, Haare und Umrisse dunkel
+    const z = F.HAT_ZU(c) || c.kind !== 'mensch' || c.kopf !== 'normal' ? null : c.hair !== 'glatze' && N(c.colors.hair); l = c.kind === 'skelett' ? 1 : N(c.colors.skin, [0], true); a = z && z !== l && z !== 11 && z !== 9 ? z : F.HAT_ZU(c) && N(c.colors.hat, [0]) !== l ? N(c.colors.hat, [0]) : DUNKEL[l]; b = N(c.colors.top, [0]); if (b === l) b = DUNKEL[l]; if (z && F.HAAR_TIEF(c)) b = a; d = z === 9 && a !== 9 && l !== 9 && b !== 9 ? 9 : 0; if (a === d) a = DUNKEL[l] === d ? LICHT[d] : DUNKEL[l]; if (a === l) a = LICHT[l] === l ? DUNKEL[l] : LICHT[l]; if (b === d) b = LICHT[d] === l ? 11 : LICHT[d]; }
+  else {
+    const haut = c.kind === 'skelett' ? 1 : N(c.colors.skin, [0], true); a = N(c.top === 'frei' ? c.colors.skin : c.colors.top, [0], c.top === 'frei');
+    if (voll) { a = a === 1 ? 15 : a; l = LICHT[a] === a ? 1 : LICHT[a]; if (hell(l) - hell(a) < .1) l = 1; } else l = haut;
+    if (c.top === 'frei' || a === l) a = c.top === 'frei' ? DUNKEL[l] : hell(l) > .5 ? DUNKEL[l] : LICHT[l];
+    // blonde, rote und helle Haare: die obere Spritefarbe folgt den Haaren, wenn das Oberteil sie sonst verfaelschen wuerde
+    if (c.kind === 'mensch' && c.kopf === 'normal' && c.hair !== 'glatze' && !F.HAT_ZU(c) && !voll) { const h = lab(c.colors.hair), q = LAB[a]; if (h[0] > .5 && Math.hypot(h[0] - q[0], (h[1] - q[1]) * 1.5, (h[2] - q[2]) * 1.5) > .2) a = N(c.colors.hair, [0, l]); }
+    b = N(c.colors.bottom, [0]); const nackt = ['schurz', 'minirock', 'slip', 'badehose', 'hotpants', 'keine'].includes(c.bottom); if (F.MISCH && c.unten !== 'normal' && F.MISCH.LEER.includes(c.unten)) b = N(c.colors.bottom, [0]); if (b === l) b = nackt ? DUNKEL[l] : hell(l) > .5 ? DUNKEL[l] : LICHT[l];
+    // die gemeinsame dunkle Farbe darf braun, blau oder dunkelgrau sein, wenn Haare und Schuhe dazu passen und sie dunkler bleibt
+    const quelle = [c.hair !== 'glatze' && c.kind === 'mensch' && !F.HAT_ZU(c) && c.colors.hair, c.schuh !== 'barfuss' && c.colors.shoes].filter(Boolean), kand = quelle.map(h => N(h)), k = kand.slice(0, 1).find((i, n) => [9, 11, 6].includes(i) && !(i === 11 && lab(quelle[n])[0] < .36)); if (k != null && k !== a && k !== l && k !== b && hell(k) < Math.min(hell(a), hell(l), hell(b)) - .12) d = k;
+    if (a === d) a = LICHT[d]; if (b === d) b = LICHT[d] === l ? 11 : LICHT[d];
+  }
+  if (a === 0) a = 11; if (b === 0) b = 11; if (l === d || l === 0) l = 15; if (!tier && !F.bigC64(c)) b = a; const r = [d, a, l, b]; if (memo.size > 300) memo.clear(); memo.set(key, r); return r;
+}
+const BEIN = [P.NLEG, P.FLEG, P.SKIRT], rumpf = c => c.sheet === 'gesicht' ? [P.TORSO] : BEIN; // was zur unteren Spritefarbe gehoert
+function rollen(c, pal) { // Material -> Farbnummer, getrennt fuer oben und unten
+  const tier = F.isCreature(c.kind), voll = glanz(c), eins = !F.bigC64(c), t = {}; const near = (hex, unten, no0) => { const z = [0, unten && !eins ? 3 : 1, 2].filter(i => !(no0 && !i)); return z.reduce((x, y) => { const p = lab(hex), e = i => { const q = LAB[pal[i]]; return Math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.5, (p[2] - q[2]) * 1.5); }; return e(y) < e(x) ? y : x; }); };
+  for (let m = 1; m <= 17; m++) for (const u of [0, 1]) {
+    const s = u && !eins ? 3 : 1; let v = near(hexOf(c, m), u); if (m === M.DARK || m === M.IRIS) v = 0; if (m === M.WHITE || m === M.GREY || m === M.FX) v = hell(pal[s]) > hell(pal[2]) + .02 ? s : 2; if (m === M.IRON) v = 0; if (m === M.WOOD && v === 2 && !voll && !tier) v = s;
+    if (tier) { if (m === M.SKIN) v = s; if (m === M.ACCENT) v = 2; } else { if (m === M.SKIN) v = c.top === 'frei' && 0 ? s : voll ? 2 : 2; if (m === M.TOP) v = u ? c.sheet === 'gesicht' ? s : near(hexOf(c, m), 1, 1) : 1; if (m === M.BOTTOM) v = u && !eins ? 3 : near(hexOf(c, m), 0); if (m === M.HAIR && !voll) { const p = lab(hexOf(c, m))[0]; if (v === 2) v = p < .5 ? 0 : s; else if (v && p < .4 && hell(pal[v]) > .6) v = 0; } }
+    if (!tier && !voll && [2, 3, 4, 5, 6].includes(m) && v === 2 && match(hexOf(c, m), C64) !== pal[2]) { const p = lab(hexOf(c, m))[0]; v = Math.abs(p - hell(pal[s])) < Math.abs(p - hell(pal[0])) || hell(pal[s]) < .5 && p > .5 ? s : 0; } // Stoff wird nie hautfarben
+    const own = m <= 8 && c.mcMap ? c.mcMap[F.COLOR_KEYS[m - 1]] : null; if (own != null) v = own === 1 ? s : own; t[m + (u ? 32 : 0)] = v;
+  } return t;
+}
+// Spalten- und Zeilenteilung aus layout() auf die feine Zeichnung umrechnen
+const fein = l => { if (!l) return null; const n = l.length, o = new Float64Array(NS), k = n / NS; for (let i = 0; i < NS; i++) { const x = (i + .5) * k - .5, a = Math.max(0, Math.min(n - 2, Math.floor(x))), t = x - a; o[i] = l[a] + (l[a + 1] - l[a]) * t; } return o; };
+function zeichne(c, base, i8, box, big) {
+  const breit = Float64Array.from({ length: NS }, (_, i) => 28 + ((i + .5) * V / NS - 28) / 1.2), map = !big ? F.isCreature(c.kind) || c.sheet === 'gesicht' ? null : { xm: breit } : box && (box.xm || box.ym || box.e) ? { xm: fein(box.xm), ym: fein(box.ym), e: box.e || 0 } : null, g = F.roh(c, base, i8, NS, map), W = big ? 24 : 12, H = big ? 42 : 21, cw = big ? 8 : 16, ch = big ? 4 : 8, ox = big ? -12 : -12, n = W * H;
+  const mt = new Uint8Array(n), pt = new Uint8Array(n), fr = new Uint8Array(n), vv = new Float32Array(n), out = new Int8Array(n).fill(-1), pal = palette(c), rol = rollen(c, pal), z = new Map();
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    z.clear(); let on = 0, tot = 0; for (let b = 0; b < ch; b++) for (let a = 0; a < cw; a++) { const X = x * cw + ox + a, Y = y * ch + b; tot++; if (X < 0 || X >= NS) continue; const q = Y * NS + X, m = g.m[q]; if (!m) continue; on++; const k = m * 32 + g.p[q]; let e = z.get(k); if (!e) z.set(k, e = [0, 0, 0]); e[0]++; e[1] += g.v[q]; e[2] += g.f[q]; }
+    if (!on) continue; let best = null, bw = 0, duenn = 0; for (const [k, e] of z) { const m = k >> 5, p = k & 31, w = e[0] * (m === M.DARK || m === M.IRIS ? F.isCreature(c.kind) ? 1.25 : 1.9 : p === P.WEAPON || p === P.FX ? 1.5 : p === P.NARM ? 1.15 : m === M.WHITE && p === P.HEAD ? 1.5 : 1); if (p === P.WEAPON || p === P.FX) duenn += e[0]; if (w > bw) { bw = w; best = [k, e]; } }
+    if (on < tot * .46 && duenn < tot * .24) continue; const i = y * W + x, [k, e] = best; mt[i] = k >> 5; pt[i] = k & 31; vv[i] = e[1] / e[0]; fr[i] = e[2] * 2 > e[0] ? 1 : 0;
+  }
+  const at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? -1 : y * W + x, basis = i => rol[mt[i] + (rumpf(c).includes(pt[i]) ? 32 : 0)], aL = verwandt(pal[2], pal[1]), bL = verwandt(pal[2], pal[3]), dit = c.mcDither;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x; if (!mt[i]) continue; let t = basis(i), q = vv[i]; const fest = mt[i] >= 9 && mt[i] <= 12 || mt[i] === M.IRIS, u = big && rumpf(c).includes(pt[i]), s = u ? 3 : 1, rel = u ? bL : aL, chk = (x + y) % 2; if (c.look !== 'real') q *= .9;
+    if (!fest) { if (t === 2) { if (rel ? q < -1 || fr[i] && q < -.35 : q < -1.75) t = rel ? s : 0; else if (dit && rel && q < -.55 && chk) t = s; } else if (t) { if (q < -1.3) t = 0; else if (dit && q < -.75 && chk) t = 0; else if (rel && q > .95) t = 2; else if (dit && rel && q > .55 && chk) t = 2; } else if (mt[i] === M.HAIR && q > 1 && pal[1] !== pal[2] && verwandt(pal[1], pal[0])) t = 1; } out[i] = t;
+  }
+  // Trennlinien: das hintere Teil wird an der Kante dunkel, wenn beide gleich gefaerbt sind; duenne Teile bleiben heil
+  const vorher = out.slice(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x; if (vorher[i] <= 0 || pt[i] === P.FX) continue; let cut = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) { const j = at(x + dx, y + dy), k = at(x - dx, y - dy); if (j < 0 || !mt[j] || pt[j] === P.FX) continue; const vor = pt[j] > pt[i] || pt[j] === P.NARM && pt[i] < P.NARM, stoff = pt[j] === pt[i] && mt[j] !== mt[i] && mt[j] < mt[i] && dy; if ((vor || stoff) && vorher[j] === vorher[i] && k >= 0 && pt[k] === pt[i]) cut = 1; } if (cut) out[i] = 0;
+  }
+  if (c.sheet === 'gesicht' && big && pal[1] !== pal[3]) for (let i = W * 21; i < W * H; i++) if (out[i] === 1 && pt[i] !== P.TORSO && [M.HAIR, M.HAT].includes(mt[i])) out[i] = 0; // Haarspitzen im unteren Sprite
+  if (c.sheet === 'gesicht') zuege(c, g, out, mt, pt, W, H, cw, ch, ox, big, pal); else gesicht(c, g, out, mt, pt, W, H, cw, ch, ox, big);
+  // Einzelne Punkte an die Umgebung angleichen, Augen bleiben
+  if (!dit) { const q = out.slice(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (q[i] < 0 || pt[i] === P.HEAD || pt[i] === P.WEAPON || pt[i] === P.FX) continue; const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => { const j = at(x + a, y + b); return j < 0 ? -1 : q[j]; }); if (nb.includes(q[i])) continue; const cnt = [0, 1, 2, 3].map(v => nb.filter(n_ => n_ === v).length), k = cnt.indexOf(Math.max(...cnt)); if (cnt[k] > 2) out[i] = k; } }
+  if (c.plusRand !== false && big) { const q = out.slice(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (q[i] >= 0) continue; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const j = at(x + a, y + b); if (j >= 0 && q[j] > 0 && pt[j] !== P.FX && pt[j] !== P.WEAPON) { out[i] = 0; break; } } } }
+  return { out, W, H };
+}
+function gesicht(c, g, out, mt, pt, W, H, cw, ch, ox, big) {
+  if (F.isCreature(c.kind) || c.kind === 'roboter' || !g.an || !g.an.J || c.kopf !== 'normal' || c.look !== 'real' && !g.eyes || glanz(c)) return; const kopf = i => i >= 0 && i < W * H && pt[i] === P.HEAD, dx = X => Math.floor((X - ox) / cw), dy = Y => Math.floor(Y / ch), set = (x, y, v) => { if (x >= 0 && y >= 0 && x < W && y < H) out[y * W + x] = v; }, frei = (x, y) => x >= 0 && y >= 0 && x < W && y < H && kopf(y * W + x) && mt[y * W + x] === M.SKIN; let last = -9; const real = c.look === 'real', h = big ? real ? 2 : 3 : real ? 1 : 2;
+  const an = g.an, haut = i => mt[i] === M.SKIN || mt[i] === M.DARK || mt[i] === M.IRIS || mt[i] === M.RED || mt[i] === M.WHITE; for (let i = 0; i < W * H; i++) if (kopf(i) && haut(i) && mt[i] !== M.SKIN) { out[i] = 2; mt[i] = M.SKIN; } // aufgemalte Zuege weg, jetzt von Hand
+  const q = an && an.q || {}, dreh = an ? Math.abs(((an.J.ha % 360) + 540) % 360 - 180) : 0, zu = q.hurt || q.dead || q.zu, ey = dy(g.Y(real ? g.an.J.head[1] - .2 : g.eyes[g.eyes.length - 1].p[1])), vorn = y => { let v = -1; for (let x = 0; x < W; x++) if (frei(x, y)) v = x; return v; };
+  if (['sonnen', 'cyber', 'brille', 'rund', 'schutz', 'drei'].includes(c.brille)) { const f = vorn(ey); if (f > 0) for (let x = f - (big ? 3 : 1); x <= f; x++) if (kopf(ey * W + x)) { set(x, ey, 0); if (big && c.brille !== 'brille' && x > f - 2) set(x, ey + 1, 0); } return; }
+  if (real || !big) { // Profil: Auge einen Punkt hinter der Stirnkante, Nase steht vor, Mund darunter
+    let y = ey, f = vorn(y); if (f < 0) f = vorn(++y); if (f < 0) return; const x = f - (big ? 1 : frei(f - 1, y) ? 1 : 0); for (let k = -1; k < 3; k++) for (let z = f - 2; z <= f; z++) if (frei(z, y + k) && out[(y + k) * W + z] !== 2) set(z, y + k, 2); set(x, y, 0); if (big && !zu) set(x, y + 1, q.fx || q.hit ? 2 : 0); if (!big || dreh > 34) return;
+    const n = y + 2, z = Math.max(f, vorn(n)); if (z + 1 < W && out[n * W + z + 1] < 0) { set(z + 1, n, 2); mt[n * W + z + 1] = M.SKIN; pt[n * W + z + 1] = P.HEAD; }
+    const m = y + 4, v = vorn(m); if (v >= 0 && ![M.HAIR].includes(mt[m * W + v])) { set(v, m, 0); if (offen(q)) set(v, m + 1, 0); } return;
+  }
+  for (const w of g.eyes) { let x = dx(g.X(w.p[0])), y = dy(g.Y(w.p[1])) - 1; if (x < last + 2) x = last + 2; last = x; if (zu) { set(x, y + 1, 0); continue; } for (let k = 0; k < h; k++) if (kopf((y + k) * W + x)) set(x, y + k, 0); }
+  if (dreh > 34) return; const m = ey + 5, v = vorn(m); if (v > 1) { set(v - 1, m, 0); if (offen(q)) set(v - 1, m + 1, 0); }
+}
+// Dialoggesicht: Augen und Mund auf ganze Punkte setzen, beide Augen gleich
+function zuege(c, g, out, mt, pt, W, H, cw, ch, ox, big, pal) {
+  const DU = [M.DARK, M.IRIS, M.WHITE, M.RED], dx = X => (g.X(X) - ox) / cw, dy = Y => g.Y(Y) / ch, drin = (x, y) => x >= 0 && y >= 0 && x < W && y < H, set = (x, y, v) => { if (drin(x, y) && out[y * W + x] >= 0) out[y * W + x] = v; };
+  // einzelne dunkle Punkte, die vor dem Gesicht in der Luft stehen, weg
+  for (let n = 0; n < 2; n++) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (out[i] < 0 || pt[i] !== P.HEAD || !DU.includes(mt[i])) continue; const v = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => drin(x + a, y + b) && out[(y + b) * W + x + a] >= 0).length; if (v < 2) { out[i] = -1; mt[i] = 0; } }
+  const frei = (x0, y0, x1, y1) => { const n = [0, 0, 0, 0], l = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * W + x; if (!drin(x, y) || out[i] < 0 || pt[i] !== P.HEAD) continue; if (DU.includes(mt[i])) l.push(i); else if (out[i]) n[out[i]]++; } const v = n.indexOf(Math.max(...n)); if (v) l.forEach(i => out[i] = v); return v; };
+  if (g.zuege && (!c.brille || ['keine', 'stirn', 'klappe'].includes(c.brille))) { const l = g.zuege, gross = l.some(a => a.b > 6), ey = l.length === 2 ? Math.round((dy(l[0].q[1]) + dy(l[1].q[1])) / 2 - .5) : null; for (const a of l) {
+    const X = dx(a.q[0]), y = ey != null ? ey : Math.round(dy(a.q[1]) - .5), b = Math.max(1, Math.round(a.b * 2 * (big ? 24 : 12) / 64 * (big ? .75 : .5))), w = gross ? Math.max(2, b) : big && a.s > .5 ? 2 : 1, rand = (() => { let v = -1; for (let x = 0; x < W; x++) if (drin(x, y) && out[y * W + x] >= 0 && pt[y * W + x] === P.HEAD) v = x; return v; })(), x0 = Math.min(Math.round(X - w / 2), l.length === 1 && !gross && rand > 0 ? rand - w - (big ? 1 : 0) : 99), hh = Math.ceil(a.h * H / 64) + 1, grund = frei(Math.floor(X - w / 2 - 1), y - hh, Math.ceil(X + w / 2 + 1), y + hh), hl = [1, 2, 3].filter(i => [1, 15].includes(pal[i]) && i !== grund && !(i === 3 && y < H / 2) && !(i === 1 && y >= H / 2)).find(i => hell(pal[i]) > hell(pal[grund]) + .12);
+    if (a.art === 'zu') { for (let k = 0; k < w; k++) set(x0 + k, y + 1, 0); continue; } if (a.art === 'froh') { for (let k = -1; k <= w; k++) set(x0 + k, y + (big && (k < 0 || k === w) ? 1 : 0), big || k >= 0 && k < w ? 0 : grund); continue; }
+    const h = big ? a.o > 1.2 ? 4 : a.o < .7 ? 2 : 3 : a.o > 1.2 ? 3 : 2, y0 = y - (h > 3 ? 2 : 1); for (let r = 0; r < h; r++) for (let k = 0; k < w; k++) { const lid = r === 0 && big, innen = w > 2 ? k > 0 && k < w - 1 : a.sg > 0 ? k === 0 : k === w - 1; set(x0 + k, y0 + r, !big || w < 2 || lid || innen ? 0 : hl != null ? hl : grund); }
+    if (big && Math.abs(a.br) > 10 && !gross) { const aus = a.sg > 0 ? 1 : -1, mi = a.sg > 0 ? x0 : x0 + w - 1; for (let k = -1; k <= w; k++) { set(x0 + k, y0 - 1, grund); set(x0 + k, y0 - 2, grund); } for (let k = -1; k < 2; k++) set(mi + aus * k, y0 - (k > 0 === a.br > 0 ? 2 : 1), 0); }
+  } }
+  const m = g.mund; if (!m) return; const xa = dx(m.a[0]), xb = dx(m.b[0]), w = Math.max(2, Math.round((xb - xa) * .9)), x0 = m.seite ? Math.round(xb) - w : Math.round((xa + xb - w) / 2), y = Math.round(dy((m.a[1] + m.b[1]) / 2) - .5), grund = frei(x0 - 2, y - 2, x0 + w + 1, y + (big ? 4 : 2)), zeile = (r, von, bis, v = 0) => { for (let k = von; k < bis; k++) set(x0 + k, y + r, v); };
+  switch (m.m) {
+    case 'zu': zeile(0, 0, w); break; case 'klein': zeile(0, 0, w); if (big) zeile(1, 1, w - (m.seite ? 0 : 1)); break; case 'weit': zeile(0, 0, w); zeile(1, 0, w); if (big) zeile(2, 1, w - (m.seite ? 0 : 1)); break;
+    case 'rund': { const s = w > 3 ? 1 : 0; for (let r = 0; r < (big ? 4 : 2); r++) zeile(r - (big ? 1 : 0), s, m.seite ? w : w - s); break; } case 'lachen': zeile(big ? -1 : 0, m.seite ? -1 : -1, w + (m.seite ? 0 : 1)); zeile(big ? 0 : 1, 0, w); if (big) zeile(1, 1, w - (m.seite ? 0 : 1)); break;
+    case 'zaehne': zeile(-1, 0, w); zeile(0, 0, w, big ? grund : 0); zeile(1, 0, w); if (big) zeile(0, 0, 1); break; case 'grimm': case 'traurig': zeile(0, 1, m.seite ? w : w - 1); set(x0, y + 1, 0); if (!m.seite) set(x0 + w - 1, y + 1, 0); break;
+  }
+}
+const offen = q => q.mund || q.fx || q.hit || q.slash;
+// fuer die Oberflaeche: Rolle je Farbe wie bei mcSlots, 3 heisst dort Spritefarbe
+const slots = c => { const r = rollen(c, palette(c)), o = {}; for (let m = 1; m <= 8; m++) { const v = r[m + (m === M.BOTTOM || m === M.SHOES ? 32 : 0)]; o[m] = v === 3 ? 1 : v; } return o; };
+F.PLUS = { slots, palette, zeichne, rollen, verwandt };
+if (typeof module !== 'undefined' && module.exports) module.exports = F;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Sprite Forge - Gesichter fuer Dialoge
+ * Brustbild in fuenf Blickrichtungen. Alle Zuege sitzen auf einer Kugel: Laenge in Grad (0 = Gesichtsmitte) und Hoehe,
+ * die Drehung yaw schiebt sie nach rechts. Blick nach links ist das gespiegelte Bild.
+ * Bewegungen heissen gv_ (von vorn), gh_ (halb) und gs_ (Seite) plus Stimmung. */
+(root => {
+'use strict';
+const F = root.Forge || require('./core.js'), { M, P } = F, { Pic, burst } = F.KIT, { FUR, SCALE } = F.TIER, V = 64, D2R = Math.PI / 180, TAU = Math.PI * 2;
+const sin = a => Math.sin(a * D2R), cos = a => Math.cos(a * D2R), mix = (a, b, t) => a + (b - a) * t;
+const { SKIN: S, HAIR: HA, TOP: T, ACCENT: A, DARK: D, WHITE: WH, RED, WEAPON: WP } = M, H = P.HEAD, HT = P.HAT, BK = P.BACK, TO = P.TORSO;
+const YAW = { v: 0, h: 36, s: 82 };
+// Stimmung je Phase: b Braue (innen runter = boese), l Brauenhoehe, o Augen offen, m Mundform, g Hoehe des Mundes, y/x Wackeln
+const MUND = ['zu', 'klein', 'weit', 'rund', 'klein', 'weit', 'zu', 'rund'], ZU = i => i === 5 ? .08 : i === 4 || i === 6 ? .75 : 1;
+const LAUNE = {
+  ruhe: i => ({ o: ZU(i), m: 'zu', y: [0, .2, .5, .7, .7, .5, .2, 0][i] }), reden: i => ({ o: i === 6 ? .1 : 1, m: MUND[i], l: i % 4 === 2 ? 1 : 0, y: i % 2 ? .5 : 0 }),
+  lachen: i => ({ o: .3, m: 'lachen', l: 1.4, b: -4, y: i % 2 ? 1.2 : 0 }), wut: i => ({ o: .72, m: i % 4 < 2 ? 'zaehne' : 'grimm', b: 24, l: -1.4, x: i % 2 ? .7 : -.7 }),
+  trauer: i => ({ o: ZU(i) * .62, m: 'traurig', b: -20, l: 1, y: .8, traene: i }), schreck: i => ({ o: 1.35, m: i === 0 ? 'klein' : 'rund', l: 3, x: i % 2 && i > 1 ? .5 : 0 }), schmerz: i => ({ o: 0, m: 'zaehne', b: 18, l: -1, x: [0, -1, -1.4, -1, 0, .6, .3, 0][i] })
+};
+// Tierkoepfe: rx/ry Schaedel, ohr, horn, maul [Laenge, Breite, Farbe], nase, auge, dazu Einzelheiten
+const Z = {
+  katze: { ohr: 'spitz', maul: [3, 6, WH], nase: RED, bart: 1, schlitz: 1 }, tiger: { ohr: 'rund', maul: [4, 7, WH], nase: RED, bart: 1, streifen: 1, schlitz: 1 }, loewe: { ohr: 'rund', maul: [5, 7, WH], nase: D, maehne: 1 }, hund: { ohr: 'haeng', maul: [8, 6.4, S], nase: D }, wolf: { ohr: 'spitz', maul: [11, 6, WH], nase: D, zahn: 1 }, fuchs: { ohr: 'spitz', maul: [11, 5, WH], nase: D, schlitz: 1 },
+  baer: { ohr: 'rund', maul: [6, 7, A], nase: D }, panda: { ohr: 'rund', col: WH, ohrcol: D, maul: [5, 6.4, WH], nase: D, fleck: 1 }, hase: { ohr: 'lang', maul: [3, 5.6, WH], nase: RED, zahnmitte: 1, bart: 1 }, ratte: { ohr: 'gross', maul: [10, 4.6, S], nase: RED, zahnmitte: 1, bart: 1 }, schwein: { ohr: 'spitz', maul: [6, 6, A], ruessel: 1 }, stier: { ohr: 'seit', horn: 'stier', maul: [9, 9, A], ruessel: 1 },
+  pferd: { ohr: 'spitz', maul: [13, 7, S], ruessel: 2, haar: 1, lang: 1 }, einhorn: { ohr: 'spitz', maul: [13, 7, S], ruessel: 2, haar: 1, lang: 1, horn: 'ein' }, ziege: { ohr: 'seit', horn: 'hinten', maul: [9, 5.6, S], nase: D, kinn: 1, schlitz: 1 }, widder: { ohr: 'seit', horn: 'schnecke', maul: [8, 5.6, S], nase: D, wolle: 1 }, hirsch: { ohr: 'seit', horn: 'geweih', maul: [9, 5.6, WH], nase: D }, elefant: { ohr: 'segel', ruesselarm: 1 },
+  adler: { schnabel: 1, col: WH, feder: 1 }, eule: { schnabel: .5, eule: 1, ohr: 'spitz' }, hai: { maul: [9, 9, WH], zahn: 1, finne: 1 }, fisch: { maul: [4, 5, A], finne: 1, schuppe: 1, auge: 1.4 }, frosch: { frosch: 1, breit: 1 }, schildkroete: { maul: [4, 7, S], schuppe: 1, schnabel: .3 }, krokodil: { maul: [16, 8, S], zahn: 1, schuppe: 1, schlitz: 1, breit: 1 }, echse: { maul: [9, 7.4, S], schuppe: 1, schlitz: 1, kamm: 1 },
+  drache: { maul: [12, 7.4, S], zahn: 1, schuppe: 1, schlitz: 1, horn: 'hinten', kamm: 1 }, fliege: { facette: 1, fuehler: 1 }, biene: { fuehler: 1, col: M.FX, streifen: 1 }, tintenfisch: { tentakel: 1, auge: 1.2 }, kuerbis: { kuerbis: 1 }, totenkopf: { schaedel: 1, col: WH }, zyklop: { eins: 1 }, augapfel: { eins: 2, col: WH }, pilz: { pilz: 1, col: WH }, flamme: { flamme: 1, col: M.FX }, monitor: { monitor: 1 }, gasmaske: { maske: 1, col: WP }, puppe: { knopf: 1, haar: 1 },
+  geist: { hohl: 1 }, golem: { eckig: 1, riss: 1 }, yeti: { fell: 1, maul: [3, 8, A], nase: D }, baum: { riss: 1, laub: 1, hohl: 1 }, kaktus: { stachel: 1 }, schatten: { hohl: 2 }, daemon: { horn: 'stier', ohr: 'seit', zahn: 1, maul: [2, 7, S], nase: 0 }, spinne: { acht: 1, zangen: 1 }, robot: { robot: 1 }, wurm: { maul: [5, 8, A], fuehler: 1 }
+};
+const ART = { katze: 'katze', hund: 'hund', fuchs: 'fuchs', baer: 'baer', ratte: 'ratte', hase: 'hase', schwein: 'schwein', krokodil: 'krokodil', huhn: 'adler', vogel: 'adler', frosch: 'frosch', schlange: 'echse', schildkroete: 'schildkroete', dino: 'echse', drache: 'drache', geist: 'geist', dreibein: 'zyklop', flausch: 'yeti', stielauge: 'wurm', radbot: 'robot', kugelbot: 'robot', laufbot: 'robot', minibot: 'robot', schleim: 'geist', spinne: 'spinne', flieger: 'ratte', auge: 'augapfel', pilz: 'pilz', wurm: 'wurm', krake: 'tintenfisch', zerberus: 'wolf', mantikor: 'loewe', hydra: 'drache', golem: 'golem', yeti: 'yeti', baumgeist: 'baum', kaktus: 'kaktus', schatten: 'schatten', flammengeist: 'flamme', kaefer: 'fliege', tausendfuss: 'fliege', fledermaus: 'ratte', titan: 'robot', riesenschaedel: 'totenkopf', leviathan: 'tintenfisch', spinnenkoenigin: 'spinne', lavakoloss: 'golem', mutterhirn: 'augapfel', seeschlange: 'drache', daemonenfuerst: 'daemon', augenkoloss: 'zyklop', riesenmantis: 'fliege' };
+const FRISUR = { // o Volumen oben, s Seite bis (Einheiten unter Augenhoehe), b hinten bis, p Pony, x Besonderheit
+  glatze: null, igel: { o: 1, s: 0 }, kurz: { o: 2.4, s: 1, p: 'kurz' }, scheitel: { o: 3, s: 1, p: 'seit' }, topf: { o: 3, s: 3, p: 'gerade' }, tolle: { o: 3, s: 1, x: 'tolle' }, sidecut: { o: 3.4, s: -2, p: 'seit' }, mittel: { o: 3.4, s: 11, p: 'seit' }, vokuhila: { o: 3, s: 2, b: 18, p: 'kurz' }, lang: { o: 3, s: 22, b: 26, p: 'mitte' }, pony: { o: 3.4, s: 22, b: 26, p: 'gerade' }, wellen: { o: 4, s: 22, b: 27, p: 'seit', x: 'welle' }, mega: { o: 4, s: 26, b: 30, p: 'mitte' }, boden: { o: 4, s: 27, b: 30, p: 'gerade' }, wild: { o: 5, s: 18, b: 24, p: 'zack', x: 'zack' }, dread: { o: 3, s: 20, b: 24, x: 'dread' },
+  zopf: { o: 2.6, s: 1, p: 'seit', x: 'zopf' }, pferd: { o: 2.6, s: 1, p: 'seit', x: 'pferd' }, langzopf: { o: 2.6, s: 1, p: 'mitte', x: 'zopf' }, schwaenze: { o: 2.8, s: 1, p: 'gerade', x: 'schwaenze' }, knoten: { o: 2, s: 0, x: 'knoten' }, turm: { o: 13, s: 1, p: 'kurz' }, zoepfe: { o: 2.8, s: 1, p: 'mitte', x: 'zoepfe' }, dutt: { o: 2.6, s: 1, p: 'seit', x: 'dutt' }, bob: { o: 3.6, s: 13, p: 'gerade' }, locken: { o: 5, s: 10, b: 12, x: 'locken' }, stachel: { o: 3, s: 0, x: 'stachel' }, halb: { o: 0, s: 3, x: 'halb' }, iro: { o: 0, s: -9, x: 'iro' }, afro: { o: 9, s: 8, b: 10, x: 'locken' }, held: { o: 5, s: 4, p: 'zack', x: 'zack' }, asym: { o: 3.4, s: 14, p: 'seit', x: 'asym' }, doppeldutt: { o: 2.6, s: 1, p: 'gerade', x: 'doppeldutt' }, seitzopf: { o: 2.8, s: 1, p: 'seit', x: 'seitzopf' }, kranz: { o: 3, s: 1, p: 'mitte', x: 'kranz' }, tiefpferd: { o: 2.6, s: 1, p: 'mitte', x: 'zopf' }, wellenpferd: { o: 2.8, s: 1, p: 'seit', x: 'pferd' }, krauspferd: { o: 3, s: 1, x: 'pferd' }, flechtpferd: { o: 2.6, s: 1, p: 'mitte', x: 'pferd' }, bubble: { o: 2.6, s: 1, p: 'seit', x: 'pferd' }, rattenschwanz: { o: 2.6, s: 1, p: 'gerade', x: 'schwaenze' }
+};
+function portrait(c, base, i, N) {
+  const [r0, stim] = base.split('_'), yaw = YAW[r0[1]], e = { b: 0, l: 0, o: 1, m: 'zu', y: 0, x: 0, ...LAUNE[stim](i) }, tierart = c.kopf && c.kopf !== 'normal' && !F.isCreature(c.kind) ? c.kopf : F.isCreature(c.kind) ? ART[c.kind] : null, z = tierart ? Z[tierart] : null;
+  if (F.isCreature(c.kind) && !z) return ganz(c, stim, i, N);
+  const g = new Pic(N), eng = F.isC64(c) && c.spr === 2 ? .66 : 1, cm = c.look === 'comic', mg = c.look === 'manga', w = c.sex === 'w' && !z, jung = c.age === 'jung', alt = c.age === 'alt', kd = c.kind, B = { schlank: .93, normal: 1, muskel: 1.05, maechtig: 1.14 }[c.build] || 1, side = sin(yaw);
+  const rx = (cm ? 17.5 : mg ? 15.4 : 14.4) * eng * (z && z.breit ? 1.12 : 1) * mix(1, B, .6), ry = (cm ? 17 : mg ? 17 : 17.6) * (jung ? .95 : 1) * (eng < 1 ? .86 : 1), cx = 32 - side * 1.6 * eng + e.x, cy = (cm ? 29 : 29.5) + e.y + (c.hat !== 'keine' ? 3 : 0) + (kd === 'mensch' && ['turm', 'afro'].includes(c.hair) && !z ? 3 : 0), k = eng, W = mix(1, 1.05, side);
+  // Punkt auf dem Kopf: Laenge in Grad, Hoehe v von -1 (Scheitel) bis 1 (Kinn)
+  const at = (lon, v, f = 1) => { const a = lon + yaw, q = Math.sqrt(Math.max(.1, 1 - v * v * .55)); return [cx + rx * W * f * q * sin(a), cy + ry * v]; }, sicht = lon => cos(lon + yaw), E = (p, m, q, a, b, rot, o) => g.ell(p, m, q, a, b, rot || 0, o), C = (p, m, a, r, b, s, o) => g.cap(p, m, a, r, b, s, o), an = { over: [H] };
+  g.gs = 1; const x = { g, c, e, i, yaw, side, k, rx, ry, cx, cy, at, sicht, E, C, cm, mg, w, jung, alt, an, W, z, stim };
+  if (!z || z.haar) haarHinten(x); schultern(x); ohrenH(x);
+  if (z) tier(x); else kopf(x);
+  return g;
+}
+function schultern(x) {
+  const { g, c, k, E, C, side, cx, cy, ry, e, w } = x, t = F.dress(c).top, Q = F.TOPS[t] || {}, bare = t === 'frei' || Q.haut === 2 || Q.haut === 3 || t === 'fell', kd = c.kind, robo = kd === 'roboter', sw = (w ? 19 : 23) * k * ({ schlank: .9, muskel: 1.08, maechtig: 1.2 }[c.build] || 1) * (1 - side * .28), nk = (w ? 5 : 7) * k * ({ schlank: .92, muskel: 1.2, maechtig: 1.3 }[c.build] || 1), y0 = cy + ry * .8, Y = Math.max(52, y0 + 6), X = 32 - side * 3 * k, haut = robo ? WP : x.z && x.z.col || S;
+  if (F.isCreature(kd)) { C(TO, haut, [32 - side * 2, y0], nk * 1.7, [32 - side * 4, 66], nk * 2.3, { tex: x.z.schuppe ? SCALE : null }); return; }
+  C(TO, haut, [cx - side * 3 * k, y0 - 3], nk, [X, Y + 4], nk * 1.1, { add: -.45 }); const st = bare ? S : T; g.poly(TO, st, [[X - nk * .8, Y - 1], [X + nk * .8, Y - 1], [X + sw * .8, Y + 3.4], [X + sw, 65], [X - sw, 65], [X - sw * .8, Y + 3.4]]); for (const d of [-1, 1]) C(TO, st, [X + d * nk, Y + 1.4], 3 * k, [X + d * sw * .84, Y + 6], 4.6 * k);
+  if (bare) { if (t !== 'frei' || w) for (const d of [-1, 1]) C(TO, T, [X + d * sw * .5, Y + 1], 1.4 * k, [X + d * sw * .42, 65], 2.2 * k); if (w || t === 'fell') g.poly(TO, T, [[X - sw * .8, 59.5], [X + sw * .8, 59.5], [X + sw * .8, 65], [X - sw * .8, 65]]); if (w) C(TO, D, [X - sw * .8, 59], .5, [X + sw * .8, 59], .5, { over: [TO] }); return; }
+  const v = X + side * 5 * k; if (['kurz', 'streifen', 'trikot', 'muskelshirt', 'tarn', 'netz', 'schuerze', 'mini'].includes(t)) E(TO, haut, [v, Y + 1], nk * 1.15, 4, 0, { over: [TO] }); else if (['anzug', 'jacke', 'leder', 'mantel', 'weste', 'gi', 'kimono', 'bluse', 'lang', 'matrose', 'hoodie'].includes(t)) { const m = ['anzug', 'jacke', 'leder', 'mantel', 'weste'].includes(t) ? WH : haut; g.poly(TO, m, [[v - nk * .95, Y], [v + nk * .95, Y], [v + 1, 65], [v - 1, 65]], { over: [TO] }); for (const d of [-1, 1]) C(TO, t === 'gi' || t === 'kimono' || t === 'matrose' ? A : T, [v + d * nk, Y - .6], 1.7 * k, [v + d * 1.4, 63], 1.1 * k, { add: .5 }); }
+  if (t === 'raumanzug' || t === 'ruestung' || t === 'pulli' || robo) { C(TO, t === 'pulli' ? T : t === 'ruestung' ? WP : A, [cx - side * 2 * k - nk, y0 + 4], 2.6 * k, [cx - side * 2 * k + nk, y0 + 4], 2.6 * k, { add: .2 }); if (t !== 'pulli') for (const d of [-1, 1]) E(TO, t === 'ruestung' ? WP : A, [X + d * sw * .8, Y + 6], 6 * k, 4.6, 0, { add: .3 }); } if (t === 'streifen') for (const y of [58, 62]) C(TO, A, [X - sw, y], .9, [X + sw, y], .9, { over: [TO] });
+  const s = c.schmuck; if (s === 'krawatte') { C(TO, A, [v, Y + 2], 1.6 * k, [v, 64], 2.6 * k); } if (s === 'fliege') for (const d of [-1, 1]) g.poly(TO, A, [[v, Y + 1], [v + d * 6 * k, Y - 2], [v + d * 6 * k, Y + 4]]); if (s === 'schal' || s === 'halstuch') { C(TO, A, [cx - side * 2 * k - nk * 1.2, y0 + 4], 3.2 * k, [cx - side * 2 * k + nk * 1.2, y0 + 4], 3.2 * k); C(TO, A, [v + 3 * k, Y], 2.4 * k, [v + 4 * k, 64], 2.2 * k, { add: -.4 }); } if (['kette', 'perlen', 'amulett', 'medaille'].includes(s)) { for (let n = -4; n <= 4; n++) E(TO, s === 'perlen' ? WH : M.FX, [v + n * 1.9 * k, Y + 5 - n * n * .3], 1, 1); if (s === 'amulett' || s === 'medaille') E(TO, M.FX, [v, Y + 7.4], 2.4 * k, 2.4, 0, { add: .5 }); } if (s === 'choker') C(TO, A, [cx - side * 3 * k - nk, y0 + 2], 1.1, [cx - side * 3 * k + nk, y0 + 2], 1.1, { over: [TO] });
+}
+// Schaedel, Kiefer und Zuege fuer Menschen und menschenaehnliche Arten
+function kopf(x) {
+  const { g, c, e, i, yaw, side, k, rx, ry, cx, cy, at, sicht, E, C, cm, mg, w, jung, alt, an, W } = x, kd = c.kind, f = c.face, B = c.build, robo = kd === 'roboter', bones = kd === 'skelett';
+  if (robo) { roboter(x); hut(x); return; } const kinn = (bones ? .42 : w || jung ? .46 : B === 'maechtig' ? .72 : .58) * (mg ? .74 : cm ? 1.1 : 1), haut = bones ? WH : S;
+  if (kd === 'alien') { E(H, S, [cx, cy - 4], rx * 1.12, ry * .92); C(H, S, [cx + side * 3, cy], rx * .8, [cx + side * 6, cy + ry * .78], rx * .3); } else {
+    E(H, haut, [cx - side * 1.6 * k, cy - ry * .2], rx * W, ry * .8); g.poly(H, haut, [[cx - rx * .94 * (1 - side * .3), cy - 2], [cx + rx * .94, cy - 2], [cx + rx * (.8 + side * .12), cy + ry * .42], [cx + side * rx * .5 + rx * kinn * (1 - side * .3), cy + ry * .9], [cx + side * rx * .42 - rx * kinn * (1 - side * .4), cy + ry * .9], [cx - rx * .8 * (1 - side * .55), cy + ry * .36]]); E(H, haut, [cx + side * rx * .46, cy + ry * .82], rx * kinn, ry * .2); }
+  // Wangen und Schatten
+  if (!bones) { const a = at(50, .34), b = at(-50, .34); if (sicht(-50) > .1) E(H, haut, b, 4 * k, 6, 0, { ...an, add: -.3 }); if (w && !cm) for (const q of [a, b]) E(H, S, [q[0], q[1] - 1], 3 * k, 2, 0, { ...an, add: .4 }); C(H, haut, [cx - rx * .5, cy + ry * .98], 1.4, [cx + rx * .5, cy + ry * .98], 1.4, { ...an, add: -.7 }); }
+  if (alt) for (const s of [-1, 1]) if (sicht(s * 30) > .2) C(H, S, at(s * 22, .3), .5, at(s * 28, .52), .4, { ...an, add: -1.4 });
+  // Ohren
+  if (!bones && kd !== 'alien') for (const s of [-1, 1]) { const lon = s * 88, q = at(lon, .04, 1.02), v = sicht(lon); if (v < -.35 || s > 0 && yaw > 20) continue; const X = side > .75 ? [cx - rx * .16, cy + 1] : q, spitz = kd === 'goblin' ? 12 : c.ohr === 'elf' ? 8 : 0; if (spitz) g.poly(H, S, [[X[0] + (side > .75 ? 2 : 0), X[1] - 4], [X[0] + (side > .75 ? 2 : 0), X[1] + 4.4], [X[0] + (side > .75 ? -spitz : s * spitz) * k, X[1] - 7]], { add: .2 }); else E(H, S, X, 2.8 * k, 4.4, 0, { add: side > .75 ? .35 : -.1 }); E(H, S, X, 1.2 * k, 2.4, 0, { ...an, add: -1.2 }); if (c.schmuck === 'ohrringe') E(HT, M.FX, [X[0], X[1] + 6], 1.4, 1.8, 0, { add: .5 }); }
+  if (kd === 'affe') { E(H, A, at(0, .5), rx * .62 * (1 - side * .3), ry * .4, 0, an); for (const s of [-1, 1]) if (sicht(s * 26) > .05) E(H, A, at(s * 26, -.12), 6 * k, 6, 0, an); }
+  if (kd === 'monster') { if (['hoerner', 'minotaur', 'ork'].includes(f) || !['zyklop', 'vielaug', 'kuerbis'].includes(f)) hoerner(x, 'stier'); }
+  if (!w && kd === 'mensch' && ['vollbart', 'kinnbart', 'dreitage'].includes(f)) { const m = f === 'dreitage' ? S : HA, o = { ...an, add: f === 'dreitage' ? -.75 : 0, tex: f === 'dreitage' ? null : (u, v, X, Y) => Math.sin(X * 1.3 + Y * .4) * .3 }; if (f !== 'kinnbart') g.poly(H, m, [at(-82, .12), at(-70, .3), at(-34, .44), at(34, .44), at(66, .3), [cx + rx * .96, cy + ry * .2], [cx + rx * .8, cy + ry * .8], [cx + side * rx * .4, cy + ry * 1.1], [cx - rx * .75 * (1 - side * .4), cy + ry * .8]], o); E(H, m, [cx + side * rx * .5, cy + ry * .86], rx * (f === 'kinnbart' ? .34 : .6), ry * (f === 'kinnbart' ? .24 : .3), 0, f === 'vollbart' ? { tex: o.tex } : o); }
+  augen(x); nase(x); mund(x);
+  if (!w && kd === 'mensch' && ['schnurrbart', 'vollbart'].includes(f)) for (const s of [-1, 1]) if (sicht(s * 14) > .05) C(H, HA, at(s * 3, .4), 1.7 * k, at(s * 30, .5), .8, an);
+  if (f === 'narbe' && sicht(34) > .1) C(H, RED, at(34, -.3), .6, at(24, .4), .6, an); if (f === 'sommer') for (const [l, v] of [[-34, .24], [-24, .3], [-30, .36], [26, .24], [34, .32], [22, .36]]) if (sicht(l) > .2) E(H, M.WOOD, at(l, v), .7, .7, 0, an); if (f === 'bemalt') for (const s of [-1, 1]) for (const v of [.2, .32]) if (sicht(s * 34) > .1) C(H, A, at(s * 20, v), .8, at(s * 50, v + .04), .8, an);
+  if (f === 'maske') { g.poly(H, A, [at(-86, .14), at(0, .1), at(60, .14), [cx + rx, cy + ry * .5], [cx + side * rx * .6 + rx * .5, cy + ry], [cx - rx * .5, cy + ry], at(-86, .6)], an); } if (f === 'cyborg' && sicht(28) > -.2) { E(H, WP, at(34, -.1), 7 * k, 8, 0, an); E(H, RED, at(26, -.08), 2.6 * k, 2.6, 0, { ...an, add: 1 }); } if (f === 'zombie') { C(H, RED, at(-40, .1), .7, at(-26, .3), .7, an); C(H, D, at(20, .62), .5, at(34, .7), .5, an); }
+  brille(x); haarVorn(x); hut(x);
+  if (Math.abs(e.b) > 10 && !['zyklop', 'vielaug', 'einauge'].includes(f) && !['alien', 'skelett'].includes(kd) && !['raumhelm', 'ritter'].includes(c.hat)) for (const s of [-1, 1]) braue(x, s * (cm ? 25 : 27), cm ? -.32 : mg ? -.36 : -.34, D); // Wut und Trauer auch durch den Pony hindurch
+}
+const haut = c => c.kopf && c.kopf !== 'normal' && !F.isCreature(c.kind) ? (Z[c.kopf].col || S) : (Z[ART[c.kind]] || {}).col || S;
+function auge(x, lon, v, r, o = {}) {
+  const { c, e, k, at, sicht, E, C, cm, mg, w, an, yaw } = x, s = sicht(lon); if (s < .12) return; const q = at(lon, v), kn = Math.max(.42, s) * k, h = r * (cm ? 1.3 : mg ? 1.36 : .8) * (o.h || 1), b = r * kn, off = Math.max(.02, e.o), zuege = (x.g.zuege = x.g.zuege || []).push({ q, b, h, sg: lon >= 0 ? 1 : -1, s, art: e.o < .2 || o.zu ? 'zu' : x.stim === 'lachen' ? 'froh' : 'auf', o: e.o, br: x.z ? 0 : e.b }), hot = c.kind === 'goblin' || c.face === 'zombie' || o.gelb, sg = lon >= 0 ? 1 : -1;
+  if (e.o < .2 || o.zu) { const up = x.stim === 'lachen'; C(H, D, [q[0] - b, q[1] + (up ? 1 : 0)], .55, [q[0], q[1] - (up ? 1.4 : -.6)], .65); C(H, D, [q[0], q[1] - (up ? 1.4 : -.6)], .65, [q[0] + b, q[1] + (up ? 1 : 0)], .55); }
+  else if (x.stim === 'lachen') { C(H, D, [q[0] - b, q[1] + 1.2], .7, [q[0], q[1] - 1.6], .8); C(H, D, [q[0], q[1] - 1.6], .8, [q[0] + b, q[1] + 1.2], .7); }
+  else { const hh = h * Math.min(1.3, off); E(H, D, q, b * 1.12, hh * 1.14); E(H, hot ? M.FX : WH, [q[0], q[1] + .1], b * .94, hh * .9); const blick = sin(yaw) * b * .3, ir = Math.min(b * .86, hh) * (mg ? .94 : cm ? .84 : .8) * (e.o > 1.2 ? .66 : 1); E(H, o.iris || M.IRIS, [q[0] + blick, q[1] + .2], Math.max(1, ir), Math.min(hh * .96, Math.max(1, ir) * (cm || mg ? 1.42 : 1.1)), 0, an); E(H, D, [q[0] + blick, q[1] + .3], o.schlitz ? .7 : Math.max(.8, ir * .55), Math.min(hh * .8, Math.max(.8, ir * (o.schlitz ? 1.1 : .62))), 0, an); E(H, WH, [q[0] + blick - ir * .35, q[1] - hh * .36], Math.max(.7, ir * .3), Math.max(.7, ir * .3), 0, an); C(H, haut(c), [q[0] - b, q[1] - hh * 1.05], 1.1, [q[0] + b, q[1] - hh * 1.05], 1.1, { add: -.35 }); C(H, D, [q[0] - b, q[1] - hh * .8], .6, [q[0] + b, q[1] - hh * .8], .6); if (w || mg) { C(H, D, [q[0] - b * 1.1, q[1] - hh * .9], .7, [q[0] + b * 1.1, q[1] - hh * .9], .7); if (w) C(H, D, [q[0] + sg * b, q[1] - hh * .9], .7, [q[0] + sg * (b + 1.8 * k), q[1] - hh * 1.35], .4); } if (c.face === 'muede' && !x.z) E(H, S, [q[0], q[1] - hh * .75], b * 1.2, hh * .55, 0, { ...an, add: -.3 }); }
+}
+const braue = (x, lon, v, m) => { const { e, k, at, sicht, C, cm, w } = x; if (sicht(lon) < .12) return; const s = lon >= 0 ? 1 : -1, a = at(lon - s * 11, v), b = at(lon + s * 13, v), d = Math.tan(e.b * D2R) * 5; C(H, m, [a[0], a[1] - e.l + d * .55], (w ? .8 : 1.3) * (cm ? 1.15 : 1), [b[0], b[1] - e.l - d * .55 + .6], .7); };
+function augen(x) {
+  const { c, k, cm, mg, w } = x, kd = c.kind, f = c.face, v = cm ? .06 : mg ? .08 : -.06, r = cm ? 3.7 : mg ? 4.5 : 4.1, l = cm ? 25 : 27;
+  if (kd === 'skelett') { for (const s of [-1, 1]) if (x.sicht(s * 27) > .05) { x.E(H, D, x.at(s * 27, 0), 5 * k, 5.4); if (f === 'gluehend' && x.e.o > .2) x.E(H, RED, x.at(s * 27, .02), 1.8 * k, 1.8, 0, { add: 1 }); else if (x.e.o > .2) x.E(H, WH, x.at(s * 27, .02), 1.1 * k, 1.1, 0, { add: 1 }); braue(x, s * 27, -.36, D); } return; }
+  if (kd === 'alien') { const L = { drei: [[-30, 0], [0, -.34], [30, 0]], zyklop: [[0, -.06]], vier: [[-34, .04], [34, .04], [-16, -.34], [16, -.34]] }[f] || [[-30, 0], [30, 0]]; for (const [a, b] of L) if (['gross', 'insekt', 'hirn', 'tentakel'].includes(f) && x.sicht(a) > .1 && x.e.o > .2) { const q = x.at(a, b); x.E(H, D, q, 6 * k * Math.max(.5, x.sicht(a)), 7.4 * Math.min(1.1, x.e.o), a > 0 ? 24 : -24); x.E(H, WH, [q[0] - 1.6, q[1] - 2.6], 1.3, 1.6); } else auge(x, a, b, f === 'zyklop' ? 7 : 4.6); return; }
+  if (f === 'zyklop' || f === 'einauge' && kd === 'goblin') { auge(x, 0, -.06, 7); braue(x, 1, -.5, D); return; } if (f === 'vielaug') { for (const [a, b, q] of [[-30, 0, 4], [30, 0, 4], [0, -.36, 3.4], [-20, -.5, 2.4], [22, -.52, 2.4]]) auge(x, a, b, q); return; }
+  const c0 = c.brille === 'klappe'; for (const s of [-1, 1]) { if (c0 && s > 0) continue; auge(x, s * l, v, r); if (c.kopf === 'normal') braue(x, s * l, v - (cm ? .42 : mg ? .46 : .3), c.kind === 'mensch' && c.hair !== 'glatze' ? HA : D); }
+}
+function nase(x) {
+  const { g, c, k, at, E, C, side, yaw, cm, mg, an, w } = x, kd = c.kind; if (kd === 'alien') { for (const s of [-1, 1]) if (x.sicht(s * 5) > .1) E(H, D, at(s * 5, .26), .6, .9, 0, an); return; } if (kd === 'skelett') { g.poly(H, D, [at(-6, .34), at(6, .34), at(0, .14)], an); return; }
+  const gr = kd === 'goblin' ? c.face === 'nase' ? 2.2 : 1.5 : w || cm || mg ? .8 : 1, y = .3; if (yaw > 60) { const a = at(6, .02), b = at(8, y); g.poly(H, S, [[a[0] - 3 * k, a[1]], [a[0], a[1]], [b[0] + 4.4 * gr * k, b[1] + .8], [b[0] - 1, b[1] + 3]]); E(H, S, [b[0] + 2.4 * gr * k, b[1] + .6], 2 * gr * k, (F.isC64(c) ? 2.7 : 1.8) * Math.sqrt(gr)); E(H, D, [b[0] + 1 * k, b[1] + 1.8], .7, .6, 0, an); return; }
+  const q = at(0, y), d = side * 3.4 * k * gr; if (mg) { C(H, S, [q[0] + d, q[1]], .6, [q[0] + d + 1.2, q[1] + 1], .6, { ...an, add: -1.6 }); return; } E(H, S, [q[0] + d, q[1]], 2.5 * gr * k, 2.1 * Math.sqrt(gr), 0, { ...an, add: .5 }); C(H, S, [q[0] + d - (yaw ? 2.6 : 0) * gr * k, q[1] - 8], .6, [q[0] + d - 2 * gr * k, q[1] - 1], .6, { ...an, add: -.9 }); C(H, S, [q[0] + d - 2.2 * gr * k, q[1] + 2.2], .7, [q[0] + d + 2 * gr * k, q[1] + 2.2], .7, { ...an, add: -1.5 }); if (!cm) for (const s of [-1, 1]) E(H, D, [q[0] + d + s * 1.3 * gr * k, q[1] + 1.8], .55, .5, 0, an);
+}
+function mund(x, o = {}) {
+  const { g, c, e, k, at, E, C, w, side, sicht, an, yaw, cm } = x, v = o.v || .58, L = o.b || (cm ? 15 : 17), a = at(-L, v), b = at(L, v), m0 = at(0, v), kd = c.kind, zahn = o.zahn || ['hauer', 'grinsen'].includes(c.face) && kd === 'goblin' || kd === 'monster'; let A_ = a, B_ = b; if (yaw > 60) { A_ = at(-34, v); B_ = [at(0, v)[0] + (o.vor || 0) + (F.isC64(c) ? -1.6 : .6), m0[1]]; } const mx = [(A_[0] + B_[0]) / 2, (A_[1] + B_[1]) / 2], b2 = Math.abs(B_[0] - A_[0]) / 2, lip = w && !x.z ? RED : D;
+  if (!x.z && c.face !== 'maske') g.mund = { a: A_, b: B_, m: e.m, seite: yaw > 60 }; const bogen = (h, r = .8, m = D) => { let p = null; for (let n = 0; n <= 6; n++) { const t = n / 6, q = [mix(A_[0], B_[0], t), mix(A_[1], B_[1], t) + h * 4 * t * (1 - t) - h * .5]; if (p) C(H, m, p, r, q, r); p = q; } };
+  switch (e.m) {
+    case 'zu': bogen(c.face === 'freundlich' || c.face === 'grinsen' ? 2.4 : c.face === 'streng' || c.face === 'boese' ? -1.4 : .5, w ? 1 : .75, lip); if (w && !x.z) bogen(.6, .35, D); break;
+    case 'klein': E(H, D, mx, Math.max(2, b2 * .62), 1.9); E(H, RED, [mx[0], mx[1] + .8], Math.max(1, b2 * .4), .8, 0, an); break;
+    case 'weit': E(H, D, [mx[0], mx[1] + .6], Math.max(2.4, b2 * .92), 3.8); E(H, WH, [mx[0], mx[1] - 1.7], Math.max(1.6, b2 * .66), 1, 0, an); E(H, RED, [mx[0], mx[1] + 2.4], Math.max(1.4, b2 * .56), 1.5, 0, an); break;
+    case 'rund': E(H, D, [mx[0], mx[1] + .6], Math.max(2, 3.2 * k * (yaw > 60 ? .8 : 1)), 4); E(H, RED, [mx[0], mx[1] + 2], Math.max(1, 1.9 * k), 1.8, 0, an); break;
+    case 'lachen': g.poly(H, D, [[A_[0] - 1, A_[1] - 1.6], [B_[0] + 1, B_[1] - 1.6], [mix(A_[0], B_[0], .8), mx[1] + 4.4], [mix(A_[0], B_[0], .2), mx[1] + 4.4]]); C(H, WH, [A_[0] + 1, A_[1] - .8], 1, [B_[0] - 1, B_[1] - .8], 1, an); E(H, RED, [mx[0], mx[1] + 3.4], Math.max(1.4, b2 * .5), 1.5, 0, an); break;
+    case 'zaehne': g.poly(H, D, [[A_[0], A_[1] - 2.4], [B_[0], B_[1] - 2.4], [B_[0], B_[1] + 3], [A_[0], A_[1] + 3]]); g.poly(H, WH, [[A_[0] + 1, A_[1] - 1.5], [B_[0] - 1, B_[1] - 1.5], [B_[0] - 1, B_[1] + 2], [A_[0] + 1, A_[1] + 2]]); C(H, D, [A_[0], A_[1] + .3], .35, [B_[0], B_[1] + .3], .35); for (let n = 1; n < 4; n++) C(H, D, [mix(A_[0], B_[0], n / 4), mx[1] - 1.8], .3, [mix(A_[0], B_[0], n / 4), mx[1] + 2.4], .3); break;
+    case 'grimm': bogen(-2.6, .9); break; case 'traurig': bogen(-3, .8, lip); break;
+  }
+  if (zahn && e.m !== 'zaehne') for (const s of [-1, 1]) { const q = s < 0 ? A_ : B_, X = q[0] - s * 1.6, up = kd === 'goblin' || c.face === 'ork' ? -1 : 1; g.poly(H, WH, [[X - 1.2, q[1]], [X + 1.2, q[1]], [X, q[1] + up * 4]]); }
+  if (e.traene != null) for (const s of [-1, 1]) if (sicht(s * 30) > .2) { const t = ((e.traene + (s > 0 ? 3 : 0)) % 8) / 8, q = at(s * 32, .12 + t * .7); E(H, M.BLUE, q, 1.1, 1.9); E(H, WH, [q[0] - .3, q[1] - .4], .5, .6); }
+}
+function brille(x) {
+  const { c, k, at, sicht, E, C, an, cm, mg, yaw } = x, t = c.brille; if (!t || t === 'keine') return; const v = cm ? .06 : mg ? .08 : -.06, l = cm ? 25 : 27, r = t === 'schutz' || t === 'stirn' ? 6.6 : 5.8;
+  if (t === 'cyber') { for (const s of [-1, 1]) if (sicht(s * 26) > 0) C(H, WP, at(0, v), 4.4, at(s * 46, v), 4); C(H, RED, at(-24, v), 1.5, at(24, v), 1.5, { over: [H], add: 1 }); return; } if (t === 'klappe') { if (sicht(l) > .1) { E(H, D, at(l, v), 5.6 * k, 5.6); } C(H, D, at(-60, -.5), .7, at(l, v - .2), .7, an); return; }
+  const y = t === 'stirn' ? -.62 : v, teil = t === 'stirn' ? HT : H; for (const s of [-1, 1]) { if (t === 'monokel' && s < 0 || sicht(s * l) < .1) continue; const q = at(s * l, y), b = r * k * Math.max(.5, sicht(s * l)); if (t === 'sonnen' || t === 'drei' || t === 'stirn') { E(teil, t === 'drei' ? s < 0 ? RED : M.BLUE : t === 'stirn' ? A : D, q, b, r * .8); E(teil, WH, [q[0] - b * .4, q[1] - r * .3], 1.2, .8); } else for (let n = 0; n < 16; n++) { const a = n / 16 * TAU, a2 = (n + 1) / 16 * TAU, m = t === 'schutz' ? A : t === 'monokel' ? M.FX : D; C(teil, m, [q[0] + Math.cos(a) * b, q[1] + Math.sin(a) * r * .9], .65, [q[0] + Math.cos(a2) * b, q[1] + Math.sin(a2) * r * .9], .65); } } if (t !== 'monokel') { C(teil, t === 'schutz' || t === 'stirn' ? WP : D, at(-6, y), .6, at(6, y), .6); C(teil, t === 'schutz' || t === 'stirn' ? WP : D, at(-l - 14, y), .6, at(-88, y + .02), .6); if (!yaw) C(teil, t === 'schutz' || t === 'stirn' ? WP : D, at(l + 14, y), .6, at(88, y + .02), .6); }
+}
+const strahn = (u, v, X, Y) => Math.sin(X * .9 + Y * .25) * .35 + Math.sin(X * 2.1) * .12, hatHaar = c => ['mensch', 'goblin', 'monster', 'tier'].includes(c.kind) && FRISUR[c.hair];
+function haarHinten(x) {
+  const { g, c, k, rx, ry, cx, cy, E, C, side, e, z } = x, f = z ? { o: 3, s: 0, b: 20 } : hatHaar(c); if (!f) return; const o = { tex: strahn, add: -.35 }, w = Math.sin(x.i / 8 * TAU) * .5, B0 = cx - side * rx * .42;
+  if (f.b || f.s > 8) { const b = f.b || f.s, br = rx * (f.x === 'locken' ? 1.3 : f.x === 'zack' ? 1.2 : 1.08) * (1 - side * .2); g.poly(BK, HA, [[B0 - br, cy - ry * .3], [B0 + br * (1 - side * .7), cy - ry * .3], [B0 + br * (1 - side * .8) + 1, cy + 4 + b], [B0 - br - 1 - w, cy + 4 + b]], o); if (f.x === 'welle' || f.x === 'locken') for (let n = 0; n < 6; n++) for (const s of [-1, 1]) { if (s > 0 && side > .75) continue; E(BK, HA, [B0 + s * br, cy - 2 + n * b / 5], 3.6 * k, 3.4, 0, { add: n % 2 ? -.5 : .1 }); } if (f.x === 'zack') for (let n = 0; n < 5; n++) for (const s of [-1, 1]) { if (s > 0 && side > .75) continue; g.poly(BK, HA, [[B0 + s * br * .8, cy - 6 + n * 5], [B0 + s * br * .8, cy + 1 + n * 5], [B0 + s * (br + 7 * k), cy + 3 + n * 5]], o); } if (f.x === 'dread') for (let n = 0; n < 7; n++) C(BK, HA, [B0 - br + n * br / 3, cy], 1.9 * k, [B0 - br * 1.06 + n * br / 2.8, cy + b + 4 + n % 2 * 2], 1.6 * k, { tex: t => Math.sin(t * 40) * .5 }); }
+  const band = (a, l, r0, r1, m = HA) => { for (let n = 0; n < l.length - 1; n++) C(BK, m, [a[0] + l[n][0] * k, a[1] + l[n][1]], mix(r0, r1, n / l.length) * k, [a[0] + l[n + 1][0] * k, a[1] + l[n + 1][1]], mix(r0, r1, (n + 1) / l.length) * k, { tex: strahn, add: n % 2 ? -.2 : .05 }); }, hin = [cx - rx * (side > .1 ? .95 * side : 0), cy - ry * .5];
+  if (f.x === 'pferd') band([hin[0] + (side ? 0 : rx * .5), hin[1] - 5], side ? [[0, 0], [-6, -3], [-10, 5], [-11, 16], [-8, 28 + w]] : [[0, 0], [8, -5], [13, 3], [14, 14], [11, 26 + w]], 4.6, 2.2); if (f.x === 'zopf') band([hin[0], cy + ry * .3], [[0, 0], [-4, 8], [-5, 18], [-3, 28 + w]], 4, 2.4); if (f.x === 'seitzopf') band([cx + rx * .7 * (1 - side), cy + ry * .4], [[0, 0], [4, 8], [4, 18], [2, 27]], 3.8, 2.2);
+  if (f.x === 'schwaenze' || f.x === 'zoepfe') for (const s of [-1, 1]) { if (s > 0 && side > .75) continue; band([cx + s * rx * .95 * (side > .75 ? .7 : 1), cy - (f.x === 'schwaenze' ? 6 : -4)], [[0, 0], [s * 6, 4], [s * 8, 14], [s * 6, 26 + w]], 4.2, 2.4); } if (f.x === 'dutt' || f.x === 'knoten') E(BK, HA, [cx - side * rx * .8, cy - ry * (side > .75 ? .7 : 1.08)], 6 * k, 5.6, 0, { tex: strahn }); if (f.x === 'doppeldutt') for (const s of [-1, 1]) E(BK, HA, [cx + s * rx * .8 * (1 - side * .4) - side * 3, cy - ry * .86], 5.4 * k, 5.4, 0, { tex: strahn });
+}
+function ohrenH(x) { // Tierohren und Hoerner als Schmuck
+  const { c, z } = x; if (z || F.isCreature(c.kind) || c.ohr === 'normal' || c.ohr === 'elf' || !c.ohr) return; if (['hoerner', 'widder'].includes(c.ohr)) return hoerner(x, c.ohr === 'widder' ? 'schnecke' : 'stier'); if (c.ohr === 'antennen') return fuehler(x); tierohr(x, c.ohr === 'hase' ? 'lang' : 'spitz', HA);
+}
+function tierohr(x, art, m) {
+  const { g, rx, ry, cy, k, at, E, side, c, C, yaw } = x; for (const s of yaw > 60 ? [-1] : [-1, 1]) { const lon = s * (art === 'haeng' || art === 'seit' || art === 'segel' ? 84 : 46), q = side > .75 ? [x.cx - rx * (art === 'lang' ? .1 : .3), cy - ry * .62] : at(lon, art === 'haeng' || art === 'seit' || art === 'segel' ? -.36 : -.72), i = m === D ? D : A;
+    if (art === 'spitz') { g.poly(HT, m, [[q[0] - 5.4 * k, q[1] + 3], [q[0] + 5.4 * k, q[1] + 3], [q[0] + s * 4 * k, q[1] - 12]]); g.poly(HT, i, [[q[0] - 2.4 * k, q[1] + 2], [q[0] + 2.4 * k, q[1] + 2], [q[0] + s * 3 * k, q[1] - 7]], { add: -.3 }); } if (art === 'rund' || art === 'gross') { const r = art === 'gross' ? 8.6 : 5.6; E(HT, m, [q[0] + s * 2 * k, q[1] - (art === 'gross' ? 3 : 1)], r * k, r); E(HT, i, [q[0] + s * 2 * k, q[1] - (art === 'gross' ? 2.4 : .4)], r * .6 * k, r * .6); } if (art === 'lang') { C(HT, m, [q[0], q[1] + 2], 3.6 * k, [q[0] + s * 4 * k, Math.max(3, q[1] - 17)], 2.8 * k); C(HT, i, [q[0], q[1]], 1.5 * k, [q[0] + s * 3.6 * k, Math.max(5, q[1] - 14)], 1.3 * k); }
+    if (art === 'haeng') C(HT, i, [q[0], q[1] - 3], 4.4 * k, [q[0] + (side > .75 ? -4 : s * 4) * k, q[1] + 15], 5 * k); if (art === 'seit') C(HT, m, [q[0], q[1] + 2], 3 * k, [q[0] + (side > .75 ? -10 : s * 11) * k, q[1] + 4], 2 * k); if (art === 'segel') { E(HT, m, [q[0] + (side > .75 ? -6 : s * 8) * k, q[1] + 8], 10 * k, 14, 0, { add: -.3 }); E(HT, i, [q[0] + (side > .75 ? -6 : s * 8) * k, q[1] + 8], 6.6 * k, 10); } }
+}
+function hoerner(x, art) {
+  const { g, ry, cy, cx, k, at, C, E, side, yaw, rx } = x, L = (l, m, r) => { for (let n = 0; n < l.length - 1; n++) C(HT, m, l[n], Math.max(.4, r * (1 - n / (l.length - 1) * .75)) * k, l[n + 1], Math.max(.3, r * (1 - (n + 1) / (l.length - 1) * .75)) * k, { add: n % 2 ? -.3 : .1 }); }; if (art === 'ein') { const q = at(0, -.72); L([[q[0], q[1] + 3], [q[0] + side * 5, q[1] - 6], [q[0] + side * 10, q[1] - 16]], M.FX, 2.8); return; }
+  for (const s of yaw > 60 ? [-1] : [-1, 1]) { const q = side > .75 ? [cx - rx * .06, cy - ry * .78] : at(s * 40, -.74), d = side > .75 ? 1 : s; if (art === 'stier') L([[q[0], q[1] + 3], [q[0] + d * 6 * k, q[1] - 1], [q[0] + d * 9 * k, q[1] - 6], [q[0] + d * 7 * k, q[1] - 13]], WH, 3.4); if (art === 'hinten') { const h = side > .75 ? -1 : s; L([[q[0], q[1] + 3], [q[0] + h * 3 * k, q[1] - 5], [q[0] + h * 8 * k, q[1] - 11], [q[0] + h * 13 * k, q[1] - 12]], WH, 3.2); } if (art === 'geweih') { L([[q[0], q[1] + 3], [q[0] + s * 3 * k, q[1] - 6], [q[0] + s * 9 * k, q[1] - 14]], M.WOOD, 2); L([[q[0] + s * 3 * k, q[1] - 6], [q[0] - s * 2 * k, q[1] - 13]], M.WOOD, 1.5); L([[q[0] + s * 6 * k, q[1] - 10], [q[0] + s * 13 * k, q[1] - 9]], M.WOOD, 1.4); } if (art === 'schnecke') { const l = [], h = side > .75 ? -1 : s; for (let n = 0; n < 10; n++) { const a = -90 + n * 40, r = 7.4 - n * .55; l.push([q[0] + h * (5 + cos(a) * r) * k, q[1] + 7 + sin(a) * r]); } L(l, M.WOOD, 3.6); } }
+}
+const fuehler = x => { const { at, C, E, k, side } = x; for (const s of [-1, 1]) { const q = at(s * 20, -.86), e = [q[0] + (s * 5 + side * 4) * k, q[1] - 12]; C(HT, D, [q[0], q[1] + 2], .9, e, .7); E(HT, A, e, 2, 2); } };
+function haarVorn(x) {
+  const { g, c, k, rx, ry, cx, cy, at, E, C, side, yaw } = x, f = hatHaar(c); if (!f) return; const zu = F.HAT_ZU(c), o = { tex: strahn }, X0 = cx - side * 1.6 * k, O = zu ? 1 : f.o, front = (X, Y) => { const u = (X - X0) / (rx * 1.06), v = (Y - cy) / ry; return side > .75 ? u < .38 || v < -.62 : side > .1 ? v < -.52 - .1 * u || u < -.62 : v < -.52 + Math.abs(u) ** 4 * .5; };
+  if (f.x === 'halb') { for (const s of [-1, 1]) if (x.sicht(s * 84) > -.3) C(H, HA, at(s * 86, -.3, 1.04), 3 * k, at(s * 88, .2, 1.02), 2.4 * k, o); return; } if (f.x === 'iro') { if (zu) return; for (let n = 0; n < 7; n++) { const t = n / 6, q = side > .1 ? [cx + rx * mix(-.8, .6, t), cy - ry * (.7 + Math.sin(t * Math.PI) * .32)] : [cx, cy - ry * mix(.5, 1, t)]; g.poly(H, HA, [[q[0] - 3.4 * k, q[1] + 3], [q[0] + 3.4 * k, q[1] + 3], [q[0] - side * 4, q[1] - 10]], { tex: strahn, add: n % 2 ? -.3 : .2 }); } return; }
+  const kappe = (r1, r2) => g.ell(H, HA, [X0, cy - ry * .2 - O * .5], rx * 1.07 + r1, ry * .84 + O * .7 + r2, 0, { tex: strahn, clip: (u, v) => front(X0 + u, cy - ry * .2 - O * .5 + v) && cy - ry * .2 - O * .5 + v < cy + Math.min(6, f.s) }); kappe(f.x === 'locken' ? 3.4 * k : .6, 0);
+  for (const s of [-1, 1]) { if (s > 0 && yaw > 20 || f.s < 0) continue; const L = Math.max(0, f.s), p = side > .75 ? [cx - rx * .55, cy - ry * .4] : at(s * 86, -.4, 1.05), q = [p[0] + (side > .75 ? -1 : s * .6) * k, cy + Math.min(24, L)], q2 = f.x === 'asym' && s < 0 ? [q[0], cy + 2] : q; C(H, HA, p, 3.2 * k, q2, (L > 8 ? 3.4 : 1.6) * k, o); if (side > .75 && L > 3) C(H, HA, [cx - rx * .74, cy - ry * .3], 5 * k, [cx - rx * .8, cy + Math.min(24, L)], 5 * k, o); if (f.x === 'locken') for (let n = 0; n < 5; n++) E(H, HA, [p[0] + s * 1.6 * k, cy - ry * .5 + n * (ry * .5 + L) / 4], 3.6 * k, 3.6, 0, { add: n % 2 ? -.4 : .2 }); }
+  if (!zu) { const pony = (l, m = HA) => g.poly(H, m, l, o); if (f.p === 'gerade') pony([at(-66, -.7), at(66, -.7), at(60, -.32), at(30, -.28), at(0, -.3), at(-30, -.28), at(-60, -.32)]); if (f.p === 'seit') pony([at(-60, -.78), at(50, -.84), at(62, -.36), at(36, -.44), at(0, -.56), at(-30, -.4), at(-64, -.26)]); if (f.p === 'mitte') for (const s of [-1, 1]) pony([at(0, -.86), at(s * 60, -.7), at(s * 72, -.1), at(s * 50, -.42), at(s * 14, -.62)]); if (f.p === 'kurz') for (let n = -2; n < 3; n++) pony([at(n * 24 - 14, -.66), at(n * 24 + 14, -.66), at(n * 24 + 8, -.42)]); if (f.p === 'zack') for (let n = -2; n < 3; n++) pony([at(n * 26 - 16, -.72), at(n * 26 + 16, -.72), at(n * 26 + 12, -.16 - Math.abs(n) * .04)]);
+    if (f.x === 'zack' || f.x === 'stachel') for (let n = -3; n < 4; n++) { const a = n * (f.x === 'stachel' ? 24 : 27) - side * 14, q = [X0 + sin(a) * rx, cy - ry * .2 - cos(a) * ry * .82], h = f.x === 'stachel' ? 9 : 7; pony([[q[0] - cos(a) * 4 * k, q[1] - sin(a) * 4], [q[0] + cos(a) * 4 * k, q[1] + sin(a) * 4], [q[0] + sin(a) * h * k, Math.max(1, q[1] - cos(a) * h)]]); } if (f.x === 'tolle') { E(H, HA, [cx + side * 6 * k, cy - ry * .86], rx * .66, 6.4, -8, { tex: strahn, add: .2 }); } if (f.x === 'kranz') for (let n = 0; n < 9; n++) E(H, HA, at(-80 + n * 20, -.62 - Math.sin(n / 8 * Math.PI) * .16, 1.02), 2.8 * k, 2.4, 0, { add: n % 2 ? -.5 : .4 }); if (f.x === 'schwaenze' || f.x === 'zoepfe') for (const s of [-1, 1]) if (!(s > 0 && side > .75)) E(HT, A, [cx + s * rx * .95 * (side > .75 ? .7 : 1), cy - (f.x === 'schwaenze' ? 6 : -4)], 2.4 * k, 2.4); }
+}
+function hut(x) {
+  const { g, c, k, rx, ry, cx, cy, at, E, C, side, yaw, an } = x, h = c.hat; if (!h || h === 'keine') return; const HU = M.HAT, X = cx - side * 1.6 * k, R = rx * 1.12, y = cy - ry * .42, dom = (m, r, hh, o = {}) => g.ell(HT, m, [X, y], r, hh, 0, { clip: (u, v) => v < (o.u || 0), ...o }), band = (m, v, d, l = R) => C(HT, m, [X - l, y + v], d, [X + l, y + v], d), krempe = (l, d, m = HU, v = 0) => C(HT, m, [X - l * (1 - side * .15), y + v], d, [X + l * (1 + side * .1), y + v], d);
+  switch (h) {
+    case 'helm': dom(HU, R, ry * .74); krempe(R * 1.06, 1.8); break; case 'bauhelm': dom(HU, R, ry * .74); krempe(R * 1.2, 1.7); C(HT, HU, [X, y - ry * .74], 1.8, [X, y - 3], 1.8, { add: .7 }); break;
+    case 'raumhelm': for (let n = 0; n < 30; n++) { const a = n / 30 * TAU, b = (n + 1) / 30 * TAU; C(HT, n > 6 && n < 24 ? WH : WH, [X + Math.cos(a) * R * 1.12, cy - 1 + Math.sin(a) * ry * 1.12], 2.2 * k, [X + Math.cos(b) * R * 1.12, cy - 1 + Math.sin(b) * ry * 1.12], 2.2 * k); } C(HT, WH, [X - R * .6, cy - ry * .8], .9, [X - R * .8, cy - ry * .4], .9, { add: 1 }); break;
+    case 'ritter': dom(WP, R * 1.02, ry * .82, { u: 40, clip: null }); E(HT, WP, [X, cy], R * 1.02, ry * 1.04); C(HT, D, at(-50, -.1), 1.7, at(50, -.1), 1.7); for (let n = -2; n < 3; n++) if (x.sicht(n * 14) > .1) C(HT, D, at(n * 14, .34), .6, at(n * 14, .66), .6); C(HT, WP, at(0, -.5), 1, at(0, .9), 1, { add: .7 }); C(HT, RED, [X - 2, y - ry * .7], 2.4 * k, [X - 9 * k, y - ry * .9], 3.4 * k); break;
+    case 'wikinger': dom(WP, R, ry * .74); band(A, 0, 1.8); for (const s of yaw > 60 ? [-1] : [-1, 1]) { const q = [X + s * R * .95 * (1 - side * .8), y - 4]; C(HT, WH, q, 3 * k, [q[0] + s * 6 * k, q[1] - 5], 2 * k); C(HT, WH, [q[0] + s * 6 * k, q[1] - 5], 2 * k, [q[0] + s * 5 * k, q[1] - 13], .5); } break;
+    case 'muetze': dom(HU, R, ry * .78); band(A, 0, 2.6); E(HT, A, [X, y - ry * .8], 3.4 * k, 3.4); break; case 'santa': dom(HU, R, ry * .74); C(HT, HU, [X, y - ry * .6], 7 * k, [X - R * 1.02, y - 3], 3 * k); band(WH, 0, 2.8); E(HT, WH, [X - R * 1.12, y + 1], 3.4 * k, 3.4); break;
+    case 'cap': case 'schirm': dom(HU, R, ry * .7); band(h === 'cap' ? HU : A, 0, 1.4); C(HT, h === 'cap' ? HU : D, [X + side * R * .7 - R * .7 * (1 - side), y + 2.4], 1.6, [X + R * (.7 + side * .7), y + 2.6], 1.6, { add: -.4 }); if (h === 'schirm') E(HT, M.FX, at(0, -.72), 2 * k, 2, 0, { add: .5 }); break;
+    case 'hut': dom(HU, R * .86, ry * .84); band(A, -1.8, 1.3, R * .84); krempe(R * 1.42, 1.7); break; case 'cowboy': dom(HU, R * .82, ry * .9); E(HT, HU, [X, y - ry * .94], 5 * k, 3, 0, { add: -.9 }); band(A, -2, 1.2, R * .8); for (const s of [-1, 1]) C(HT, HU, [X, y + 1.4], 1.9, [X + s * R * 1.5, y - 3.6], 1.5); break;
+    case 'zylinder': g.poly(HT, HU, [[X - R * .84, y], [X + R * .84, y], [X + R * .9, Math.max(1, y - ry * 1.1)], [X - R * .9, Math.max(1, y - ry * 1.1)]]); band(A, -2, 1.7, R * .84); krempe(R * 1.3, 1.5); break; case 'zauberhut': g.poly(HT, HU, [[X - R * .9, y], [X + R * .9, y], [X - 5 * k, 1]]); band(A, -2, 1.5, R * .82); krempe(R * 1.46, 1.8); E(HT, M.FX, [X + 2, y - 10], 1.8, 1.8, 0, { add: .5 }); break;
+    case 'krone': case 'tiara': { const u = h === 'krone' ? 9 : 5; band(M.FX, -2, 2, R * .92); for (let n = -2; n < 3; n++) { const q = X + n * R * .42; g.poly(HT, M.FX, [[q - 3.4 * k, y - 2], [q + 3.4 * k, y - 2], [q, y - 3 - u * (n === 0 && h === 'tiara' ? 1.6 : 1)]]); E(HT, n % 2 ? M.BLUE : RED, [q, y - 2.2], 1.2, 1.2, 0, { add: .3 }); } break; }
+    case 'stirnband': band(HU, 0, 1.9); if (side > .1) for (const d of [3, 7]) C(HT, HU, [X - R, y], 1.4, [X - R - 8 * k, y + d], .9); break; case 'kopfhoerer': for (let n = 0; n < 10; n++) { const a = 180 + n * 18; C(HT, D, [X + cos(a) * R, cy - 4 + sin(a) * ry * .98], 1.5, [X + cos(a + 18) * R, cy - 4 + sin(a + 18) * ry * .98], 1.5); } for (const s of yaw > 60 ? [0] : [-1, 1]) E(HT, HU, [X + s * R * (1 - side * .3), cy], 4 * k, 6); break;
+    case 'kapuze': for (let n = 0; n < 22; n++) { const a = 150 + n * 11, b = a + 11; C(HT, HU, [X - side * 3 + cos(a) * R * 1.06, cy - 1 + sin(a) * ry * 1.04], 3.8 * k, [X - side * 3 + cos(b) * R * 1.06, cy - 1 + sin(b) * ry * 1.04], 3.8 * k); } if (side > .3) E(HT, HU, [X - R * .5, cy], R * .62, ry * 1.02, 0, { add: -.2 }); break;
+    case 'koch': E(HT, WH, [X, y - ry * .62], R * 1.1, ry * .5); for (const s of [-1, 0, 1]) E(HT, WH, [X + s * R * .6, y - ry * .9], R * .46, 5.4, 0, { add: s ? -.2 : .2 }); g.poly(HT, WH, [[X - R * .9, y - ry * .5], [X + R * .9, y - ry * .5], [X + R * .94, y + 1], [X - R * .94, y + 1]], { add: -.2 }); break;
+    case 'barett': E(HT, HU, [X - 3 * k, y - 5], R * 1.12, 7, -8); band(HU, 0, 1.3); break; case 'bandana': dom(HU, R * 1.01, ry * .7); band(HU, 0, 1.4); for (let n = -2; n < 3; n++) if (x.sicht(n * 26) > .1) E(HT, WH, at(n * 26, -.7), 1, 1); C(HT, HU, [X - R * .96, y + 2], 2.2, [X - R * 1.1, y + 11], 1.2); break;
+    case 'turban': for (let n = 0; n < 4; n++) E(HT, HU, [X, y - 2 - n * 4], R * (1.06 - n * .16), 4.6, n % 2 ? 8 : -8, { add: n % 2 ? -.35 : .15 }); E(HT, A, at(0, -.7), 2.4 * k, 3, 0, { add: .5 }); break; case 'fez': g.poly(HT, HU, [[X - R * .74, y], [X + R * .74, y], [X + R * .56, y - ry * .72], [X - R * .56, y - ry * .72]]); C(HT, D, [X, y - ry * .74], .7, [X - R * .7, y - ry * .4], .7); break;
+    case 'sombrero': case 'stroh': dom(h === 'stroh' ? M.FX : HU, R * .74, ry * .82); band(A, -2, 1.5, R * .74); krempe(R * (h === 'stroh' ? 1.5 : 1.8), 2, h === 'stroh' ? M.FX : HU); break; case 'federhut': dom(HU, R * .92, ry * .6); krempe(R * 1.4, 1.8); for (let n = 0; n < 5; n++) C(HT, n % 2 ? RED : A, [X - R * .5 - n * 3 * k, y - 4 - n * 2.6], 2.2 * k, [X - R * .7 - n * 4 * k, y - 8 - n * 2.4], 1.6 * k); break;
+    case 'pharao': dom(HU, R * 1.06, ry * .74); for (const s of [-1, 1]) if (!(s > 0 && yaw > 60)) C(HT, HU, [X + s * R, y], 4 * k, [X + s * R * 1.16, cy + ry], 5 * k, { tex: t => Math.sin(t * 40) > 0 ? .5 : -.6 }); band(M.FX, 0, 1.7); E(HT, M.FX, at(0, -.72), 1.8, 3, 0, { add: .4 }); break;
+    case 'blumen': for (let n = -4; n < 5; n++) { const q = [X + n * R * .25, y - 1 - Math.cos(n * .38) * 3]; E(HT, [RED, M.FX, WH, A][(n + 8) % 4], q, 2.8 * k, 2.6); E(HT, M.FX, q, 1, 1, 0, { add: .4 }); } break; case 'geweih': hoerner(x, 'geweih'); break; case 'schein': for (let n = 0; n < 18; n++) { const a = n * 20; C(HT, M.FX, [X + cos(a) * 11 * k, 4 + sin(a) * 2.4], 1, [X + cos(a + 20) * 11 * k, 4 + sin(a + 20) * 2.4], 1, { add: .7 }); } break;
+    case 'schleife': { const q = side > .75 ? [X - 4, cy - ry] : [X + R * .5, cy - ry * .86]; for (const s of [-1, 1]) g.poly(HT, HU, [[q[0], q[1]], [q[0] + s * 9 * k, q[1] - 5], [q[0] + s * 9 * k, q[1] + 5]]); E(HT, HU, q, 2 * k, 2, 0, { add: .5 }); break; } case 'bade': dom(HU, R * 1.01, ry * .76); band(A, 0, 1.1); break; case 'haube': band(WH, -1, 2.6); for (let n = -3; n < 4; n++) E(HT, WH, [X + n * R * .3, y - 4 - Math.cos(n * .5) * 2], 3 * k, 3.4, 0, { add: n % 2 ? -.25 : .1 }); break;
+    case 'pilot': dom(HU, R * 1.02, ry * .76); for (const s of [-1, 1]) if (!(s > 0 && yaw > 20)) C(HT, HU, [X + s * R * (side > .75 ? .3 : .98), y], 3.4 * k, [X + s * R * (side > .75 ? .34 : .94), cy + ry * .5], 3 * k); for (const s of [-1, 1]) if (x.sicht(s * 24) > .1) { E(HT, WP, at(s * 24, -.62), 5 * k, 4); E(HT, A, at(s * 24, -.62), 3.4 * k, 2.7, 0, { add: .4 }); } break;
+  }
+}
+function roboter(x) {
+  const { g, c, e, k, rx, ry, cx, cy, at, E, C, side, sicht, an } = x, f = c.face, R = rx * (1 - side * .06), tier_ = F.isCreature(c.kind), ks = (m, x0, y0, x1, y1, o) => g.poly(H, m, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], o), v = cx + side * 5 * k, b = R * (.74 - side * .18);
+  if (f === 'kuppel') { E(H, S, [cx, cy - 2], R, ry * .9); ks(S, cx - R, cy - 2, cx + R, cy + ry * .8); } else if (f === 'spitz') g.poly(H, S, [[cx - R, cy + ry * .8], [cx + R, cy + ry * .8], [cx + R * .8, cy - ry * .5], [cx, cy - ry * 1.05], [cx - R * .8, cy - ry * .5]]); else { ks(S, cx - R, cy - ry * .72, cx + R, cy + ry * .8); E(H, S, [cx, cy - ry * .7], R * .98, 4); } for (const s of side > .75 ? [-1] : [-1, 1]) E(H, WP, [cx + s * R * (side > .75 ? .2 : 1.02), cy], 3 * k, 5); C(H, S, [cx - R, cy + ry * .24], .5, [cx + R, cy + ry * .24], .5, { ...an, add: -1.2 }); C(HT, WP, [cx - 4, cy - ry * .8], .9, [cx - 5, cy - ry * 1.2], .9); E(HT, e.m !== 'zu' ? M.FX : A, [cx - 5, cy - ry * 1.24], 2, 2, 0, { add: .7 });
+  ks(D, v - b, cy - ry * .4, v + b, cy + 2); const an_ = e.o > .2, lichter = f === 'zyklop' || f === 'kuppel' ? [0] : [-1, 1], m = x.stim === 'wut' || c.face === 'boese' ? RED : f === 'schirm' ? M.FX : A; for (const s of lichter) { const q = [v + s * b * .48, cy - ry * .15]; if (!an_) C(H, m, [q[0] - 3 * k, q[1]], .7, [q[0] + 3 * k, q[1]], .7, { add: .6 }); else if (x.stim === 'lachen') { C(H, m, [q[0] - 3 * k, q[1] + 1], .9, [q[0], q[1] - 2], .9, { add: .8 }); C(H, m, [q[0], q[1] - 2], .9, [q[0] + 3 * k, q[1] + 1], .9, { add: .8 }); } else { E(H, m, q, (lichter.length < 2 ? 5 : 3.2) * k, 3.4 * Math.min(1.2, e.o), 0, { add: .8 }); E(H, WH, [q[0] - 1, q[1] - 1], 1, 1); if (e.b > 5) C(H, D, [q[0] - s * 4 * k, q[1] - 1.4], 1, [q[0] + s * 4 * k, q[1] - 4], 1); if (e.b < -5) C(H, D, [q[0] - s * 4 * k, q[1] - 4], 1, [q[0] + s * 4 * k, q[1] - 1.4], 1); } }
+  const my = cy + ry * .5, h = { zu: .8, klein: 1.6, weit: 3.4, rund: 3.4, lachen: 2.8, zaehne: 2.4, grimm: 1, traurig: .8 }[e.m]; ks(D, v - b * .8, my - h - .8, v + b * .8, my + h + .8); for (let n = 0; n < 6; n++) C(H, m, [v - b * .66 + n * b * .265, my + h * .8 * (e.m === 'weit' ? Math.sin(n * 2.1 + x.i) : 1)], .7, [v - b * .66 + n * b * .265, my - h * .8 * (e.m === 'weit' ? Math.abs(Math.cos(n * 1.7 + x.i)) : 1)], .7, { add: .6 });
+}
+// Tierkoepfe und Monster
+function tier(x) {
+  const { g, c, z, e, i, yaw, side, k, rx, ry, cx, cy, at, sicht, E, C, an, cm, mg } = x, col = z.col || S, tex = z.schuppe ? SCALE : z.maul || z.fell || z.wolle || z.eule ? FUR : null, wd = Math.sin(i / 8 * TAU), of = { zu: 0, klein: .45, weit: 1, rund: .9, lachen: .8, zaehne: .35, grimm: 0, traurig: 0 }[e.m];
+  if (z.robot) { roboter(x); return; } if (z.maehne) for (let n = 0; n < 14; n++) { const a = n / 14 * 360; E(BK, A, [cx - side * 5 + cos(a) * rx * 1.12, cy + sin(a) * ry * 1.02], 7 * k, 7, 0, { add: n % 2 ? -.4 : .1 }); } if (z.ohr) tierohr(x, z.ohr, z.ohrcol || S); if (z.fuehler) fuehler(x); if (z.finne) g.poly(HT, S, [[cx - 6 * k, cy - ry * .7], [cx + 4 * k, cy - ry * .8], [cx - 6 * k, cy - ry * 1.4]]);
+  if (z.flamme) { for (const [m, r, h] of [[RED, 1.1, 1.3], [M.FX, .82, .92], [WH, .5, .5]]) { E(H, m, [cx, cy + 3], rx * r, ry * .8 * r); for (const s of [-1, 0, 1]) C(H, m, [cx + s * rx * .55 * r, cy], rx * .4 * r, [cx + s * rx * .7 * r + wd * 3, cy - ry * h * (s ? .84 : 1.1)], .3); } } else if (z.pilz) { E(H, WH, [cx, cy + 4], rx * .82, ry * .8); E(HT, M.HAT, [cx, cy - 3], rx * 1.35, ry * .95, 0, { clip: (u, v) => v < 1 }); for (const [a, b] of [[-46, -.5], [0, -.76], [46, -.5]]) E(HT, WH, at(a, b, 1.1), 3.6 * k, 3); } else if (z.kuerbis) { for (const [a, r] of [[-.62, .5], [.62, .5], [-.3, .56], [.3, .56], [0, .5]]) E(H, S, [cx + a * rx, cy], rx * r, ry * .86); C(HT, M.WOOD, [cx, cy - ry * .8], 2.4, [cx - 3, cy - ry * 1.12], 2); } else if (z.monitor) { g.poly(H, S, [[cx - rx * 1.05, cy - ry * .8], [cx + rx * 1.05, cy - ry * .8], [cx + rx * 1.05, cy + ry * .78], [cx - rx * 1.05, cy + ry * .78]]); const v = cx + side * 5; g.poly(H, D, [[v - rx * .76 * (1 - side * .3), cy - ry * .6], [v + rx * .76 * (1 - side * .3), cy - ry * .6], [v + rx * .76 * (1 - side * .3), cy + ry * .5], [v - rx * .76 * (1 - side * .3), cy + ry * .5]]); }
+  else if (z.eckig) g.poly(H, S, [[cx - rx, cy - ry * .6], [cx - rx * .5, cy - ry * .9], [cx + rx * .7, cy - ry * .84], [cx + rx * 1.02, cy - ry * .3], [cx + rx * .9, cy + ry * .8], [cx - rx * .8, cy + ry * .84], [cx - rx * 1.04, cy + ry * .2]], { tex: (X, Y) => (Math.floor(X / 5) + Math.floor(Y / 5)) % 2 ? .25 : -.2 }); else if (z.schaedel) { E(H, WH, [cx - side * 2, cy - 3], rx * 1.02, ry * .82); g.poly(H, WH, [[cx - rx * .55 + side * 5, cy + ry * .3], [cx + rx * .55 + side * 5, cy + ry * .3], [cx + rx * .46 + side * 5, cy + ry * .74 + of * 3], [cx - rx * .46 + side * 4, cy + ry * .74 + of * 3]]); } else { E(H, col, [cx - side * 2, cy - 1], rx * (z.eins === 2 ? 1.08 : 1), ry * (z.lang ? .82 : .92), 0, { tex }); if (z.lang) C(H, col, [cx + side * 6, cy], rx * .7, [cx + side * 12, cy + ry * .7], rx * .5, { tex }); if (z.wolle) for (let n = 0; n < 9; n++) E(HT, WH, at(-80 + n * 20, -.7, 1.02), 4.4 * k, 4, 0, { add: n % 2 ? -.3 : .1 }); }
+  if (z.haar) for (let n = 0; n < 5; n++) C(HT, HA, at(-20 + n * 8, -.86), 3 * k, at(-10 + n * 9 - side * 20, -.4), 1.4 * k, { tex: strahn }); if (z.streifen) for (const s of [-1, 1]) for (const [a, b] of [[s * 16, -.78], [s * 60, -.2], [s * 62, .1], [s * 56, .4]]) if (sicht(a) > 0) C(H, D, at(a, b), 1.2, at(a - s * 14, b + .06), .4, an); if (z.fleck) for (const s of [-1, 1]) if (sicht(s * 27) > .05) E(H, D, at(s * 28, 0), 6.4 * k, 6.6, s * 20); if (z.laub) for (let n = -3; n < 4; n++) E(HT, M.HAT, at(n * 26, -.86, 1.06), 6 * k, 5.4, 0, { add: n % 2 ? -.4 : .1 }); if (z.riss) for (const [a, b, d, f] of [[-50, -.4, -30, -.1], [40, .4, 60, .1], [-30, .5, -46, .7]]) if (sicht(a) > 0) C(H, c.kind === 'lavakoloss' ? M.FX : D, at(a, b), .8, at(d, f), .5, an); if (z.stachel) for (const [a, b] of [[-60, -.4], [-50, .3], [60, -.4], [50, .4], [0, -.8], [-20, .7], [24, .74]]) if (sicht(a) > 0) C(H, WH, at(a, b), .5, at(a * 1.1, b - .12, 1.04), .3); if (z.kamm) for (let n = 0; n < 4; n++) { const q = side > .75 ? [cx - rx * (.1 + n * .28), cy - ry * (.94 - n * n * .07)] : [cx - side * n * 6, cy - ry * (.9 - n * .12)]; g.poly(HT, A, [[q[0] - 3 * k, q[1] + 3], [q[0] + 3 * k, q[1] + 3], [q[0] - side * 4, q[1] - 6]]); } if (z.horn) hoerner(x, z.horn);
+  // Augen; im Profil sitzt das nahe Auge weiter hinten
+  const au = n => yaw > 60 ? 56 : n, AU = (l, v, r, o) => auge(x, l, v, r, o); if (z.hohl) { for (const s of [-1, 1]) if (sicht(s * au(26)) > .1) { const q = at(s * au(26), -.08), m = z.hohl === 2 ? RED : D; if (e.o < .2) C(H, m, [q[0] - 3 * k, q[1]], .8, [q[0] + 3 * k, q[1]], .8); else { E(H, m, q, 4 * k * sicht(s * au(26)), 5.4 * Math.min(1.2, e.o), e.b * s * .8, { add: z.hohl === 2 ? 1 : 0 }); if (z.hohl !== 2) E(H, WH, [q[0] - 1, q[1] - 2], 1, 1.2); } } } else if (z.schaedel) { for (const s of [-1, 1]) if (sicht(s * au(27)) > .05) { E(H, D, at(s * au(27), 0), 5 * k, 5.4, s * e.b * .6); if (e.o > .2) E(H, RED, at(s * au(27), .04), 1.8 * k, 1.8, 0, { add: 1 }); } g.poly(H, D, [at(-6, .36), at(6, .36), at(0, .16)], an); } else if (z.kuerbis) { for (const s of [-1, 1]) if (sicht(s * au(26)) > .1) { const q = at(s * au(26), -.08); g.poly(H, M.FX, [[q[0] - 4 * k, q[1] + 3 * Math.max(.2, Math.min(1, e.o))], [q[0] + 4 * k, q[1] + 3 * Math.max(.2, Math.min(1, e.o))], [q[0] + s * e.b * .1, q[1] - 5 * Math.max(.2, Math.min(1.2, e.o))]]); } } else if (z.monitor) { const v = cx + side * 5; for (const s of [-1, 1]) E(H, M.FX, [v + s * 5 * k, cy - 4], 1.8 * k, 3 * Math.max(.2, e.o), 0, { add: .6 }); } else if (z.flamme) for (const s of [-1, 1]) { if (sicht(s * au(24)) > .1) E(H, D, at(s * au(24), .16), 2.2 * k, 4 * Math.max(.15, Math.min(1.2, e.o)), s * e.b * .5); }
+  else if (z.facette) for (const s of [-1, 1]) { if (sicht(s * 42) > -.1) { E(H, RED, at(s * 42, -.14), 8 * k * Math.max(.6, sicht(s * 42)), 9 * (e.o < .2 ? .7 : 1), 0, { tex: (u, w, X, Y) => (Math.floor(X / 2) + Math.floor(Y / 2)) % 2 ? .4 : -.3 }); E(H, WH, at(s * 40, -.4), 1.6, 1.6); } } else if (z.eins) { AU(yaw > 60 ? -34 : 0, -.08, z.eins === 2 ? 10 : 7.6, { h: cm || mg ? .8 : 1.15 }); if (z.eins === 1) braue(x, yaw > 60 ? -34 : 1, -.62, D); } else if (z.acht) for (const [a, b, r] of [[-22, -.02, 3.6], [22, -.02, 3.6], [-44, -.2, 2.4], [44, -.2, 2.4], [-12, -.38, 2], [12, -.38, 2]]) { if (sicht(a) > .1) { E(H, D, at(a, b), r * k, r); E(H, RED, at(a, b), r * .6 * k, r * .6 * Math.max(.2, Math.min(1, e.o)), 0, { add: .8 }); } } else if (z.knopf) for (const s of [-1, 1]) { if (sicht(s * au(26)) > .1) { const q = at(s * au(26), 0); E(H, D, q, 4.4 * k, 4.4 * Math.max(.3, Math.min(1.1, e.o))); C(H, WH, [q[0] - 1.6, q[1] - 1.6], .5, [q[0] + 1.6, q[1] + 1.6], .5); C(H, WH, [q[0] + 1.6, q[1] - 1.6], .5, [q[0] - 1.6, q[1] + 1.6], .5); } } else if (z.maske) { for (const s of [-1, 1]) if (sicht(s * au(28)) > .1) { E(H, D, at(s * au(28), -.06), 6.6 * k * Math.max(.6, sicht(s * au(28))), 6.6); E(H, A, at(s * au(28), -.06), 4.8 * k * Math.max(.6, sicht(s * au(28))), 4.8 * Math.max(.3, Math.min(1, e.o)), 0, { add: .4 }); } const q = at(0, .56), p = [q[0] + side * 7 * k, q[1] + 2]; C(H, D, q, 5 * k, p, 5 * k); E(H, WP, p, 4 * k, 4, 0, { add: .3 }); for (const d of [-1.6, 0, 1.6]) C(H, D, [p[0] - 2.4 * k, p[1] + d], .4, [p[0] + 2.4 * k, p[1] + d], .4); return; } else if (z.frosch) { for (const s of [-1, 1]) if (sicht(s * 34) > -.1) { E(H, S, at(s * 34, -.82), 7 * k, 7); AU(s * 34, -.84, 4.6, { schlitz: 1, h: cm || mg ? .8 : 1.2 }); } } else if (z.eule) { for (const s of [-1, 1]) if (sicht(s * au(26)) > .1) E(H, WH, at(s * au(26), -.06), 8.4 * k * Math.max(.6, sicht(s * au(26))), 8.4); for (const s of [-1, 1]) AU(s * au(26), -.06, 5, { gelb: 1, h: cm || mg ? .8 : 1.2 }); } else for (const s of [-1, 1]) { AU(s * au(28), z.lang ? -.2 : -.1, 4 * (z.auge || 1), { schlitz: z.schlitz, gelb: z.schuppe }); if (e.b || ['adler', 'daemon'].includes(ART[c.kind] || c.kopf)) braue(x, s * au(28), -.46, z.fell ? S : D); }
+  // Maul
+  if (z.kuerbis || z.flamme || z.monitor) { const m = z.flamme ? D : M.FX, q = at(0, .46), b = 9 * k * (1 - side * .3); if (e.m === 'zu' || e.m === 'grimm' || e.m === 'traurig') C(H, m, [q[0] - b, q[1]], 1.1, [q[0] + b, q[1] - (e.m === 'zu' ? 1 : 0)], 1.1); else g.poly(H, m, [[q[0] - b, q[1] - 2], [q[0] - b * .4, q[1]], [q[0], q[1] - 2], [q[0] + b * .4, q[1]], [q[0] + b, q[1] - 2], [q[0] + b * .6, q[1] + 3 + of * 3], [q[0] - b * .6, q[1] + 3 + of * 3]]); return; } if (z.schaedel) { const q = at(0, .6); for (let n = -2; n < 3; n++) C(H, D, [q[0] + side * 2 + n * 2.6 * k, q[1] - 2], .5, [q[0] + side * 2 + n * 2.6 * k, q[1] + 2.4 + of * 2], .5); if (of) E(H, D, [q[0] + side * 2, q[1] + 1], 6 * k, of * 3); return; } if (z.facette) { const q = at(0, .6); C(H, D, q, 2 * k, [q[0] + side * 4, q[1] + 7 + of * 2], 1.2 * k); E(H, D, [q[0] + side * 4, q[1] + 8 + of * 2], 3 * k, 1.6); return; } if (z.zangen) { const q = at(0, .56); for (const s of [-1, 1]) C(H, WH, [q[0] + s * (3 + of * 2) * k, q[1]], 1.8 * k, [q[0] + s * (1.6 + of * 2) * k + side * 4, q[1] + 9], .4); return; }
+  if (z.tentakel) { for (let n = 0; n < 6; n++) { const a = at(-40 + n * 16, .5), w = Math.sin(i / 8 * TAU + n) * 1.4 + of * (n - 2.5); C(H, n % 2 ? A : S, a, 2.8 * k, [a[0] + w, a[1] + 8], 2.2 * k); C(H, n % 2 ? A : S, [a[0] + w, a[1] + 8], 2.2 * k, [a[0] + w * 2, a[1] + 15], 1 * k); } return; }
+  if (z.schnabel) { const q = at(0, .3), l = 5 + side * 9 * (z.schnabel > .4 ? 1 : .5), b = 6 * z.schnabel ** .5 * k * (1 - side * .3); if (of) g.poly(H, M.FX, [[q[0] - b * .8, q[1] + 2], [q[0] + b * .8 + side * l * .6, q[1] + 3], [q[0] + side * l * .7, q[1] + 7 + of * 4]], { add: -.6 }); g.poly(H, M.FX, [[q[0] - b, q[1] - 2], [q[0] + side * 2, q[1] - 5], [q[0] + b * (1 - side) + side * l, q[1] + 1], [q[0] + side * l, q[1] + 6], [q[0] + side * l * .4, q[1] + 3]]); if (c.kind === 'huhn') { for (const n of [-1, 0, 1]) E(HT, RED, [cx + n * 4 * k, cy - ry * (1 - Math.abs(n) * .06)], 3 * k, 4.4); E(H, RED, [q[0] + side * 3, q[1] + 10], 2.4 * k, 4); } return; }
+  if (z.ruesselarm) { const q = at(0, .2), w = wd * 2, l = of ? [[0, 0], [side * 10, 5], [side * 17 + 4, -1], [side * 20 + 6, -9]] : [[0, 0], [side * 8, 7], [side * 10 + w, 17], [side * 14 + w, 25]]; for (let n = 0; n < 3; n++) C(H, S, [q[0] + l[n][0] * k, q[1] + l[n][1]], (6 - n * 1.2) * k, [q[0] + l[n + 1][0] * k, q[1] + l[n + 1][1]], (4.8 - n * 1.2) * k, { tex: t => Math.sin(t * 24) * .25 }); for (const s of [-1, 1]) if (sicht(s * 26) > .1) C(H, WH, at(s * 26, .5), 2 * k, [at(s * 26, .5)[0] + side * 7, cy + ry * .9], .8); return; }
+  if (z.frosch) { mund(x, { v: .34, b: 58 }); return; } const ml = z.maul; if (!ml) { mund(x); return; }
+  const m = ml[2] === S ? col : ml[2], L = ml[0] * side * k, b = ml[1] * k * (1 - side * .12), q = at(0, .4), sp = [q[0] + L, q[1] + (z.lang ? 6 : 1)], tx = z.schuppe ? SCALE : FUR; if (of > .3) { const j = [q[0] + L * .8, q[1] + 6 + of * 4]; C(H, D, [q[0], q[1] + 3], b * .8, j, b * .7); E(H, RED, [j[0] - 1, j[1] - 1], b * .5, 2, 0, an); C(H, m, [q[0], q[1] + 7 + of * 3], b * .5, [j[0], j[1] + 3], b * .42, { add: -.3 }); if (z.zahn) for (const s of [-1, 0, 1]) g.poly(H, WH, [[j[0] + s * b * .45 - 1, j[1] + 2], [j[0] + s * b * .45 + 1, j[1] + 2], [j[0] + s * b * .45, j[1] - 1]]); }
+  C(H, m, q, b, sp, b * (side ? .74 : .96), { tex: tx, add: .15 }); if (z.zahn && (of || c.face === 'boese' || e.m === 'zaehne')) for (const s of [-1, -.4, .4, 1]) { const X = side > .75 ? mix(q[0] + 2, sp[0], (s + 1) / 2) : sp[0] + s * b * .6; g.poly(H, WH, [[X - 1.1, sp[1] + b * .6], [X + 1.1, sp[1] + b * .6], [X, sp[1] + b * .6 + 3.4]]); } const nq = [sp[0] + side * b * .5, sp[1] - b * (z.ruessel ? .05 : .5)];
+  if (z.ruessel) { const s1 = z.ruessel === 1 ? 1 : .8; if (z.ruessel === 1) E(H, A, [nq[0], nq[1]], b * (side > .75 ? .42 : .74), b * .6, 0, { add: .2 }); for (const s of side > .75 ? [0] : [-1, 1]) E(H, D, [nq[0] + s * b * .34 * s1, nq[1] + (z.ruessel === 2 ? -1 : 0)], 1.2 * k, 1.5); } else if (z.nase) { E(H, z.nase, nq, 2.6 * k * (side > .75 ? .8 : 1), 1.9); E(H, WH, [nq[0] - .8, nq[1] - .7], .7, .5); } else if (z.nase !== 0) for (const s of side > .75 ? [0] : [-1, 1]) E(H, D, [nq[0] + s * 2 * k, nq[1]], .9, .9);
+  if (!of) { const y = sp[1] + b * .34; if (side > .75) C(H, D, [q[0] - 1, y + (e.m === 'traurig' || e.m === 'grimm' ? 1.6 : -1)], .55, [sp[0] + b * .5, y], .55); else { C(H, D, [nq[0], nq[1] + 2], .5, [nq[0], y], .5); for (const s of [-1, 1]) C(H, D, [nq[0], y], .55, [nq[0] + s * b * .62, y + (e.m === 'traurig' || e.m === 'grimm' ? 2 : -1.2)], .55); } } if (z.zahnmitte) for (const s of [-1, 1]) g.poly(H, WH, [[nq[0] + s * 1.1 - 1, sp[1] + b * .36], [nq[0] + s * 1.1 + 1, sp[1] + b * .36], [nq[0] + s * 1.1 + 1, sp[1] + b * .36 + 3.4], [nq[0] + s * 1.1 - 1, sp[1] + b * .36 + 3.4]]); if (z.bart) for (const s of [-1, 1]) for (const d of [-1.6, .6]) if (side < .75 || s > 0) C(H, WH, [nq[0] + s * b * (side > .75 ? -.6 : .7), nq[1] + 2 + d], .3, [nq[0] + (side > .75 ? -b * 1.9 : s * b * 1.7), nq[1] + 2 + d * 2.4], .25); if (z.kinn) g.poly(H, WH, [[sp[0] - 3 * k, sp[1] + b * .7], [sp[0] + 3 * k, sp[1] + b * .7], [sp[0], sp[1] + b + 9]], { tex: strahn });
+  if (e.traene != null) mund({ ...x, e: { ...e, m: '-' } });
+}
+// Arten ohne eigenes Gesicht (Fallen, Schiffe, Krabben): die ganze Figur, sie "spricht" mit offenem Maul
+function ganz(c, stim, i, N) { const b = { ruhe: ['idle', i], reden: ['shoot', 0], lachen: ['jump', i], wut: ['melee', 3], trauer: ['kneel', i], schreck: ['fall', i % 5], schmerz: ['hurt', 1] }[stim]; return F.WESEN({ ...c, size: 'gross' }, stim === 'reden' ? i % 2 ? 'melee' : 'idle' : b[0], stim === 'reden' ? i % 2 ? 3 : 0 : b[1], N); }
+F.PORTRAIT = portrait; F.HAAR_TIEF = c => c.kind === 'mensch' && (['vollbart', 'kinnbart'].includes(c.face) || !!FRISUR[c.hair] && (FRISUR[c.hair].s > 8 || !!FRISUR[c.hair].b || ['pferd', 'zopf', 'schwaenze', 'zoepfe', 'seitzopf'].includes(FRISUR[c.hair].x))); F.LAUNE = LAUNE;
+if (typeof module !== 'undefined' && module.exports) module.exports = F;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
 /* Sprite Forge - Explosionen und Effekte
  * Jeder Effekt besteht aus Formen (Scheiben, Ringe, Funken) mit einer Helligkeitsstufe 0 bis 5,
  * die Stufen werden erst beim Ausgeben zu Farben. Feld 64 x 64, 8 Phasen. */
@@ -5535,8 +5935,8 @@ const F = window.Forge, t = window.I18N.t, $ = id => document.getElementById(id)
 let FW = 16, FH = 16; // Ausgabefeld
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); kids.forEach(k => e.append(k)); return e; };
 const LABEL = { kind: 'Art', kopf: 'Kopf', unten: 'Unterkörper', sex: 'Geschlecht', size: 'Größe', build: 'Körperbau', brust: 'Brust', age: 'Alter', hair: 'Haare', face: 'Gesicht', hat: 'Kopfbedeckung', top: 'Oberteil', bottom: 'Unterteil', weapon: 'Waffe', wurf: 'Wurfobjekt', brille: 'Brille', schuh: 'Schuhe', hand: 'Hände', back: 'Rücken', auge: 'Augenfarbe', ohr: 'Ohren / Hörner', schweif: 'Schweif', schmuck: 'Hals und Schmuck', bein: 'Strümpfe' };
-const UIMODES = { bit: F.MODES.bit, dither: F.MODES.dither, color: F.MODES.color, color32: '32 Farben', color64: '64 Farben', hires: F.MODES.hires, hdither: F.MODES.hdither, multi: F.MODES.multi };
-const setMode = k => change(() => { const c = st.c, m = /^color/.test(k) ? 'color' : k, d = +k.slice(5) || 16; c.mode = m; view.open = null; if (m !== 'color') return; if (c.palette === 'own' && c.ownPalette.length < d) { const o = c.ownPalette.slice(); for (const h of F.colorsOf({ ...c, depth: d, palette: 'auto' })) if (o.length < d && !o.includes(h)) o.push(h); while (o.length < d) o.push('#000000'); c.ownPalette = o; } c.depth = d; if (!F.palFor(c.palette, d)) c.palette = d > 16 || c.look !== 'comic' ? 'auto' : 'c64'; });
+const UIMODES = { bit: F.MODES.bit, dither: F.MODES.dither, color: F.MODES.color, color32: '32 Farben', color64: '64 Farben', hires: F.MODES.hires, hdither: F.MODES.hdither, multi: F.MODES.multi, plus: 'C64 Multicolor+' };
+const setMode = k => change(() => { const c = st.c, m = /^color/.test(k) ? 'color' : k === 'plus' ? 'multi' : k, d = +k.slice(5) || 16; c.mode = m; c.plus = k === 'plus'; view.open = null; if (m !== 'color') return; if (c.palette === 'own' && c.ownPalette.length < d) { const o = c.ownPalette.slice(); for (const h of F.colorsOf({ ...c, depth: d, palette: 'auto' })) if (o.length < d && !o.includes(h)) o.push(h); while (o.length < d) o.push('#000000'); c.ownPalette = o; } c.depth = d; if (!F.palFor(c.palette, d)) c.palette = d > 16 || c.look !== 'comic' ? 'auto' : 'c64'; });
 const CLABEL = { skin: 'Haut / Körper', hair: 'Haare', top: 'Oberteil', bottom: 'Unterteil', shoes: 'Schuhe', hat: 'Kopfbedeckung', accent: 'Akzent', weapon: 'Waffe' };
 const CREATURE_COLORS = { schleim: ['skin', 'accent'], pilz: ['skin', 'hat', 'shoes'], spinne: ['skin', 'accent', 'shoes'], flieger: ['skin', 'accent', 'shoes'], auge: ['skin', 'accent'], wurm: ['skin', 'accent', 'hat'], krake: ['skin', 'accent'], minibot: ['skin', 'accent', 'shoes', 'weapon'], drohne: ['skin', 'accent', 'shoes', 'weapon'], geist: ['skin', 'accent'], schlange: ['skin', 'accent'], huhn: ['skin', 'accent'], vogel: ['skin', 'accent'], roehrenpflanze: ['skin', 'accent', 'hat', 'shoes'] };
 const BGS = { dunkel: 'Dunkel', hell: 'Hell', karo: 'Karo', level: 'Test-Level' }, TOOLS = { pen: 'Stift', erase: 'Radierer', fill: 'Füllen', pick: 'Pipette' };
@@ -5605,8 +6005,8 @@ function figure() {
   }
 }
 // Bewegungen: ganze Gruppen an- und abschalten
-const GRUPPE = { extras: 'Gehen, Treffer, Fallen, Nahkampf, Werfen', aim: 'Zielen in alle Richtungen', fight: 'Kampf', ...F.GRUPPEN, objects: 'Geschoss, Wurfobjekt' }, KOPFZEILE = { extras: 'Gehen, Treffer, Nahkampf', aim: 'Zielen' };
-const gruppeVon = r => r.neu || (r.aim ? 'aim' : r.fight ? 'fight' : r.obj ? 'objects' : r.extra ? 'extras' : '');
+const GRUPPE = { extras: 'Gehen, Treffer, Fallen, Nahkampf, Werfen', aim: 'Zielen in alle Richtungen', fight: 'Kampf', ...F.GRUPPEN, objects: 'Geschoss, Wurfobjekt' }, KOPFZEILE = { ...Object.fromEntries(Object.entries(F.STIMMUNG).map(([k, v]) => [k, v[0]])), extras: 'Gehen, Treffer, Nahkampf', aim: 'Zielen' };
+const gruppeVon = r => r.gs || r.neu || (r.aim ? 'aim' : r.fight ? 'fight' : r.obj ? 'objects' : r.extra ? 'extras' : '');
 function moves() {
   const c = st.c, box = $('moves'), n = g => F.ROWS.filter(r => !r.fx && gruppeVon(r) === g && F.passt(c, r.base)).length, an = Object.keys(GRUPPE).filter(g => c[g] && n(g)).length;
   const zeile = (id, txt, z, on, fn) => { const q = el('input', { type: 'checkbox', id, checked: on, disabled: !fn || !z, onchange: () => change(() => fn(q.checked)) }); return el('label', { className: 'mv' + (z ? '' : ' off'), title: z ? '' : t('Passt nicht zu dieser Figur') }, q, el('span', { textContent: t(txt) }), el('small', { textContent: z })); };
@@ -5631,11 +6031,11 @@ function colorsUI() {
   if (F.canShadow(c)) shadowUI(box);
   if (c.mode === 'hires' || c.mode === 'hdither') { box.append(el('p', { className: 'hint', textContent: t('Farbe der Figur, Hintergrund durchsichtig:') }), swatches(c64, c.hiresColor, i => change(() => { c.hiresColor = i; }), NAMES)); if (c.mode === 'hires' || fx) return; }
   if (c.mode === 'multi') {
-    const mc = F.mcColors(c), names = ['MC1 (dunkel)', 'Spritefarbe', 'MC2 (hell)'].map(t);
+    const mc = F.mcColors(c), names = (mc.length > 3 ? F.bigC64(c) ? ['MC1 (dunkel)', 'Spritefarbe oben', 'MC2 (hell)', 'Spritefarbe unten'] : ['MC1 (dunkel)', 'Spritefarbe', 'MC2 (hell)'] : ['MC1 (dunkel)', 'Spritefarbe', 'MC2 (hell)']).map(t);
     names.forEach((n, s) => { box.append(colorRow('mc' + s, n, c64[mc[s]])); if (view.open === 'mc' + s) box.append(swatches(c64, mc[s], i => change(() => { c.mc = mc.slice(); c.mc[s] = i; c.mcAuto = false; }), NAMES)); });
-    const a = el('input', { type: 'checkbox', checked: c.mcAuto, onchange: () => change(() => { c.mc = mc.slice(); c.mcAuto = a.checked; }) }); box.append(el('label', { className: 'check' }, a, t('Farben automatisch aus der Figur')));
+    const a = el('input', { type: 'checkbox', checked: c.mcAuto, onchange: () => change(() => { c.mc = mc.slice(); c.mcAuto = a.checked; }) }); box.append(el('label', { className: 'check' }, a, t('Farben automatisch aus der Figur'))); if (c.plus && F.bigC64(c) && !fx) { const q = el('input', { type: 'checkbox', id: 'plusrand', checked: c.plusRand !== false, onchange: () => change(() => { c.plusRand = q.checked; }) }); box.append(el('label', { className: 'check' }, q, t('Dunkler Umriss'))); }
     if (fx) return;
-    box.append(el('p', { className: 'hint', textContent: t('Welches Teil bekommt welche der drei Farben?') })); const sl = F.mcSlots(c);
+    box.append(el('p', { className: 'hint', textContent: t('Welches Teil bekommt welche der drei Farben?') })); const sl = c.plus ? F.PLUS.slots(c) : F.mcSlots(c);
     colorKeys().forEach(k => { const i = F.COLOR_KEYS.indexOf(k) + 1, g = el('div', { className: 'seg tri' }); seg(g, F.MC_ROLES, sl[i], v => change(() => { c.mcMap = { ...c.mcMap, [k]: +v }; })); box.append(el('div', { className: 'opt' }, el('span', { textContent: t(CLABEL[k]) }), g)); }); return;
   }
   if (c.mode === 'color') { fixUI(box);
@@ -5670,7 +6070,7 @@ let thumbKey = '';
 function thumbs() {
   if (!$('s_vorlagen').open) { info('vorlagen', t(view.pg)); return; }
   const gs = ['Alle', ...new Set(F.PRESETS.map(p => p.group))], c0 = st.c, q = $('find').value.trim().toLowerCase();
-  const key = JSON.stringify([view.pg, q, window.I18N.lang, c0.mode, c0.depth, c0.look, c0.palette, c0.fix && F.colorsOf(c0), c0.style, c0.outline, c0.shadow, c0.rim, c0.shadowColor, c0.hiresColor, c0.palette === 'own' && c0.ownPalette]); if (key === thumbKey) return; thumbKey = key;
+  const key = JSON.stringify([view.pg, q, window.I18N.lang, c0.mode, c0.plus, c0.plusRand, c0.depth, c0.look, c0.palette, c0.fix && F.colorsOf(c0), c0.style, c0.outline, c0.shadow, c0.rim, c0.shadowColor, c0.hiresColor, c0.palette === 'own' && c0.ownPalette]); if (key === thumbKey) return; thumbKey = key;
   $('groups').replaceChildren(...gs.map(g => el('option', { value: g, textContent: `${t(g)} (${g === 'Alle' ? F.PRESETS.length : F.PRESETS.filter(p => p.group === g).length})` }))); $('groups').value = view.pg; info('vorlagen', t(view.pg));
   const list = F.PRESETS.filter(p => q ? [p.name, t(p.name), t(p.group)].some(x => x.toLowerCase().includes(q)) : view.pg === 'Alle' || p.group === view.pg), row = F.ROWS.find(x => x.id === 'idleR');
   $('thumbs').replaceChildren(...list.map(p => {
@@ -5697,11 +6097,12 @@ function tick(t) {
 const curRow = () => rows.find(r => r.id === view.row), rowIdx = () => rows.findIndex(r => r.id === view.row);
 const mono = () => F.isMono(st.c), blank = () => mono() ? 0 : -1;
 // Gewaehlte Zeichenfarbe aendern: gilt fuer alle Bilder. C64: eine der 16 Farben, sonst frei
+const rolle = i => st.c.plus && F.bigC64(st.c) ? ['MC1', t('Sprite oben'), 'MC2', t('Sprite unten')][i] : F.MC_ROLES[i];
 function inkEdit() {
   const c = st.c, box = $('inkedit'), i = view.ink; box.replaceChildren(); if (mono() || i < 0) return; const cur = F.outColors(c)[i], c64 = F.PALETTES.c64.colors;
   if (F.isC64(c)) {
     const multi = c.mode === 'multi', NAMES = F.C64_NAMES.map(t), n = multi ? F.mcColors(c)[i] : c.hiresColor, b = el('button', { id: 'inkbtn', textContent: t(view.farbe ? 'Auswahl schließen' : 'Farbe ändern'), onclick: () => { view.farbe = !view.farbe; select(); } }), sw = el('span', { className: 'sw' }); sw.style.background = cur; b.setAttribute('aria-expanded', !!view.farbe);
-    box.append(el('div', { className: 'row' }, sw, el('span', { className: 'grow', textContent: (multi ? F.MC_ROLES[i] + ': ' : '') + NAMES[n] }), b));
+    box.append(el('div', { className: 'row' }, sw, el('span', { className: 'grow', textContent: (multi ? rolle(i) + ': ' : '') + NAMES[n] }), b));
     if (view.farbe) box.append(swatches(c64, n, k => change(() => { if (multi) { st.c.mc = F.mcColors(st.c).slice(); st.c.mc[i] = k; st.c.mcAuto = false; } else st.c.hiresColor = k; }), NAMES));
     if (multi && !c.mcAuto) box.append(el('p', { className: 'hint' }, el('button', { className: 'link', id: 'inkback', textContent: t('Farben wieder automatisch wählen'), onclick: () => change(() => { st.c.mcAuto = true; }) }))); return;
   }
@@ -5716,7 +6117,7 @@ function select() {
   $('pad').className = 'bg-' + view.bg; blit($('ed'), ri, view.f); $('mesh').style.backgroundSize = `${100 / FW * (st.c.mode === 'multi' ? 2 : 1)}% ${100 / FH}%`; $('pad').style.aspectRatio = `${FW} / ${FH}`;
   { const b = F.boxOf(st.c, curRow(), view.f), q = $('sprbox'); q.hidden = !b; if (b) { Object.assign(q.style, { left: b.x / FW * 100 + '%', top: b.y / FH * 100 + '%', width: b.n * 24 / FW * 100 + '%', height: b.r * 21 / FH * 100 + '%' }); q.className = 'n' + b.n + ' r' + b.r; } }
   const cols = F.outColors(st.c); if (view.ink >= cols.length) view.ink = cols.length - 1; if (mono() && view.ink < 0) view.ink = 1;
-  const inks = []; if (!mono()) inks.push([-1, null, t('Durchsichtig')]); cols.forEach((h, i) => inks.push([i, h, st.c.mode === 'multi' ? F.MC_ROLES[i] : h]));
+  const inks = []; if (!mono()) inks.push([-1, null, t('Durchsichtig')]); cols.forEach((h, i) => inks.push([i, h, st.c.mode === 'multi' ? rolle(i) : h]));
   $('inks').replaceChildren(...inks.map(([i, h, n]) => { const b = el('button', { title: n, className: h ? '' : 'none', onclick: e => { const zwei = e.detail > 1 && i >= 0; view.ink = i; if (view.tool === 'erase' || view.tool === 'pick') view.tool = 'pen'; if (zwei) view.farbe = true; select(); if (zwei) $('inkedit').querySelector('input[type=color]')?.click(); } }); b.setAttribute('aria-label', n); if (h) b.style.background = h; b.setAttribute('aria-pressed', i === view.ink); return b; }));
   inkEdit();
   $('brush').hidden = FW < 32; seg($('brush'), { 1: '1', 2: '2', 3: '3', 4: '4' }, view.brush, k => { view.brush = +k; select(); });
@@ -5763,11 +6164,11 @@ async function saveFile(file, bytes, type) {
   const a = el('a', { href: URL.createObjectURL(new Blob([bytes], { type: type || 'application/octet-stream' })), download: file }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast(t('Gespeichert') + ': ' + file); }
 const MODEFILE = { bit: '1bit', dither: '1bit-dither', color: '16farben', hires: 'c64-hires', hdither: 'c64-hires-dither', multi: 'c64-multicolor' };
 const guard = fn => async () => { try { await fn(); } catch (e) { toast(t('Fehler') + ': ' + t(e.message || String(e))); } };
-const base = () => `${st.c.sheet === 'fx' ? t('explosionen') : safe(st.name) + (st.c.look !== 'comic' ? '_' + st.c.look : '')}_${F.depthOf(st.c) > 16 ? F.depthOf(st.c) + 'farben' : MODEFILE[st.c.mode]}${F.resOf(st.c) !== 16 ? `_${FW}x${FH}` : F.bigC64(st.c) ? `_${st.c.spr}sprites` + (st.c.mode === 'multi' && st.c.mcDither ? '-dither' : '') : ''}_${st.c.phases}`, SH = () => t('schatten');
+const base = () => `${st.c.sheet === 'fx' ? t('explosionen') : safe(st.name) + (st.c.look !== 'comic' ? '_' + st.c.look : '')}${st.c.sheet === 'gesicht' ? '_' + t('gesicht') : ''}_${F.depthOf(st.c) > 16 ? F.depthOf(st.c) + 'farben' : MODEFILE[st.c.mode] + (st.c.plus ? '-plus' : '')}${F.resOf(st.c) !== 16 ? `_${FW}x${FH}` : F.bigC64(st.c) ? `_${st.c.spr}sprites` + (st.c.mode === 'multi' && st.c.mcDither ? '-dither' : '') : ''}_${st.c.phases}`, SH = () => t('schatten');
 // Uebersicht zum Ansehen: Name links, Phasen oben, Bilder ganzzahlig vergroessert
 async function namedPng() {
   drawSheet(); const n = st.c.phases, z = FW >= 48 ? 2 : FW >= 32 ? 3 : 4, cw = FW * z + 8, ch = FH * z + 8, cv = document.createElement('canvas'), g = cv.getContext('2d'), names = rows.map(r => t(r.name)), font = 'px system-ui, sans-serif';
-  g.font = '600 15' + font; const lw = Math.ceil(Math.max(...names.map(q => g.measureText(q).width))) + 28, title = st.c.sheet === 'fx' ? t('Explosionen') : st.name; g.font = '700 20' + font; const top = 74;
+  g.font = '600 15' + font; const lw = Math.ceil(Math.max(...names.map(q => g.measureText(q).width))) + 28, title = st.c.sheet === 'fx' ? t('Explosionen') : st.name + (st.c.sheet === 'gesicht' ? ', ' + t('Gesichter') : ''); g.font = '700 20' + font; const top = 74;
   cv.width = Math.max(lw + n * cw + 12, Math.ceil(g.measureText(title).width) + 28); cv.height = top + rows.length * ch + 12; g.fillStyle = '#23272f'; g.fillRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false; g.textBaseline = 'middle';
   g.fillStyle = '#fff'; g.font = '700 20' + font; g.fillText(title, 14, 24); g.font = '13' + font; g.fillStyle = '#b8bfca'; g.textAlign = 'center'; for (let f = 0; f < n; f++) g.fillText(f + 1, lw + f * cw + cw / 2, 56); g.textAlign = 'left'; g.fillText(t('Phase'), 14, 56);
   rows.forEach((r, i) => { const y = top + i * ch; g.fillStyle = i % 2 ? '#3a404b' : '#444b57'; g.fillRect(0, y, cv.width, ch); g.fillStyle = '#fff'; g.font = '600 15' + font; g.fillText(names[i], 14, y + ch / 2); for (let f = 0; f < n; f++) { g.fillStyle = '#59616e'; g.fillRect(lw + f * cw + 2, y + 2, cw - 4, ch - 4); g.drawImage(sheetCv, f * FW, i * FH, FW, FH, lw + f * cw + 4, y + 4, FW * z, FH * z); } });
@@ -5779,14 +6180,14 @@ const make = {
   shadow: async () => [`${base()}_${SH()}.png`, await F.png(F.sheet(st.c, st.edits, true))],
   bin: async () => [base() + '.bin', F.sprites(st.c, st.edits, $('dedupe').checked).front],
   shbin: async () => [`${base()}_${SH()}.bin`, F.sprites(st.c, st.edits, $('dedupe').checked).back],
-  asm: async () => [base() + '.asm', new TextEncoder().encode(F.asm(st.c, st.edits, { name: st.c.sheet === 'fx' ? t('explosionen') : safe(st.name), dedupe: $('dedupe').checked, t, en: q => window.I18N.EN[q] || q }))],
+  asm: async () => [base() + '.asm', new TextEncoder().encode(F.asm(st.c, st.edits, { name: st.c.sheet === 'fx' ? t('explosionen') : safe(st.name) + (st.c.sheet === 'gesicht' ? '_' + t('gesicht') : ''), dedupe: $('dedupe').checked, t, en: q => window.I18N.EN[q] || q }))],
   project: async () => [safe(st.name) + '.spriteforge', new TextEncoder().encode(JSON.stringify({ format: 'sprite-forge', version: 7, ...st }, null, 1))]
 };
 const saveOne = k => guard(async () => saveFile(...await make[k]()))();
 const kinds = () => ['png', 'named', ...(F.hasShadow(st.c) ? ['shadow'] : []), ...(st.c.mode === 'color' || FW > 24 && !F.isC64(st.c) ? [] : ['bin', ...(F.hasShadow(st.c) ? ['shbin'] : []), 'asm']), 'project'];
 const KIND = { png: ['Figur als PNG', 'Nur die Bilder, zum Importieren'], named: ['Figur als PNG mit Namen', 'Zum Ansehen: jede Bewegung beschriftet, Phasen nummeriert'], shadow: ['Schatten als PNG', 'Gleicher Aufbau, komplett gefüllt'], bin: ['Sprites als BIN', '64 Byte je Sprite, Bild für Bild, Teile von links oben nach rechts unten'], shbin: ['Schatten als BIN', 'Gleiche Reihenfolge wie die Figur'], asm: ['ACME-Quelltext (ASM)', 'Lauffähige Vorschau, Tabellen und Sprites, deutsch und englisch kommentiert'], project: ['Projekt', 'Zum späteren Weiterbearbeiten'] };
 function exportUI() {
-  $('files').replaceChildren(...kinds().map(k => el('div', { className: 'file' }, el('div', {}, el('b', { textContent: t(st.c.sheet === 'fx' && k === 'png' ? 'Explosionen als PNG' : st.c.sheet === 'fx' && k === 'named' ? 'Explosionen als PNG mit Namen' : KIND[k][0]) }), el('span', { textContent: t(KIND[k][1]) })), el('button', { textContent: t('Speichern'), ariaLabel: t(KIND[k][0]) + ': ' + t('Speichern'), onclick: () => saveOne(k) }))));
+  $('files').replaceChildren(...kinds().map(k => el('div', { className: 'file' }, el('div', {}, el('b', { textContent: t(st.c.sheet === 'fx' && k === 'png' ? 'Explosionen als PNG' : st.c.sheet === 'fx' && k === 'named' ? 'Explosionen als PNG mit Namen' : st.c.sheet === 'gesicht' && k === 'png' ? 'Gesichter als PNG' : st.c.sheet === 'gesicht' && k === 'named' ? 'Gesichter als PNG mit Namen' : KIND[k][0]) }), el('span', { textContent: t(KIND[k][1]) })), el('button', { textContent: t('Speichern'), ariaLabel: t(KIND[k][0]) + ': ' + t('Speichern'), onclick: () => saveOne(k) }))));
   const c64 = st.c.mode !== 'color' && (FW <= 24 || F.isC64(st.c)); $('c64info').hidden = !c64; if (!c64) return; const s = F.sprites(st.c, st.edits, $('dedupe').checked), mul = s.back ? 2 : 1, kb = s.count * mul / 16;
   $('spritecount').textContent = `${s.count * mul} ${t('Sprites')}, ${kb.toLocaleString(window.I18N.lang, { maximumFractionDigits: 1 })} KB. ` + (kb > 16 ? t('Das ist mehr als eine VIC-Bank (16 KB). Weniger Phasen oder zusammengefasste Bilder helfen.') : '') + (!F.isC64(st.c) ? ' ' + t('Die Figur steht unten mittig im 24x21-Sprite.') : '');
 }
@@ -5797,8 +6198,8 @@ function clean(d) { // fremde oder alte Dateien auf gueltige Werte bringen
   const hex = h => /^#[0-9a-f]{6}$/i.test(h), D = F.clone(F.DEF), n16 = v => Number.isInteger(v) && v >= 0 && v < 16, n64 = v => Number.isInteger(v) && v >= 0 && v < 64;
   for (const k of F.FIG) if (k !== 'face' && F.OPT[k][c[k]]) D[k] = c[k]; const OLD = { brille: 'brille', sonnenbrille: 'sonnen', augenklappe: 'klappe' }; if (OLD[c.face] && !(d.version >= 3)) D.brille = OLD[c.face]; D.face = F.facesOf(D.kind)[c.face] ? c.face : Object.keys(F.facesOf(D.kind))[0];
   for (const k of F.COLOR_KEYS) if (c.colors && hex(c.colors[k])) D.colors[k] = c.colors[k].toLowerCase();
-  if (F.MODES[c.mode]) D.mode = c.mode; if (F.PALETTES[c.palette]) D.palette = c.palette; D.fixed = { ...D.fixed }; for (const n of F.DEPTHS) if (F.FIXPAL[n].some(p => p.id === c.fixed?.[n])) D.fixed[n] = c.fixed[n]; if (['8', '16'].includes(c.style)) D.style = c.style; if (F.PHASEN.includes(c.phases)) D.phases = c.phases; if (F.RES.includes(c.res)) D.res = c.res; if (F.DEPTHS.includes(c.depth)) D.depth = c.depth; if (['comic', 'real', 'manga'].includes(c.look)) D.look = c.look; if (['ruecken', 'boden'].includes(c.fall)) D.fall = c.fall; if (['figur', 'fx'].includes(c.sheet)) D.sheet = c.sheet; if (F.FXCOLORS[c.fxcolor]) D.fxcolor = c.fxcolor; if (c.fxseed > 0) D.fxseed = c.fxseed >>> 0;
-  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'aim', ...Object.keys(F.GRUPPEN), 'shadow', 'rim', 'fix']) D[k] = !!c[k]; D.blitz = c.blitz !== false; D.kulisse = c.kulisse !== false; for (const h in c.tausch || {}) if (hex(h) && hex(c.tausch[h])) D.tausch[h.toLowerCase()] = c.tausch[h].toLowerCase(); D.schaden = [1, 2].includes(c.schaden) ? c.schaden : 0; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && c.mc.length === 3 && c.mc.every(n16)) D.mc = c.mc;
+  if (F.MODES[c.mode]) D.mode = c.mode; if (F.PALETTES[c.palette]) D.palette = c.palette; D.fixed = { ...D.fixed }; for (const n of F.DEPTHS) if (F.FIXPAL[n].some(p => p.id === c.fixed?.[n])) D.fixed[n] = c.fixed[n]; if (['8', '16'].includes(c.style)) D.style = c.style; if (F.PHASEN.includes(c.phases)) D.phases = c.phases; if (F.RES.includes(c.res)) D.res = c.res; if (F.DEPTHS.includes(c.depth)) D.depth = c.depth; if (['comic', 'real', 'manga'].includes(c.look)) D.look = c.look; if (['ruecken', 'boden'].includes(c.fall)) D.fall = c.fall; if (['figur', 'gesicht', 'fx'].includes(c.sheet)) D.sheet = c.sheet; if (F.FXCOLORS[c.fxcolor]) D.fxcolor = c.fxcolor; if (c.fxseed > 0) D.fxseed = c.fxseed >>> 0;
+  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'aim', ...Object.keys(F.GRUPPEN), 'shadow', 'rim', 'fix']) D[k] = !!c[k]; D.blitz = c.blitz !== false; D.kulisse = c.kulisse !== false; D.plus = !!c.plus && D.mode === 'multi'; D.plusRand = c.plusRand !== false; for (const h in c.tausch || {}) if (hex(h) && hex(c.tausch[h])) D.tausch[h.toLowerCase()] = c.tausch[h].toLowerCase(); D.schaden = [1, 2].includes(c.schaden) ? c.schaden : 0; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && [3, 4].includes(c.mc.length) && c.mc.every(n16)) D.mc = c.mc;
   for (const k of F.COLOR_KEYS) if (c.mcMap && [0, 1, 2].includes(c.mcMap[k])) D.mcMap[k] = c.mcMap[k];
   const old = !(d.version >= 2);
   for (const k0 in d.edits || {}) { let k = k0; if (old) { if (/^(hires|multi)\//.test(k) || k.includes('/climbD/')) continue; k = k.replace('/climbU/', '/climb/'); } const e = {}; for (const i in d.edits[k0]) if (+i >= 0 && +i < 4096 && (n64(d.edits[k0][i]) || d.edits[k0][i] === -1)) e[i] = d.edits[k0][i]; o.edits[k] = e; }
@@ -5838,14 +6239,14 @@ addEventListener('keydown', e => {
 
 const TEAMNAMEN = () => F.TEAM.map(t).join(', ');
 function refresh() {
-  const c = st.c; seg($('modes'), UIMODES, c.mode + (F.depthOf(c) > 16 ? F.depthOf(c) : ''), setMode);   const fx = c.sheet === 'fx'; document.body.classList.toggle('fx', fx); seg($('sheets'), { figur: 'Figuren', fx: 'Explosionen' }, c.sheet, k => change(() => { st.c.sheet = k; view.open = null; $('stage').scrollTop = 0; $('left').scrollTop = 0; })); seg($('looks'), { comic: 'Comic', real: 'Real', manga: 'Manga' }, c.look, setLook);
+  const c = st.c; seg($('modes'), UIMODES, c.plus ? 'plus' : c.mode + (F.depthOf(c) > 16 ? F.depthOf(c) : ''), setMode);   const fx = c.sheet === 'fx'; document.body.classList.toggle('fx', fx); document.body.classList.toggle('gesicht', c.sheet === 'gesicht'); seg($('sheets'), { figur: 'Figuren', gesicht: 'Gesichter', fx: 'Explosionen' }, c.sheet, k => change(() => { st.c.sheet = k; view.open = null; $('stage').scrollTop = 0; $('left').scrollTop = 0; })); seg($('looks'), { comic: 'Comic', real: 'Real', manga: 'Manga' }, c.look, setLook);
   $('fxcolor').replaceChildren(...Object.keys(F.FXCOLORS).map(k => el('option', { value: k, textContent: t(F.FXCOLORS[k]) }))); $('fxcolor').value = c.fxcolor;
   $('res').hidden = F.isC64(c); seg($('res'), { 8: '8', 16: '16', 32: '32', 48: '48', 64: '64' }, c.res, k => change(() => { c.res = +k; }));
   $('spr').hidden = !F.isC64(c); seg($('spr'), { 1: '1 Sprite', 2: '2 Sprites', 4: 'bis 4 Sprites' }, c.spr, k => change(() => { c.spr = +k; })); $('mcdlab').hidden = !(c.mode === 'multi' && F.bigC64(c)); $('mcdither').checked = c.mcDither;
   seg($('phases'), { 2: 2, 3: '3 (1-2-3-2)', 4: 4, 8: 8 }, c.phases, k => change(() => { c.phases = +k; })); seg($('bgs'), BGS, view.bg, k => { view.bg = k; refresh(); });
   groupList(); playText(); $('seed').value = st.seed; $('group').value = st.group; $('name').value = st.name; $('speed').value = view.speed; $('undo').disabled = !hist.length; $('redo').disabled = !fut.length;
   const x = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('aria-label');
-  drawSheet(); grid(); figure(); moves(); colorsUI(); thumbs(); teamUI(); select(); autosave(); info('zufall', `Seed ${st.seed}`); info('farben', c.mode === 'color' ? c.fix ? F.fixedPal(c).name : t(F.PALETTES[c.palette].name) : t(F.MODES[c.mode])); info('team', TEAMNAMEN());
+  drawSheet(); grid(); figure(); moves(); colorsUI(); thumbs(); teamUI(); select(); autosave(); info('zufall', `Seed ${st.seed}`); info('farben', c.mode === 'color' ? c.fix ? F.fixedPal(c).name : t(F.PALETTES[c.palette].name) : t(F.MODES[c.mode]) + (c.plus ? '+' : '')); info('team', TEAMNAMEN());
   if (x && !document.activeElement?.getAttribute('aria-label')) { const f = [...document.querySelectorAll('[aria-label]')].find(q => q.getAttribute('aria-label') === x); if (f) f.focus({ preventScroll: true }); }
 }
 

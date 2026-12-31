@@ -47,12 +47,14 @@ function body(c, tiny) {
   let s = { gross: 1, mittel: .84, klein: .64 }[c.size], head = { gross: 1, mittel: .95, klein: .86 }[c.size]; if (c.age === 'jung') { s *= .88; }
   if (kind === 'goblin') { head *= 1.14; s *= .95; } if (kind === 'alien') head *= 1.12; if (kind === 'monster') head *= 1.12;
   if (hatUp > 1 && c.size === 'gross') s *= hatUp > 3 ? .85 : hatUp > 2 ? .9 : .94;
-  const cm = c.look === 'comic', mg = cm || c.look === 'manga'; if (cm) { head *= tiny ? 2.72 : 2.46; s *= (tiny ? 1 : .96) * (hatUp > 3 ? .9 : hatUp > 1 ? .94 : 1); if (hatUp > 3) head *= .84; else if (hatUp > 2) head *= .9; else if (hatUp > 1) head *= .95; } else if (mg) { head *= tiny ? 1.95 : 1.74; s *= (tiny ? .78 : .86) * (hatUp > 3 ? .93 : hatUp > 1 ? .96 : 1); } const L = cm ? tiny ? .56 : .62 : mg && !tiny ? 1.06 : 1, slim = cm ? tiny ? 1.4 : 1.22 : mg ? .84 : 1;
+  const cm = c.look === 'comic', mg = cm || c.look === 'manga'; if (cm) { head *= tiny ? 2.72 : 2.46; s *= (tiny ? 1 : .96) * (hatUp > 3 ? .9 : hatUp > 1 ? .94 : 1); if (hatUp > 3) head *= .84; else if (hatUp > 2) head *= .9; else if (hatUp > 1) head *= .95; } else if (mg) { head *= tiny ? 1.95 : 1.74; s *= (tiny ? .78 : .86) * (hatUp > 3 ? .93 : hatUp > 1 ? .96 : 1); } const L = cm ? c.plus ? F.bigC64(c) ? 1 : .84 : tiny ? .56 : .62 : mg && (!tiny || c.plus) ? c.plus ? 1.3 : 1.06 : 1, slim = cm ? tiny ? 1.4 : 1.22 : mg ? .84 : 1;
   // C64 aus mehreren Sprites: ein Multicolor-Punkt ist zwei Pixel breit, duenne Arme und Beine wuerden dort zerfallen
-  const gr = F.bigC64(c), rz = F.resOf(c), kr = kind === 'skelett' ? 0 : gr ? (c.mode === 'multi' ? 1 : .5) : cm ? 0 : F.isC64(c) ? (c.mode === 'multi' ? .95 : .75) : rz <= 16 ? .7 : (rz === 32 ? .4 : .28) + (mg ? .1 : 0); if (kr && gr) { head *= 1 - (cm ? .13 : mg ? .04 : 0) * kr; s *= 1 + (cm ? .08 : 0) * kr; }
+  const gr = F.bigC64(c), rz = F.resOf(c), kr = kind === 'skelett' ? 0 : gr ? (c.plus ? cm ? .8 : .62 : c.mode === 'multi' ? 1 : .5) : cm ? 0 : F.isC64(c) ? (c.mode === 'multi' ? .95 : .75) : rz <= 16 ? .7 : (rz === 32 ? .4 : .28) + (mg ? .1 : 0); if (kr && gr) { head *= 1 - (cm ? .13 : mg ? .04 : 0) * kr; s *= 1 + (cm ? .08 : 0) * kr; }
+  if (c.plus) { if (cm) { head *= F.bigC64(c) ? .78 : .84; } else head *= (mg ? .9 : 1.42) * (F.bigC64(c) ? 1 : mg ? 1.06 : 1.16); s *= cm ? .9 : .95; }
   const thin = kind === 'skelett' ? .5 : 1, bw = b * s * slim;
   const o = { w, s, b, head, kind, thin, mg, cm, tiny, bust: bust(c), neck: (cm ? .9 : mg ? 2.5 : 1.9) * s, spine: 17 * s * (cm ? .76 : mg ? .94 : 1) * (b > 1.3 ? 1.04 : 1), thigh: 14.2 * s * L, shin: 13.4 * s * L, up: 10 * s * (cm ? .7 : 1), fo: 8.9 * s * (cm ? .66 : 1), foot: 5.4 * s * (w ? .9 : 1) * (cm ? 1.12 : 1), ank: 1.7 * s,
     rTh: [4.1 * bw * (w ? 1.1 : 1), 2.7 * bw], rSh: [2.5 * bw, 1.55 * bw], rUp: [2.35 * bw, 1.8 * bw], rFo: [1.9 * bw, 1.2 * bw], rHa: 1.75 * s * Math.min(b, 1.2) * (cm ? tiny ? 1.6 : 1.35 : 1), chest: 5.9 * s * (cm ? 1.08 : 1) * mix(1, b, .85) * (w ? .92 : 1), waist: 4.3 * s * (cm ? 1.22 : 1) * mix(1, b, .6) * (w ? .8 : 1) * (mg ? .88 : 1), hip: 4.7 * s * (cm ? 1.1 : 1) * mix(1, b, .5) * (w ? 1.12 : 1), sh: s * mix(1, b, .8) * (w ? .88 : 1) * (cm ? tiny ? 1.4 : 1.16 : 1), rNe: 1.85 * bw * (mg ? .82 : 1) };
+  if (c.plus && !cm) { o.foot *= 1.25; o.sh *= 1.1; o.neck *= .8; }
   if (kr) { const f = (k, v) => { o[k] = Array.isArray(o[k]) ? o[k].map((r, i) => Math.max(r, r * (1 + (v[i] - 1) * kr))) : o[k] * (1 + (v - 1) * kr); }, z = b > 1.1 ? .55 : 1, m = v => 1 + (v - 1) * z; f('rUp', [m(1.55), m(1.7)]); f('rFo', [m(1.7), m(2)]); f('rTh', [m(cm ? 1.12 : 1.3), m(cm ? 1.25 : 1.55)]); f('rSh', [m(cm ? 1.2 : 1.5), m(cm ? 1.4 : 1.7)]); if (cm) { f('thigh', 1.17); f('shin', 1.17); } f('rHa', m(1.4)); f('chest', m(mg && !cm ? 1.42 : 1.36)); f('waist', m(mg && !cm ? 1.6 : 1.42)); f('hip', m(cm ? 1.14 : 1.28)); f('sh', m(1.22)); f('rNe', m(1.5)); }
   return o;
 }
@@ -598,6 +600,7 @@ function climb(g, c, B, i) {
 function figure(c, base, i, N, amp) {
   const g = new Pic(N), B = body(c, N >= 64 && amp > 1); B.amp = amp; if (base === 'climb') return climb(g, c, B, i);
   const pose = (POSES[base] || POSES.idle)()[i], q = { ...pose, ph: i, base, weapon: c.weapon !== 'keine' && (HOLD.includes(base) || pose.wh) && !pose.item }; if (base === 'melee' && c.weapon === 'keine') q.swing = 0; 
+  if (c.plus && !q.rot && (base === 'idle' || F.BASE[base].as === 'shoot' || base === 'shoot')) { q.nH -= 8; q.nK += 3; q.fH += 9; q.fK += 5; } // breiter Stand wie in den alten Spielen
   if (F.REITER.includes(c.unten)) F.REITE.vor(c, q, base, i);
   const J = solve(c, B, q), rob = c.kind === 'roboter', reit = F.REITER.includes(c.unten), sitz = reit && F.REITE.sitz(c, B, J, q, base, i), an = { x: J.nh[0], y: J.nh[1], fx: J.fh[0], fy: J.fh[1], b: J.box, s: B.s, J, B, q }; g.an = an; if (F.BASE[base].neu) F.BEW.kulisse(g, c, base, i, an, false); if (base === 'jetfly') c = { ...c, back: 'jetpack' };
   arm(g, c, B, J, q, false); if (c.back !== 'rucksack' && c.back !== 'jetpack' || true) backGear(g, c, B, J, q); leg(g, c, B, J, q, false); leg(g, c, B, J, q, true);
@@ -629,10 +632,12 @@ function draw(c, base, i, N, map) { c = mischen(c);
   MAP = map || null; try { return paint(c, base, i, N); } finally { MAP = null; }
 }
 function paint(c, base, i, N) {
-  const wild = F.isCreature(c.kind), make = wild ? F.WESEN : figure, small = N < 30, big = make(c, base, i, N === 8 ? 64 : small ? N * 4 : N, small ? 3 : N < 40 ? 1.7 : 1); if (F.BASE[base].neu || c.schaden) F.BEW.nach(big, c, base, i); const o = small ? reduce(big, N) : big;
+  const wild = F.isCreature(c.kind), make = F.BASE[base].gs ? F.PORTRAIT : wild ? F.WESEN : figure, small = N < 30, big = make(c, base, i, N === 8 ? 64 : small ? N * 4 : N, small ? 3 : N < 40 ? 1.7 : 1); if (F.BASE[base].neu || c.schaden && !F.BASE[base].gs) F.BEW.nach(big, c, base, i); const o = small ? reduce(big, N) : big;
   if (c.look !== 'real' && fett(c)) { cel(o, c); if (!wild) stampFett(o, big.eyes, c); }
   else if (c.look !== 'real') { cel(o, c); if (c.look === 'comic') { if (N > 28) contour(o); else plainTone(o); } if (!wild) stampEyes(o, big.eyes, c, N / V, small); } return o;
 }
-F.setReal(draw); F.REAL_POSES = POSES;
+F.setReal(draw);
+// nur die Zeichnung mit Material, Teil und Licht, ohne Stilfilter: Grundlage fuer C64 Multicolor+
+F.roh = (c, base, i, N, map) => { c = mischen(c); MAP = map || null; try { const g = (F.BASE[base].gs ? F.PORTRAIT : F.isCreature(c.kind) ? F.WESEN : figure)(c, base, i, N, 1.7); if (F.BASE[base].neu || c.schaden && !F.BASE[base].gs) F.BEW.nach(g, c, base, i); return g; } finally { MAP = null; } }; F.REAL_POSES = POSES;
 if (typeof module !== 'undefined' && module.exports) module.exports = F;
 })(typeof window !== 'undefined' ? window : globalThis);

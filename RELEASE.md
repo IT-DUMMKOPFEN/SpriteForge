@@ -1,3 +1,8 @@
+**Neu in 1.6**
+
+- Neuer Farbmodus C64 Multicolor+: Figuren im Stil handgesetzter C64-Sprites mit dunklen Trennlinien, klarem Licht und Schatten und punktgenauen Gesichtern. Bei 2 und 4 Sprites haben die oberen und die unteren Sprites je eine eigene Farbe. Die bisherigen C64-Modi bleiben unverändert
+- Gesichter jeder Figur für Dialoge: von vorn, vorn links, vorn rechts, links und rechts, mit sieben animierten Stimmungen, in allen Größen und C64-Auflösungen
+
 **Neu in 1.5.1**
 
 - Farben direkt im Pixel-Editor ändern: gewählte Zeichenfarbe austauschen, alle Bilder der Figur ziehen mit (C64: eine der 16 Farben, sonst frei wählbar)
