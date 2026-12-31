@@ -60,7 +60,7 @@ function tierbein(g, c, B, J, near) {
 }
 const pace = F.KIT.pace;
 function unten(g, c, B, J, q, base, i) {
-  const k = c.unten, s = B.s, rot = q.rot || 0, W = new Wx(g, [99, 99, 0, 0], J.P, 1, rot), h = Math.max(6 * s, rot ? 16 * s : V - .3 - (q.air || 0) - J.P[1]), u = i / 8, w = Math.sin(u * TAU), run = ['walk', 'walkshoot', 'crawl', 'crawlshoot', 'gehen'].includes(base), mv = run ? base === 'gehen' ? .6 : 1 : 0, air = q.air > 1 || base === 'fall' && i < 5, r = B.hip, back = base === 'climb', kick = TRETEN.includes(base) && q.nH > 70, y0 = -h;
+  const el = F.BASE[base] && F.BASE[base].el; if (el) base = F.BASE[base].as; const k = c.unten, s = B.s, rot = q.rot || 0, W = new Wx(g, [99, 99, 0, 0], J.P, 1, rot), h = Math.max(6 * s, rot ? 16 * s : V - .3 - (q.air || 0) - J.P[1]), u = i / 8, w = Math.sin(u * TAU), run = ['walk', 'walkshoot', 'crawl', 'crawlshoot', 'gehen'].includes(base), mv = run ? base === 'gehen' ? .6 : 1 : 0, air = q.air > 1 || base === 'fall' && i < 5, r = B.hip, back = base === 'climb', kick = TRETEN.includes(base) && q.nH > 70, y0 = -h;
   if (back) { rueck(W, c, k, h, r, s, w); return; }
   if (k === 'schlange' || k === 'fisch') {
     const fish = k === 'fisch', lie = rot !== 0, R = r * (fish ? 1 : 1.12), pts = []; const n = 9;

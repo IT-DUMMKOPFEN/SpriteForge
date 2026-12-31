@@ -147,15 +147,18 @@ const BASE = {
   shot: { name: 'Geschoss', p: { 2: [0, 2], 3: [0, 2, 4], 4: [0, 2, 4, 6] }, fps: 1.2, obj: true },
   item: { name: 'Wurfobjekt', p: { 2: [0, 2], 3: [0, 3, 5], 4: [0, 2, 4, 6] }, fps: 1, vor: true, obj: true }
 };
+// Zielen in alle Richtungen: el = Winkel der Waffe, as = Bewegung, auf der die Haltung aufbaut
+for (const [k, el, n] of [['du', 45, 'schräg oben'], ['up', 90, 'oben'], ['dd', -45, 'schräg unten'], ['dn', -90, 'unten']]) { BASE['aim' + k] = { ...BASE.shoot, name: 'Zielen ' + n, el, as: 'shoot', aim: true }; BASE['run' + k] = { ...BASE.walkshoot, name: 'Laufen + Zielen ' + n, el, as: 'walkshoot', aim: true }; }
 const ROWS = [];
 for (const k of ['idle', 'walk', 'walkshoot', 'shoot', 'kneel', 'kneelshoot', 'crawl', 'crawlshoot', 'jump', 'die'])
   for (const d of ['L', 'R']) ROWS.push({ id: k + d, base: k, dir: d, name: BASE[k].name + (d === 'L' ? ' links' : ' rechts') });
 ROWS.push({ id: 'climb', base: 'climb', dir: '', name: 'Leiter' });
 const FIGHTS = Object.keys(BASE).filter(k => BASE[k].fight);
+for (const w of ['aim', 'run']) for (const k of ['du', 'up', 'dd', 'dn']) for (const d of ['L', 'R']) { const side = d === 'L' ? 'links' : 'rechts', v = k[1] === 'u' || k === 'up' ? 'oben' : 'unten'; ROWS.push({ id: w + k + d, base: w + k, dir: d, aim: true, name: (w === 'run' ? 'Laufen + ' : '') + 'Zielen ' + (k === 'up' || k === 'dn' ? v + ', Blick ' + side : side + ' ' + v) }); }
 for (const k of ['hurt', 'fall', 'melee', 'throw', 'gehen', ...FIGHTS, 'shot', 'item']) for (const d of ['L', 'R']) ROWS.push({ id: k + d, base: k, dir: d, extra: BASE[k].extra, obj: BASE[k].obj, fight: BASE[k].fight, name: BASE[k].name + (d === 'L' ? ' links' : ' rechts') });
 const FX = { feuerball: 'Feuerball', gross: 'Große Explosion', boden: 'Boden-Explosion', pilz: 'Pilzwolke', kette: 'Kettenexplosion', flamme: 'Flammensäule', muendung: 'Mündungsfeuer', funken: 'Funkenregen', treffer: 'Treffer-Stern', truemmer: 'Trümmer', rauch: 'Rauchwolke', staub: 'Staubwolke', welle: 'Druckwelle', plasma: 'Plasma-Explosion', blitz: 'Blitzschlag', eis: 'Eis-Splitter', gift: 'Giftwolke', wasser: 'Wasserfontäne', magie: 'Magie-Funkeln', sog: 'Schwarzes Loch', konfetti: 'Konfetti', pixel: 'Pixel-Zerfall' };
 const FXROWS = Object.keys(FX).map(k => ({ id: 'fx_' + k, base: 'fx_' + k, dir: '', fx: k, name: FX[k] })); for (const k in FX) BASE['fx_' + k] = { name: FX[k], p: { 2: [1, 4], 3: [1, 3, 6], 4: [0, 2, 4, 6] }, fps: 1, once: true, vor: true };
-const rowsFor = c => c.sheet === 'fx' ? FXROWS : ROWS.filter(r => (!r.extra || c.extras) && (!r.obj || c.objects) && (!r.fight || c.fight));
+const rowsFor = c => c.sheet === 'fx' ? FXROWS : ROWS.filter(r => (!r.extra || c.extras) && (!r.obj || c.objects) && (!r.fight || c.fight) && (!r.aim || c.aim));
 const phasesOf = (base, n) => n === 8 ? PICK[8] : BASE[base].p[n];
 // Reihenfolge beim Abspielen, bei drei Phasen wird Bild 2 zweimal gezeigt
 const PHASEN = [2, 3, 4, 8], playOf = (base, n) => n === 3 && !BASE[base].vor ? [0, 1, 2, 1] : Array.from({ length: n }, (_, i) => i);
@@ -867,6 +870,7 @@ function dying(c, i) {
 function creature(c, base, i) {
   base = { stance: 'idle', punch: 'melee', upper: 'melee', punchlow: 'melee', kick: 'melee', kickhigh: 'melee', kicklow: 'melee', knee: 'melee', jumpkick: 'jump', jumppunch: 'jump', block: 'kneel', blocklow: 'kneel', roll: 'jump', bow: 'kneel', win: 'jump' }[base] || base;
   const b = new Buf(), k = c.kind, U = (BIG ? { klein: 9, mittel: 13, gross: 16 } : { klein: 7, mittel: 10, gross: 13 })[c.size], big = c.size === 'gross', sm = c.size === 'klein';
+  const el = BASE[base] && BASE[base].el || 0; if (el) base = BASE[base].as;
   const SH = [0, 1, 2, 2, 0, 0, 0, 0], WS = [0, 1, 2, 0, 0, 1, 2, 0], br = [0, 0, 1, 1, 1, 1, 0, 0][i];
   const a = { h: U, w: U, y: 0, fx: 0, ph: 0, dead: 0, hurt: 0, rear: 0, dx: 0, air: 0, bite: 0, mv: 0 };
   const w2 = Math.sin(i / 8 * Math.PI * 2);
@@ -901,7 +905,7 @@ function creature(c, base, i) {
     }
   };
   const mouth = (x, y, n) => { if (a.rear) return; const open = a.fx || a.bite; for (let q = 0; q < n; q++) { b.set(x - q, y, M.DARK, P.HEAD); if (open) b.set(x - q, y + 1, M.RED, P.HEAD); } if (a.bite) { b.set(x, y, M.WHITE, P.HEAD); b.set(x - 2, y, M.WHITE, P.HEAD); } };
-  const spit = (x, y) => { if (a.thr > 3 && a.thr < 6) thing(b, c.wurf, Math.min(S - 2, Math.round(x) + (a.thr === 4 ? 0 : 2)), Math.round(y), 0, P.WEAPON); if (a.fx) flash(b, c, Math.min(Math.round(x), a.fx === 1 ? S - 2 : S - 3), Math.round(y), a.fx); };
+  const spit = (x, y) => { if (a.thr > 3 && a.thr < 6) thing(b, c.wurf, Math.min(S - 2, Math.round(x) + (a.thr === 4 ? 0 : 2)), Math.round(y), 0, P.WEAPON); if (a.fx) flash(b, c, Math.min(Math.round(x - Math.abs(el) / 30), a.fx === 1 ? S - 2 : S - 3), Math.max(1, Math.min(S - 2, Math.round(y - el / 24))), a.fx); };
   const dome = (h, w, yb, m, sq) => { for (let r = 0; r < h; r++) { const t = (r + .5) / h, half = w / 2 * Math.pow(1 - Math.pow(t, sq || 2.4), .5); const l = Math.ceil(cx - half + .01), e = Math.floor(cx + half - .01); if (e >= l) b.row(yb - r, l, e, m, P.TORSO); } };
   const wob = a.mv ? [0, 1, 1, 0, 0, -1, -1, 0][a.ph] : 0;
 
@@ -1440,18 +1444,21 @@ function plain(c, row, f) {
  * Feld 48 x 42, die Figur wird darin 42 Punkte hoch gezeichnet. Der Kasten eines Bildes sagt, wo die Sprites liegen:
  * x, y im Feld, n Spalten, r Reihen. Bei spr = 2 ist er 1 x 2 (aufrecht) oder 2 x 1 (Kriechen, Liegen, Vierbeiner).
  * Was breiter ist als 24 Punkte, wird aussen zusammengeschoben (Waffe, Arme, Beine), Kopf und Rumpf bleiben gleich. */
-const bounds = o => { const N = o.N, b = [N, N, -1, -1]; let t = 0, n = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (!o.m[i]) continue; if (x < b[0]) b[0] = x; if (x > b[2]) b[2] = x; if (y < b[1]) b[1] = y; if (y > b[3]) b[3] = y; if (o.p[i] === P.TORSO || o.p[i] === P.HEAD) { t += x; n++; } } return { b, t, n }; };
+const bounds = (o, fx) => { const N = o.N, b = [N, N, -1, -1]; let t = 0, n = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (!o.m[i] || fx && o.p[i] === P.FX) continue; if (x < b[0]) b[0] = x; if (x > b[2]) b[2] = x; if (y < b[1]) b[1] = y; if (y > b[3]) b[3] = y; if (o.p[i] === P.TORSO || o.p[i] === P.HEAD) { t += x; n++; } } return { b, t, n }; };
 const unite = l => { const r = { b: [99, 99, -1, -1], t: 0, n: 0 }; for (const q of l) { r.b[0] = Math.min(r.b[0], q.b[0]); r.b[1] = Math.min(r.b[1], q.b[1]); r.b[2] = Math.max(r.b[2], q.b[2]); r.b[3] = Math.max(r.b[3], q.b[3]); r.t += q.t; r.n += q.n; } return r; };
 function layout(c, u) { // u: Umriss in Punkten -> Kasten und, wenn noetig, neue Spalten und Zeilen
   const [x0, y0, x1, y1] = u.b, w = x1 - x0 + 1, h = y1 - y0 + 1, ev = v => Math.max(0, Math.min(24, Math.floor(v / 2) * 2)), one = (a, z) => ev(a + 3) + 24 >= z + 4, cr = isCreature(c.kind), mid = u.n ? u.t / u.n + .5 : (x0 + x1 + 1) / 2;
   const line = f => Float64Array.from({ length: GN }, (_, i) => f(i + .5) * 64 / GN);
-  if (c.spr === 4) { const n = one(x0, x1) ? 1 : 2, r = y0 >= 21 ? 1 : 2; return { x: n === 1 ? place(x0, x1) : 0, y: r === 1 ? 21 : 0, n, r }; }
+  // Zielbreite: die Figur darf das Sprite fuellen, Multicolor braucht etwas mehr Breite als Hires
+  const B0 = cr ? 1 : c.mode === 'multi' ? 1.18 : 1.05, wide = (f, dx = 0) => ({ xm: f === 1 ? null : line(x => mid + (x - mid) / f), a: mid - (mid - x0) * f, z: mid + (x1 + 1 - mid) * f - 1 });
+  if (c.spr === 4) { const q = wide(Math.max(1, Math.min(B0, 46 / w, 23 / Math.max(1, mid - x0), 23 / Math.max(1, x1 + 1 - mid)))), n = one(Math.floor(q.a), Math.ceil(q.z)) ? 1 : 2, r = y0 >= 21 ? 1 : 2; return { x: n === 1 ? place(Math.floor(q.a), Math.ceil(q.z)) : 0, y: r === 1 ? 21 : 0, n, r, xm: q.xm }; }
   const sA = Math.min(1, 23 / w), sB = Math.min(1, 21 / (GN - y0));
-  if (sB > sA && (cr || h <= 28)) { const sx = Math.min(1, sB / .8, 46 / w); return { x: 0, y: 21, n: 2, r: 1, xm: sx < 1 ? line(x => mid + (x - mid) / sx) : null, ym: sB < 1 ? line(y => GN - (GN - y) / sB) : null }; }
-  if (one(x0, x1)) return { x: place(x0, x1), y: 0, n: 1, r: 2 };
-  // Zielspalten: Kern um die Koerpermitte in voller Breite, aussen enger
-  let half = cr ? 0 : 7.5, cs = 1; const a = x0, z = x1 + 1, l = Math.max(a, mid - half), r = Math.min(z, mid + half), core = r - l, rest = z - a - core; let k = (23.6 - core) / rest; if (k < .5 && core) { k = .5; cs = Math.min(1, (23.6 - k * rest) / core); if (cs < .7) { cs = k = 23.6 / (z - a); } }
-  const L = (l - a) * k, C = core * cs, at = mid - L - (mid - l) * cs, bx = ev(at + 3 + .2), off = bx - 3 + .2, src = x => { const q = x - off; return q < L ? a + q / k : q < L + C ? l + (q - L) / cs : r + (q - L - C) / k; }, sy = Math.min(1, k / .75);
+  if (sB > sA && (cr || h <= 28)) { const sx = Math.min(B0, sB < 1 ? sB / .8 : B0, 46 / w, 22.5 / Math.max(1, mid - x0), 22.5 / Math.max(1, x1 + 1 - mid)); return { x: 0, y: 21, n: 2, r: 1, xm: sx !== 1 ? line(x => mid + (x - mid) / sx) : null, ym: sB < 1 ? line(y => GN - (GN - y) / sB) : null }; }
+  { const q = wide(B0), a = Math.floor(q.a), z = Math.ceil(q.z); if (one(a, z)) return { x: place(a, z), y: 0, n: 1, r: 2, xm: q.xm }; }
+  if (cr && one(x0, x1)) return { x: place(x0, x1), y: 0, n: 1, r: 2 };
+  // Zielspalten: Kern um die Koerpermitte in voller Breite, aussen enger; was dann noch uebersteht, wird am Rand abgeschnitten
+  let half = cr ? 0 : 7, cs = B0; const a = x0, z = x1 + 1, l = Math.max(a, mid - half), r = Math.min(z, mid + half), core = r - l, rest = Math.max(.01, z - a - core); let k = Math.min(B0, (23.6 - core * cs) / rest); if (k < .55 && core) { k = .55; cs = Math.max(B0 * .94, Math.min(B0, (23.6 - k * rest) / core)); }
+  const L = (l - a) * k, C = core * cs, over = Math.max(0, L + C + (z - r) * k - 23.6), at = mid - L - (mid - l) * cs + over * (z - r > l - a ? 0 : 1), bx = ev(at + 3 + .2), off = bx - 3 + .2, src = x => { const q = x - off; return q < L ? a + q / k : q < L + C ? l + (q - L) / cs : r + (q - L - C) / k; }, sy = Math.min(1, k / .75);
   return { x: bx, y: 0, n: 1, r: 2, xm: line(src), ym: cr && sy < 1 ? line(y => GN - (GN - y) / sy) : null };
   function place(p, q) { let b = ev((p + q + 1) / 2 + 3 - 12); while (b > p + 3) b -= 2; while (b + 24 < q + 4) b += 2; return Math.max(0, Math.min(24, b)); }
 }
@@ -1460,7 +1467,9 @@ function boxesOf(c, row, real) { // je Phase 0 bis 7 ein Kasten; nur "Sterben" d
   const k = memoKey; if (k !== layKey) { layKey = k; lay.clear(); } const id = row.base || row.id; if (lay.has(id)) return lay.get(id);
   const out = {}, ph = [...new Set(phasesOf(row.base, c.phases))];
   if (row.fx) { const b = c.spr === 4 ? { x: 0, y: 0, n: 2, r: 2 } : { x: 12, y: 21, n: 1, r: 1 }; ph.forEach(i => out[i] = b); }
-  else { const each = ph.map(i => bounds(label(c, row, i, real))), all = unite(each); if (c.spr === 2 && row.base === 'die') ph.forEach((i, n) => out[i] = layout(c, each[n])); else if (BASE[row.base].obj && all.b[2] - all.b[0] < 23 && all.b[3] - all.b[1] < 21) { const b = { x: Math.max(0, Math.min(24, Math.round((all.b[0] + all.b[2] + 7) / 4 - 6) * 2)), y: Math.max(0, Math.min(21, Math.round((all.b[1] + all.b[3] + 1) / 2 - 10.5))), n: 1, r: 1 }; ph.forEach(i => out[i] = b); } else { const b = layout(c, all); ph.forEach(i => out[i] = b); } }
+  else { let each = ph.map(i => bounds(label(c, row, i, real), c.spr === 2 && !BASE[row.base].obj)), all = unite(each), e = 0;
+    // Zu breit fuer ein Sprite: erst die Haltung enger zeichnen (Arm angewinkelt, Waffe kuerzer, kleinerer Schritt), dann erst stauchen
+    if (c.spr === 2 && real && !isCreature(c.kind) && row.base !== 'die') for (const t of [.5, 1]) { if (all.b[2] - all.b[0] < 21 || all.b[3] - all.b[1] < 28) break; e = t; each = ph.map(i => bounds(label(c, row, i, real, { e }), true)); all = unite(each); } if (c.spr === 2 && row.base === 'die') ph.forEach((i, n) => out[i] = layout(c, each[n])); else if (BASE[row.base].obj && all.b[2] - all.b[0] < 23 && all.b[3] - all.b[1] < 21) { const b = { x: Math.max(0, Math.min(24, Math.round((all.b[0] + all.b[2] + 7) / 4 - 6) * 2)), y: Math.max(0, Math.min(21, Math.round((all.b[1] + all.b[3] + 1) / 2 - 10.5))), n: 1, r: 1 }; ph.forEach(i => out[i] = b); } else { const b = layout(c, all); b.e = e; ph.forEach(i => out[i] = b); } }
   lay.set(id, out); return out;
 }
 function label(c, row, i8, real, map) { // Material, Teil und Licht je Punkt, 42 x 42
@@ -1470,7 +1479,7 @@ function label(c, row, i8, real, map) { // Material, Teil und Licht je Punkt, 42
 function plainBig(c, row, i8, real) {
   const F = field(c), n = F.w * F.h, box = boxesOf(c, row, real)[i8], out = new Int8Array(n).fill(-1), mask = new Uint8Array(n); let px, mk, W = GN, dx = F.ox, dy = 0;
   if (row.fx) { if (c.spr === 2) { W = 20; dx = 14; dy = 22; } ({ px, mk } = FXD(c, row.fx, i8, W)); if (c.mode === 'multi' && c.spr === 4) { const q = px.slice(), g = mk.slice(); for (let y = 0; y < W; y++) for (let x = -1; x < W; x += 2) { const i = y * W, v = x < 0 ? q[i] : q[i + x]; for (const X of [x, x + 1]) if (X >= 0 && X < W) { px[i + X] = v; mk[i + X] = x < 0 ? g[i] : g[i + x]; } } } }
-  else { const o = label(c, row, i8, real, box.xm || box.ym ? box : null); if (c.mode === 'multi') px = multiBig(o, c); else { px = finish(o, { ...c, mode: c.mode === 'hires' ? 'bit' : 'dither' }).px.map(v => v ? 0 : -1); } mk = o.m; }
+  else { const o = label(c, row, i8, real, box.xm || box.ym || box.e ? box : null); if (c.mode === 'multi') px = multiBig(o, c); else { px = finish(o, { ...c, mode: c.mode === 'hires' ? 'bit' : 'dither' }).px.map(v => v ? 0 : -1); } mk = o.m; }
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const X = x + dx, Y = y + dy; if (X < box.x || X >= box.x + box.n * 24 || Y < box.y || Y >= box.y + box.r * 21) continue; const i = Y * F.w + X, j = y * W + x; out[i] = px[j]; mask[i] = mk[j] ? 1 : 0; }
   if (c.mode === 'multi') for (let i = 0; i < n; i += 2) if (out[i] !== out[i + 1]) { const v = Math.max(out[i], out[i + 1]); out[i] = out[i + 1] = v; }
   let b = { x: box.x, y: box.y, n: box.n, r: box.r }; if (row.dir === 'L') { b.x = F.w - box.x - box.n * 24; for (const q of [out, mask]) for (let y = 0; y < F.h; y++) q.subarray(y * F.w, y * F.w + F.w).reverse(); }
@@ -1485,7 +1494,8 @@ function multiBig(o, c) { // Multicolor in 42 Zeilen: Licht und Schatten, auf Wu
     if (a && b) j = eye(i) && !eye(e) ? i : eye(e) && !eye(i) ? e : p[i] > p[e] ? i : p[e] > p[i] ? e : v[i] < v[e] ? i : e; else if (b) j = e; else if (a && !(x > 0 && m[i - 1])) j = i; if (j < 0) continue;
     const M0 = m[j], s = sl[M0]; let r = s, q = v[j] - (f[j] ? .35 : 0) + (c.look === 'real' ? .55 : 0); const hard = M0 >= 9 && M0 <= 12 || M0 === M.IRIS;
     if (!hard) {
-      const X = j % N, up = [X > 1 ? j - 2 : -1, X < N - 2 ? j + 2 : -1, j - N, j + N].some(k => k >= 0 && k < N * N && p[k] > p[j] && sl[m[k]] === s), dark = s === 2 ? rel ? 1 : 0 : 0, face = M0 === M.SKIN && p[j] === P.HEAD, chk = (y + (x + 3 >> 1)) % 2;
+      const X = j % N, up = [X > 1 ? j - 2 : -1, X < N - 2 ? j + 2 : -1, ...(p[j] === P.FLEG || p[j] === P.FARM ? [j - N, j + N] : [])].some(k => k >= 0 && k < N * N && p[k] > p[j] && sl[m[k]] === s), dark = s === 2 ? rel ? 1 : 0 : 0, face = M0 === M.SKIN && p[j] === P.HEAD, chk = (y + (x + 3 >> 1)) % 2;
+      if (f[j] && M0 === M.SKIN && v[j] > -1.6) q = Math.max(q, -1); // hintere Arme und Beine bleiben hautfarben, nur die Kante wird dunkel
       if (up) q = Math.min(q, -1.3);
       if (up && s === 0 && p[j] === P.FLEG) continue; // dunkle Beine: schmale Luecke trennt hinten von vorn
       if (s > 0) { if (q < (face ? -1.55 : -1.2)) r = dark; else if (dit && !face && q < -.4 && chk) r = dark; else if (s === 1 && !face) { if (rel && q > (dit ? 1.25 : 1)) r = 2; else if (dit && q > .55 && chk && (rel || M0 !== M.SKIN)) r = 2; } }
@@ -1493,6 +1503,11 @@ function multiBig(o, c) { // Multicolor in 42 Zeilen: Licht und Schatten, auf Wu
     }
     if (i >= 0) out[i] = r; if (e >= 0) out[e] = r;
   }
+  // Aufraeumen: einzelne Doppelpunkte passen sich der Umgebung an, einzeilige Haarspitzen fallen weg; Augen bleiben
+  if (!dit) { const q = out.slice(), at = (x, y) => x < 0 || y < 0 || x >= N || y >= N ? -1 : q[y * N + x]; for (let y = 0; y < N; y++) for (let x = 0; x < N; x += 1 + x % 2) { // rechter Punkt jedes Paares liegt auf geraden Bildspalten
+    const j = y * N + x, v0 = q[j]; if (v0 < 0) continue; const set = v => { out[j] = v; if (x > 0) out[j - 1] = v; }, l = at(x - 2, y), r = at(x + 2, y), t = at(x, y - 1), b = at(x, y + 1), nb = [l, r, t, b];
+    if (m[j] === M.HAIR && (t < 0 && b < 0 || nb.filter(z => z < 0).length > 2)) { set(-1); continue; } if (nb.includes(v0) || eye(j) || m[j] === M.FX || p[j] === P.WEAPON) continue; const cnt = [-1, 0, 1, 2].map(v => nb.filter(z => z === v).length), k = cnt.indexOf(Math.max(...cnt)); if (cnt[k] >= 3) set(k - 1); else if (cnt[k] === 2 && k) set(k - 1);
+  } }
   return out;
 }
 function raw(c, row, f, edits) {
@@ -1640,7 +1655,7 @@ function zip(files) { // unkomprimiert, reicht fuer die kleinen Dateien
 const DEF = {
   kind: 'mensch', sex: 'm', size: 'gross', build: 'normal', age: 'erwachsen', brust: 'normal', hair: 'kurz', face: 'normal', hat: 'keine', top: 'kurz', bottom: 'hose', weapon: 'pistole', wurf: 'stein', back: 'keiner', brille: 'keine', schuh: 'schuhe', hand: 'keine', auge: 'braun', ohr: 'normal', schweif: 'keiner', schmuck: 'keiner', bein: 'keine',
   colors: { skin: '#e8b08a', hair: '#5a3a1a', top: '#3a6ad8', bottom: '#3a3a6a', shoes: '#4a2f1c', hat: '#8a5a2a', accent: '#f0c840', weapon: '#8a8a96' },
-  mode: 'color', style: '16', outline: true, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', fall: 'ruecken', fix: false, fixed: { 16: 'sweetie-16', 32: 'endesga-32', 64: 'resurrect-64' }, spr: 1, mcDither: false, sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
+  mode: 'color', style: '16', outline: true, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', fall: 'ruecken', fix: false, fixed: { 16: 'sweetie-16', 32: 'endesga-32', 64: 'resurrect-64' }, spr: 1, mcDither: false, sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, aim: false, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
 };
 const P_ = (group, name, o, colors) => ({ group, name, o, colors });
 const PRESETS = [

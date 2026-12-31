@@ -23,7 +23,7 @@ Die Apps sind nicht signiert, deshalb fragt das System beim ersten Start nach:
 
 ## Funktionen
 
-- 649 Vorlagen, 58 Arten, 39 Köpfe und 11 Unterkörper zum Mischen, Randomizer mit Schlössern und Seed
+- 650 Vorlagen, 58 Arten, 39 Köpfe und 11 Unterkörper zum Mischen, Randomizer mit Schlössern und Seed
 - Drei Stile für alle Arten: Comic, Real mit natürlichen Proportionen und Manga mit großen Augen und gezackten Haaren
 - Kleidung und Zubehör frei kombinierbar: 31 Oberteile, 18 Unterteile, 41 Frisuren, Schmuck, Strümpfe, Ohren, Hörner, Schweife, Flügel, Augenfarben
 - Laufen, Schießen, Knien, Krabbeln, Springen, Sterben, Leiter, dazu Gehen, Treffer, Fallen, Nahkampf, Werfen
@@ -43,7 +43,7 @@ Node, Rust und die [Tauri-Voraussetzungen](https://v2.tauri.app/start/prerequisi
 
 Nur die HTML-Datei: `npm run html`. Tests: `npm test`, gründlich mit `npm run test:alles` (einige Minuten).
 
-GitHub Actions baut bei jedem Push auf `main` alle drei Systeme. Ein Tag wie `v1.1.0` legt zusätzlich ein Release an.
+GitHub Actions baut bei jedem Push auf `main` alle drei Systeme. Ein Tag wie `v1.2.0` legt zusätzlich ein Release an.
 
 ## Aufbau
 

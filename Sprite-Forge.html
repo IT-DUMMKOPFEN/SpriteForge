@@ -135,7 +135,8 @@ body.fx #left>section:not(#fxpanel):not(:last-child),body.fx #looks,body.fx #set
   <button id="redo" title="Wiederholen" aria-label="Wiederholen"><i data-keep>↷</i></button>
   <button id="open">Öffnen</button>
   <button id="save">Projekt sichern</button>
-  <button id="export" class="hot">PNG speichern</button>
+  <button id="export" class="hot" title="Nur die Bilder, zum Importieren">PNG speichern</button>
+  <button id="exportn">PNG mit Namen</button>
   <button id="more">Exportieren …</button>
   <div class="seg small" id="langs" role="group" aria-label="Sprache" data-keep></div>
   <button id="help" aria-label="Anleitung"><i data-keep>?</i></button>
@@ -148,6 +149,7 @@ body.fx #left>section:not(#fxpanel):not(:last-child),body.fx #looks,body.fx #set
   <div class="seg" id="phases" role="group" aria-label="Bewegungsphasen"><span class="seg-label">Phasen</span></div>
       <label class="check" id="mcdlab"><input type="checkbox" id="mcdither"> Multicolor mit Dithering</label>
       <label class="check"><input type="checkbox" id="extras"> Gehen, Treffer, Fallen, Nahkampf, Werfen</label>
+      <label class="check"><input type="checkbox" id="aim"> Zielen in alle Richtungen</label>
       <label class="check"><input type="checkbox" id="fight"> Kampf</label>
       <label class="check"><input type="checkbox" id="objects"> Geschoss, Wurfobjekt</label>
   </div>
@@ -260,6 +262,10 @@ body.fx #left>section:not(#fxpanel):not(:last-child),body.fx #looks,body.fx #set
     <p><kbd>B</kbd> Stift, <kbd>E</kbd> Radierer, <kbd>G</kbd> Füllen, <kbd>I</kbd> Pipette, <kbd>←</kbd> <kbd>→</kbd> Frame, <kbd>↑</kbd> <kbd>↓</kbd> Bewegung, <kbd>Leertaste</kbd> Pause, <kbd>Cmd/Strg</kbd> + <kbd>Z</kbd> Rückgängig, <kbd>S</kbd> Projekt sichern, <kbd>O</kbd> Öffnen</p>
     <h3>C64-Daten</h3>
     <p>Unter „Exportieren“ gibt es für 1-Bit (16x16) und C64 die Sprites als BIN (64 Byte je Sprite) und als ACME-Quelltext, deutsch und englisch kommentiert. Der Quelltext läuft direkt: Er zeigt alle Bewegungen, Joystick in Port 2 wechselt sie, Feuer hält an. Mit <code>DEMO = 0</code> bleiben nur Farben, Tabellen und Sprites für dein eigenes Programm. Byte 64 enthält die Spritefarbe, bei Multicolor ist zusätzlich Bit 7 gesetzt.</p>
+    <h3>Zielen</h3>
+    <p>„Zielen in alle Richtungen“ ergänzt 16 Reihen: im Stehen und im Laufen schräg nach oben, gerade nach oben, schräg nach unten und gerade nach unten, jeweils für beide Blickrichtungen.</p>
+    <h3>Zwei PNG-Dateien</h3>
+    <p>„PNG speichern“ enthält nur die Bilder ohne Ränder, zum Importieren in dein Spiel. „PNG mit Namen“ ist zum Ansehen: vergrößert, mit dem Namen jeder Bewegung und nummerierten Phasen.</p>
     <h3>Aufbau von PNG und BIN</h3>
     <p>Eine Zeile je Bewegung, eine Spalte je Phase, ohne Rahmen und Abstand. Für „Leiter runter“ die Leiter-Bilder rückwärts abspielen. Reihenfolge der Zeilen:</p>
   </div>
@@ -300,6 +306,10 @@ body.fx #left>section:not(#fxpanel):not(:last-child),body.fx #looks,body.fx #set
     <p><kbd>B</kbd> pen, <kbd>E</kbd> eraser, <kbd>G</kbd> fill, <kbd>I</kbd> picker, <kbd>←</kbd> <kbd>→</kbd> frame, <kbd>↑</kbd> <kbd>↓</kbd> animation, <kbd>Space</kbd> pause, <kbd>Cmd/Ctrl</kbd> + <kbd>Z</kbd> undo, <kbd>S</kbd> save project, <kbd>O</kbd> open</p>
     <h3>C64 data</h3>
     <p>“Export” offers the sprites for 1-bit (16x16) and C64 modes as BIN (64 bytes per sprite) and as ACME source, commented in German and English. The source runs as it is: it shows every animation, a joystick in port 2 switches them, fire pauses. With <code>DEMO = 0</code> only colors, tables and sprites remain for your own program. Byte 64 holds the sprite color, multicolor also sets bit 7.</p>
+    <h3>Aiming</h3>
+    <p>“Aim in all directions” adds 16 rows: diagonally up, straight up, diagonally down and straight down, both standing and running, each for both facing directions.</p>
+    <h3>Two PNG files</h3>
+    <p>“Save PNG” contains only the frames without borders, ready to import into your game. “PNG with names” is for viewing: enlarged, with the name of every animation and numbered phases.</p>
     <h3>PNG and BIN layout</h3>
     <p>One row per animation, one column per phase, no borders or gaps. For climbing down, play the ladder frames backwards. Row order:</p>
   </div>
@@ -980,6 +990,30 @@ explosionen=explosions
 Comic=Comic
 Real=Realistic
 Kampf=Combat
+Zielen links oben=Aim up left
+Zielen rechts oben=Aim up right
+Zielen links unten=Aim down left
+Zielen rechts unten=Aim down right
+Zielen oben, Blick links=Aim up, facing left
+Zielen oben, Blick rechts=Aim up, facing right
+Zielen unten, Blick links=Aim down, facing left
+Zielen unten, Blick rechts=Aim down, facing right
+Laufen + Zielen links oben=Run + aim up left
+Laufen + Zielen rechts oben=Run + aim up right
+Laufen + Zielen links unten=Run + aim down left
+Laufen + Zielen rechts unten=Run + aim down right
+Laufen + Zielen oben, Blick links=Run + aim up, facing left
+Laufen + Zielen oben, Blick rechts=Run + aim up, facing right
+Laufen + Zielen unten, Blick links=Run + aim down, facing left
+Laufen + Zielen unten, Blick rechts=Run + aim down, facing right
+Zielen in alle Richtungen=Aim in all directions
+PNG mit Namen=PNG with names
+Nur die Bilder, zum Importieren=Frames only, for importing
+Figur als PNG mit Namen=Character as PNG with names
+Zum Ansehen: jede Bewegung beschriftet, Phasen nummeriert=For viewing: every animation labeled, phases numbered
+namen=names
+Das Bild ist zu groß.=The image is too large.
+Explosionen als PNG mit Namen=Explosions as PNG with names
 Neue Form würfeln=Roll a new shape
 Farbe der Explosionen=Explosion color
 22 Effekte mit 2, 3, 4 oder 8 Phasen. Jedes Würfeln verteilt Funken, Rauch und Trümmer neu.=22 effects with 2, 3, 4 or 8 phases. Every roll scatters sparks, smoke and debris anew.
@@ -1240,15 +1274,18 @@ const BASE = {
   shot: { name: 'Geschoss', p: { 2: [0, 2], 3: [0, 2, 4], 4: [0, 2, 4, 6] }, fps: 1.2, obj: true },
   item: { name: 'Wurfobjekt', p: { 2: [0, 2], 3: [0, 3, 5], 4: [0, 2, 4, 6] }, fps: 1, vor: true, obj: true }
 };
+// Zielen in alle Richtungen: el = Winkel der Waffe, as = Bewegung, auf der die Haltung aufbaut
+for (const [k, el, n] of [['du', 45, 'schräg oben'], ['up', 90, 'oben'], ['dd', -45, 'schräg unten'], ['dn', -90, 'unten']]) { BASE['aim' + k] = { ...BASE.shoot, name: 'Zielen ' + n, el, as: 'shoot', aim: true }; BASE['run' + k] = { ...BASE.walkshoot, name: 'Laufen + Zielen ' + n, el, as: 'walkshoot', aim: true }; }
 const ROWS = [];
 for (const k of ['idle', 'walk', 'walkshoot', 'shoot', 'kneel', 'kneelshoot', 'crawl', 'crawlshoot', 'jump', 'die'])
   for (const d of ['L', 'R']) ROWS.push({ id: k + d, base: k, dir: d, name: BASE[k].name + (d === 'L' ? ' links' : ' rechts') });
 ROWS.push({ id: 'climb', base: 'climb', dir: '', name: 'Leiter' });
 const FIGHTS = Object.keys(BASE).filter(k => BASE[k].fight);
+for (const w of ['aim', 'run']) for (const k of ['du', 'up', 'dd', 'dn']) for (const d of ['L', 'R']) { const side = d === 'L' ? 'links' : 'rechts', v = k[1] === 'u' || k === 'up' ? 'oben' : 'unten'; ROWS.push({ id: w + k + d, base: w + k, dir: d, aim: true, name: (w === 'run' ? 'Laufen + ' : '') + 'Zielen ' + (k === 'up' || k === 'dn' ? v + ', Blick ' + side : side + ' ' + v) }); }
 for (const k of ['hurt', 'fall', 'melee', 'throw', 'gehen', ...FIGHTS, 'shot', 'item']) for (const d of ['L', 'R']) ROWS.push({ id: k + d, base: k, dir: d, extra: BASE[k].extra, obj: BASE[k].obj, fight: BASE[k].fight, name: BASE[k].name + (d === 'L' ? ' links' : ' rechts') });
 const FX = { feuerball: 'Feuerball', gross: 'Große Explosion', boden: 'Boden-Explosion', pilz: 'Pilzwolke', kette: 'Kettenexplosion', flamme: 'Flammensäule', muendung: 'Mündungsfeuer', funken: 'Funkenregen', treffer: 'Treffer-Stern', truemmer: 'Trümmer', rauch: 'Rauchwolke', staub: 'Staubwolke', welle: 'Druckwelle', plasma: 'Plasma-Explosion', blitz: 'Blitzschlag', eis: 'Eis-Splitter', gift: 'Giftwolke', wasser: 'Wasserfontäne', magie: 'Magie-Funkeln', sog: 'Schwarzes Loch', konfetti: 'Konfetti', pixel: 'Pixel-Zerfall' };
 const FXROWS = Object.keys(FX).map(k => ({ id: 'fx_' + k, base: 'fx_' + k, dir: '', fx: k, name: FX[k] })); for (const k in FX) BASE['fx_' + k] = { name: FX[k], p: { 2: [1, 4], 3: [1, 3, 6], 4: [0, 2, 4, 6] }, fps: 1, once: true, vor: true };
-const rowsFor = c => c.sheet === 'fx' ? FXROWS : ROWS.filter(r => (!r.extra || c.extras) && (!r.obj || c.objects) && (!r.fight || c.fight));
+const rowsFor = c => c.sheet === 'fx' ? FXROWS : ROWS.filter(r => (!r.extra || c.extras) && (!r.obj || c.objects) && (!r.fight || c.fight) && (!r.aim || c.aim));
 const phasesOf = (base, n) => n === 8 ? PICK[8] : BASE[base].p[n];
 // Reihenfolge beim Abspielen, bei drei Phasen wird Bild 2 zweimal gezeigt
 const PHASEN = [2, 3, 4, 8], playOf = (base, n) => n === 3 && !BASE[base].vor ? [0, 1, 2, 1] : Array.from({ length: n }, (_, i) => i);
@@ -1960,6 +1997,7 @@ function dying(c, i) {
 function creature(c, base, i) {
   base = { stance: 'idle', punch: 'melee', upper: 'melee', punchlow: 'melee', kick: 'melee', kickhigh: 'melee', kicklow: 'melee', knee: 'melee', jumpkick: 'jump', jumppunch: 'jump', block: 'kneel', blocklow: 'kneel', roll: 'jump', bow: 'kneel', win: 'jump' }[base] || base;
   const b = new Buf(), k = c.kind, U = (BIG ? { klein: 9, mittel: 13, gross: 16 } : { klein: 7, mittel: 10, gross: 13 })[c.size], big = c.size === 'gross', sm = c.size === 'klein';
+  const el = BASE[base] && BASE[base].el || 0; if (el) base = BASE[base].as;
   const SH = [0, 1, 2, 2, 0, 0, 0, 0], WS = [0, 1, 2, 0, 0, 1, 2, 0], br = [0, 0, 1, 1, 1, 1, 0, 0][i];
   const a = { h: U, w: U, y: 0, fx: 0, ph: 0, dead: 0, hurt: 0, rear: 0, dx: 0, air: 0, bite: 0, mv: 0 };
   const w2 = Math.sin(i / 8 * Math.PI * 2);
@@ -1994,7 +2032,7 @@ function creature(c, base, i) {
     }
   };
   const mouth = (x, y, n) => { if (a.rear) return; const open = a.fx || a.bite; for (let q = 0; q < n; q++) { b.set(x - q, y, M.DARK, P.HEAD); if (open) b.set(x - q, y + 1, M.RED, P.HEAD); } if (a.bite) { b.set(x, y, M.WHITE, P.HEAD); b.set(x - 2, y, M.WHITE, P.HEAD); } };
-  const spit = (x, y) => { if (a.thr > 3 && a.thr < 6) thing(b, c.wurf, Math.min(S - 2, Math.round(x) + (a.thr === 4 ? 0 : 2)), Math.round(y), 0, P.WEAPON); if (a.fx) flash(b, c, Math.min(Math.round(x), a.fx === 1 ? S - 2 : S - 3), Math.round(y), a.fx); };
+  const spit = (x, y) => { if (a.thr > 3 && a.thr < 6) thing(b, c.wurf, Math.min(S - 2, Math.round(x) + (a.thr === 4 ? 0 : 2)), Math.round(y), 0, P.WEAPON); if (a.fx) flash(b, c, Math.min(Math.round(x - Math.abs(el) / 30), a.fx === 1 ? S - 2 : S - 3), Math.max(1, Math.min(S - 2, Math.round(y - el / 24))), a.fx); };
   const dome = (h, w, yb, m, sq) => { for (let r = 0; r < h; r++) { const t = (r + .5) / h, half = w / 2 * Math.pow(1 - Math.pow(t, sq || 2.4), .5); const l = Math.ceil(cx - half + .01), e = Math.floor(cx + half - .01); if (e >= l) b.row(yb - r, l, e, m, P.TORSO); } };
   const wob = a.mv ? [0, 1, 1, 0, 0, -1, -1, 0][a.ph] : 0;
 
@@ -2533,18 +2571,21 @@ function plain(c, row, f) {
  * Feld 48 x 42, die Figur wird darin 42 Punkte hoch gezeichnet. Der Kasten eines Bildes sagt, wo die Sprites liegen:
  * x, y im Feld, n Spalten, r Reihen. Bei spr = 2 ist er 1 x 2 (aufrecht) oder 2 x 1 (Kriechen, Liegen, Vierbeiner).
  * Was breiter ist als 24 Punkte, wird aussen zusammengeschoben (Waffe, Arme, Beine), Kopf und Rumpf bleiben gleich. */
-const bounds = o => { const N = o.N, b = [N, N, -1, -1]; let t = 0, n = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (!o.m[i]) continue; if (x < b[0]) b[0] = x; if (x > b[2]) b[2] = x; if (y < b[1]) b[1] = y; if (y > b[3]) b[3] = y; if (o.p[i] === P.TORSO || o.p[i] === P.HEAD) { t += x; n++; } } return { b, t, n }; };
+const bounds = (o, fx) => { const N = o.N, b = [N, N, -1, -1]; let t = 0, n = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (!o.m[i] || fx && o.p[i] === P.FX) continue; if (x < b[0]) b[0] = x; if (x > b[2]) b[2] = x; if (y < b[1]) b[1] = y; if (y > b[3]) b[3] = y; if (o.p[i] === P.TORSO || o.p[i] === P.HEAD) { t += x; n++; } } return { b, t, n }; };
 const unite = l => { const r = { b: [99, 99, -1, -1], t: 0, n: 0 }; for (const q of l) { r.b[0] = Math.min(r.b[0], q.b[0]); r.b[1] = Math.min(r.b[1], q.b[1]); r.b[2] = Math.max(r.b[2], q.b[2]); r.b[3] = Math.max(r.b[3], q.b[3]); r.t += q.t; r.n += q.n; } return r; };
 function layout(c, u) { // u: Umriss in Punkten -> Kasten und, wenn noetig, neue Spalten und Zeilen
   const [x0, y0, x1, y1] = u.b, w = x1 - x0 + 1, h = y1 - y0 + 1, ev = v => Math.max(0, Math.min(24, Math.floor(v / 2) * 2)), one = (a, z) => ev(a + 3) + 24 >= z + 4, cr = isCreature(c.kind), mid = u.n ? u.t / u.n + .5 : (x0 + x1 + 1) / 2;
   const line = f => Float64Array.from({ length: GN }, (_, i) => f(i + .5) * 64 / GN);
-  if (c.spr === 4) { const n = one(x0, x1) ? 1 : 2, r = y0 >= 21 ? 1 : 2; return { x: n === 1 ? place(x0, x1) : 0, y: r === 1 ? 21 : 0, n, r }; }
+  // Zielbreite: die Figur darf das Sprite fuellen, Multicolor braucht etwas mehr Breite als Hires
+  const B0 = cr ? 1 : c.mode === 'multi' ? 1.18 : 1.05, wide = (f, dx = 0) => ({ xm: f === 1 ? null : line(x => mid + (x - mid) / f), a: mid - (mid - x0) * f, z: mid + (x1 + 1 - mid) * f - 1 });
+  if (c.spr === 4) { const q = wide(Math.max(1, Math.min(B0, 46 / w, 23 / Math.max(1, mid - x0), 23 / Math.max(1, x1 + 1 - mid)))), n = one(Math.floor(q.a), Math.ceil(q.z)) ? 1 : 2, r = y0 >= 21 ? 1 : 2; return { x: n === 1 ? place(Math.floor(q.a), Math.ceil(q.z)) : 0, y: r === 1 ? 21 : 0, n, r, xm: q.xm }; }
   const sA = Math.min(1, 23 / w), sB = Math.min(1, 21 / (GN - y0));
-  if (sB > sA && (cr || h <= 28)) { const sx = Math.min(1, sB / .8, 46 / w); return { x: 0, y: 21, n: 2, r: 1, xm: sx < 1 ? line(x => mid + (x - mid) / sx) : null, ym: sB < 1 ? line(y => GN - (GN - y) / sB) : null }; }
-  if (one(x0, x1)) return { x: place(x0, x1), y: 0, n: 1, r: 2 };
-  // Zielspalten: Kern um die Koerpermitte in voller Breite, aussen enger
-  let half = cr ? 0 : 7.5, cs = 1; const a = x0, z = x1 + 1, l = Math.max(a, mid - half), r = Math.min(z, mid + half), core = r - l, rest = z - a - core; let k = (23.6 - core) / rest; if (k < .5 && core) { k = .5; cs = Math.min(1, (23.6 - k * rest) / core); if (cs < .7) { cs = k = 23.6 / (z - a); } }
-  const L = (l - a) * k, C = core * cs, at = mid - L - (mid - l) * cs, bx = ev(at + 3 + .2), off = bx - 3 + .2, src = x => { const q = x - off; return q < L ? a + q / k : q < L + C ? l + (q - L) / cs : r + (q - L - C) / k; }, sy = Math.min(1, k / .75);
+  if (sB > sA && (cr || h <= 28)) { const sx = Math.min(B0, sB < 1 ? sB / .8 : B0, 46 / w, 22.5 / Math.max(1, mid - x0), 22.5 / Math.max(1, x1 + 1 - mid)); return { x: 0, y: 21, n: 2, r: 1, xm: sx !== 1 ? line(x => mid + (x - mid) / sx) : null, ym: sB < 1 ? line(y => GN - (GN - y) / sB) : null }; }
+  { const q = wide(B0), a = Math.floor(q.a), z = Math.ceil(q.z); if (one(a, z)) return { x: place(a, z), y: 0, n: 1, r: 2, xm: q.xm }; }
+  if (cr && one(x0, x1)) return { x: place(x0, x1), y: 0, n: 1, r: 2 };
+  // Zielspalten: Kern um die Koerpermitte in voller Breite, aussen enger; was dann noch uebersteht, wird am Rand abgeschnitten
+  let half = cr ? 0 : 7, cs = B0; const a = x0, z = x1 + 1, l = Math.max(a, mid - half), r = Math.min(z, mid + half), core = r - l, rest = Math.max(.01, z - a - core); let k = Math.min(B0, (23.6 - core * cs) / rest); if (k < .55 && core) { k = .55; cs = Math.max(B0 * .94, Math.min(B0, (23.6 - k * rest) / core)); }
+  const L = (l - a) * k, C = core * cs, over = Math.max(0, L + C + (z - r) * k - 23.6), at = mid - L - (mid - l) * cs + over * (z - r > l - a ? 0 : 1), bx = ev(at + 3 + .2), off = bx - 3 + .2, src = x => { const q = x - off; return q < L ? a + q / k : q < L + C ? l + (q - L) / cs : r + (q - L - C) / k; }, sy = Math.min(1, k / .75);
   return { x: bx, y: 0, n: 1, r: 2, xm: line(src), ym: cr && sy < 1 ? line(y => GN - (GN - y) / sy) : null };
   function place(p, q) { let b = ev((p + q + 1) / 2 + 3 - 12); while (b > p + 3) b -= 2; while (b + 24 < q + 4) b += 2; return Math.max(0, Math.min(24, b)); }
 }
@@ -2553,7 +2594,9 @@ function boxesOf(c, row, real) { // je Phase 0 bis 7 ein Kasten; nur "Sterben" d
   const k = memoKey; if (k !== layKey) { layKey = k; lay.clear(); } const id = row.base || row.id; if (lay.has(id)) return lay.get(id);
   const out = {}, ph = [...new Set(phasesOf(row.base, c.phases))];
   if (row.fx) { const b = c.spr === 4 ? { x: 0, y: 0, n: 2, r: 2 } : { x: 12, y: 21, n: 1, r: 1 }; ph.forEach(i => out[i] = b); }
-  else { const each = ph.map(i => bounds(label(c, row, i, real))), all = unite(each); if (c.spr === 2 && row.base === 'die') ph.forEach((i, n) => out[i] = layout(c, each[n])); else if (BASE[row.base].obj && all.b[2] - all.b[0] < 23 && all.b[3] - all.b[1] < 21) { const b = { x: Math.max(0, Math.min(24, Math.round((all.b[0] + all.b[2] + 7) / 4 - 6) * 2)), y: Math.max(0, Math.min(21, Math.round((all.b[1] + all.b[3] + 1) / 2 - 10.5))), n: 1, r: 1 }; ph.forEach(i => out[i] = b); } else { const b = layout(c, all); ph.forEach(i => out[i] = b); } }
+  else { let each = ph.map(i => bounds(label(c, row, i, real), c.spr === 2 && !BASE[row.base].obj)), all = unite(each), e = 0;
+    // Zu breit fuer ein Sprite: erst die Haltung enger zeichnen (Arm angewinkelt, Waffe kuerzer, kleinerer Schritt), dann erst stauchen
+    if (c.spr === 2 && real && !isCreature(c.kind) && row.base !== 'die') for (const t of [.5, 1]) { if (all.b[2] - all.b[0] < 21 || all.b[3] - all.b[1] < 28) break; e = t; each = ph.map(i => bounds(label(c, row, i, real, { e }), true)); all = unite(each); } if (c.spr === 2 && row.base === 'die') ph.forEach((i, n) => out[i] = layout(c, each[n])); else if (BASE[row.base].obj && all.b[2] - all.b[0] < 23 && all.b[3] - all.b[1] < 21) { const b = { x: Math.max(0, Math.min(24, Math.round((all.b[0] + all.b[2] + 7) / 4 - 6) * 2)), y: Math.max(0, Math.min(21, Math.round((all.b[1] + all.b[3] + 1) / 2 - 10.5))), n: 1, r: 1 }; ph.forEach(i => out[i] = b); } else { const b = layout(c, all); b.e = e; ph.forEach(i => out[i] = b); } }
   lay.set(id, out); return out;
 }
 function label(c, row, i8, real, map) { // Material, Teil und Licht je Punkt, 42 x 42
@@ -2563,7 +2606,7 @@ function label(c, row, i8, real, map) { // Material, Teil und Licht je Punkt, 42
 function plainBig(c, row, i8, real) {
   const F = field(c), n = F.w * F.h, box = boxesOf(c, row, real)[i8], out = new Int8Array(n).fill(-1), mask = new Uint8Array(n); let px, mk, W = GN, dx = F.ox, dy = 0;
   if (row.fx) { if (c.spr === 2) { W = 20; dx = 14; dy = 22; } ({ px, mk } = FXD(c, row.fx, i8, W)); if (c.mode === 'multi' && c.spr === 4) { const q = px.slice(), g = mk.slice(); for (let y = 0; y < W; y++) for (let x = -1; x < W; x += 2) { const i = y * W, v = x < 0 ? q[i] : q[i + x]; for (const X of [x, x + 1]) if (X >= 0 && X < W) { px[i + X] = v; mk[i + X] = x < 0 ? g[i] : g[i + x]; } } } }
-  else { const o = label(c, row, i8, real, box.xm || box.ym ? box : null); if (c.mode === 'multi') px = multiBig(o, c); else { px = finish(o, { ...c, mode: c.mode === 'hires' ? 'bit' : 'dither' }).px.map(v => v ? 0 : -1); } mk = o.m; }
+  else { const o = label(c, row, i8, real, box.xm || box.ym || box.e ? box : null); if (c.mode === 'multi') px = multiBig(o, c); else { px = finish(o, { ...c, mode: c.mode === 'hires' ? 'bit' : 'dither' }).px.map(v => v ? 0 : -1); } mk = o.m; }
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const X = x + dx, Y = y + dy; if (X < box.x || X >= box.x + box.n * 24 || Y < box.y || Y >= box.y + box.r * 21) continue; const i = Y * F.w + X, j = y * W + x; out[i] = px[j]; mask[i] = mk[j] ? 1 : 0; }
   if (c.mode === 'multi') for (let i = 0; i < n; i += 2) if (out[i] !== out[i + 1]) { const v = Math.max(out[i], out[i + 1]); out[i] = out[i + 1] = v; }
   let b = { x: box.x, y: box.y, n: box.n, r: box.r }; if (row.dir === 'L') { b.x = F.w - box.x - box.n * 24; for (const q of [out, mask]) for (let y = 0; y < F.h; y++) q.subarray(y * F.w, y * F.w + F.w).reverse(); }
@@ -2578,7 +2621,8 @@ function multiBig(o, c) { // Multicolor in 42 Zeilen: Licht und Schatten, auf Wu
     if (a && b) j = eye(i) && !eye(e) ? i : eye(e) && !eye(i) ? e : p[i] > p[e] ? i : p[e] > p[i] ? e : v[i] < v[e] ? i : e; else if (b) j = e; else if (a && !(x > 0 && m[i - 1])) j = i; if (j < 0) continue;
     const M0 = m[j], s = sl[M0]; let r = s, q = v[j] - (f[j] ? .35 : 0) + (c.look === 'real' ? .55 : 0); const hard = M0 >= 9 && M0 <= 12 || M0 === M.IRIS;
     if (!hard) {
-      const X = j % N, up = [X > 1 ? j - 2 : -1, X < N - 2 ? j + 2 : -1, j - N, j + N].some(k => k >= 0 && k < N * N && p[k] > p[j] && sl[m[k]] === s), dark = s === 2 ? rel ? 1 : 0 : 0, face = M0 === M.SKIN && p[j] === P.HEAD, chk = (y + (x + 3 >> 1)) % 2;
+      const X = j % N, up = [X > 1 ? j - 2 : -1, X < N - 2 ? j + 2 : -1, ...(p[j] === P.FLEG || p[j] === P.FARM ? [j - N, j + N] : [])].some(k => k >= 0 && k < N * N && p[k] > p[j] && sl[m[k]] === s), dark = s === 2 ? rel ? 1 : 0 : 0, face = M0 === M.SKIN && p[j] === P.HEAD, chk = (y + (x + 3 >> 1)) % 2;
+      if (f[j] && M0 === M.SKIN && v[j] > -1.6) q = Math.max(q, -1); // hintere Arme und Beine bleiben hautfarben, nur die Kante wird dunkel
       if (up) q = Math.min(q, -1.3);
       if (up && s === 0 && p[j] === P.FLEG) continue; // dunkle Beine: schmale Luecke trennt hinten von vorn
       if (s > 0) { if (q < (face ? -1.55 : -1.2)) r = dark; else if (dit && !face && q < -.4 && chk) r = dark; else if (s === 1 && !face) { if (rel && q > (dit ? 1.25 : 1)) r = 2; else if (dit && q > .55 && chk && (rel || M0 !== M.SKIN)) r = 2; } }
@@ -2586,6 +2630,11 @@ function multiBig(o, c) { // Multicolor in 42 Zeilen: Licht und Schatten, auf Wu
     }
     if (i >= 0) out[i] = r; if (e >= 0) out[e] = r;
   }
+  // Aufraeumen: einzelne Doppelpunkte passen sich der Umgebung an, einzeilige Haarspitzen fallen weg; Augen bleiben
+  if (!dit) { const q = out.slice(), at = (x, y) => x < 0 || y < 0 || x >= N || y >= N ? -1 : q[y * N + x]; for (let y = 0; y < N; y++) for (let x = 0; x < N; x += 1 + x % 2) { // rechter Punkt jedes Paares liegt auf geraden Bildspalten
+    const j = y * N + x, v0 = q[j]; if (v0 < 0) continue; const set = v => { out[j] = v; if (x > 0) out[j - 1] = v; }, l = at(x - 2, y), r = at(x + 2, y), t = at(x, y - 1), b = at(x, y + 1), nb = [l, r, t, b];
+    if (m[j] === M.HAIR && (t < 0 && b < 0 || nb.filter(z => z < 0).length > 2)) { set(-1); continue; } if (nb.includes(v0) || eye(j) || m[j] === M.FX || p[j] === P.WEAPON) continue; const cnt = [-1, 0, 1, 2].map(v => nb.filter(z => z === v).length), k = cnt.indexOf(Math.max(...cnt)); if (cnt[k] >= 3) set(k - 1); else if (cnt[k] === 2 && k) set(k - 1);
+  } }
   return out;
 }
 function raw(c, row, f, edits) {
@@ -2733,7 +2782,7 @@ function zip(files) { // unkomprimiert, reicht fuer die kleinen Dateien
 const DEF = {
   kind: 'mensch', sex: 'm', size: 'gross', build: 'normal', age: 'erwachsen', brust: 'normal', hair: 'kurz', face: 'normal', hat: 'keine', top: 'kurz', bottom: 'hose', weapon: 'pistole', wurf: 'stein', back: 'keiner', brille: 'keine', schuh: 'schuhe', hand: 'keine', auge: 'braun', ohr: 'normal', schweif: 'keiner', schmuck: 'keiner', bein: 'keine',
   colors: { skin: '#e8b08a', hair: '#5a3a1a', top: '#3a6ad8', bottom: '#3a3a6a', shoes: '#4a2f1c', hat: '#8a5a2a', accent: '#f0c840', weapon: '#8a8a96' },
-  mode: 'color', style: '16', outline: true, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', fall: 'ruecken', fix: false, fixed: { 16: 'sweetie-16', 32: 'endesga-32', 64: 'resurrect-64' }, spr: 1, mcDither: false, sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
+  mode: 'color', style: '16', outline: true, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', fall: 'ruecken', fix: false, fixed: { 16: 'sweetie-16', 32: 'endesga-32', 64: 'resurrect-64' }, spr: 1, mcDither: false, sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, aim: false, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
 };
 const P_ = (group, name, o, colors) => ({ group, name, o, colors });
 const PRESETS = [
@@ -3143,6 +3192,7 @@ Bodybuilder = Bodybuilder | c:maechtig h:igel t:frei b:badehose s:barfuss w:kein
 Basketballspieler = Basketball player | c:muskel h:afro a:stirnband t:trikot b:sport s:turn w:keine i:ball | Tkoow-w2
 Skifahrerin = Skier | x:w h:zoepfe a:muetze g:stirn t:pulli b:hose s:stiefel m:schal w:keine | snrwkrw2`,
 'Alltag und Mode': `
+Frau im Minirock = Woman in miniskirt | x:w h:kurz t:kurz b:minirock s:stiefel w:pistole | sbUkk-Y3
 Bäckerin mit Schürze = Baker woman with apron | x:w h:kranz e:blau t:schuerze b:langrock s:schuhe w:keine | shUun-w2
 Barista mit Dutt = Barista with bun | h:dutt f:dreitage t:schuerze b:hose s:turn w:keine | mk1kn-w2
 Hausangestellte im Schürzenkleid = Maid in apron dress | x:w h:bob a:haube e:violett t:schuerze b:falten n:over s:ballerina w:keine | skukk-u2
@@ -3639,9 +3689,13 @@ function body(c, tiny) {
   if (kind === 'goblin') { head *= 1.14; s *= .95; } if (kind === 'alien') head *= 1.12; if (kind === 'monster') head *= 1.12;
   if (hatUp > 1 && c.size === 'gross') s *= hatUp > 3 ? .85 : hatUp > 2 ? .9 : .94;
   const cm = c.look === 'comic', mg = cm || c.look === 'manga'; if (cm) { head *= tiny ? 2.72 : 2.46; s *= (tiny ? 1 : .96) * (hatUp > 3 ? .9 : hatUp > 1 ? .94 : 1); if (hatUp > 3) head *= .84; else if (hatUp > 2) head *= .9; else if (hatUp > 1) head *= .95; } else if (mg) { head *= tiny ? 1.95 : 1.74; s *= (tiny ? .78 : .86) * (hatUp > 3 ? .93 : hatUp > 1 ? .96 : 1); } const L = cm ? tiny ? .56 : .62 : mg && !tiny ? 1.06 : 1, slim = cm ? tiny ? 1.4 : 1.22 : mg ? .84 : 1;
+  // C64 aus mehreren Sprites: ein Multicolor-Punkt ist zwei Pixel breit, duenne Arme und Beine wuerden dort zerfallen
+  const kr = F.bigC64(c) && kind !== 'skelett' ? (c.mode === 'multi' ? 1 : .4) : 0; if (kr) { head *= 1 - (cm ? .13 : mg ? .04 : 0) * kr; s *= 1 + (cm ? .08 : 0) * kr; }
   const thin = kind === 'skelett' ? .5 : 1, bw = b * s * slim;
-  return { w, s, b, head, kind, thin, mg, cm, tiny, bust: bust(c), neck: (cm ? .9 : mg ? 2.5 : 1.9) * s, spine: 17 * s * (cm ? .76 : mg ? .94 : 1) * (b > 1.3 ? 1.04 : 1), thigh: 14.2 * s * L, shin: 13.4 * s * L, up: 10 * s * (cm ? .7 : 1), fo: 8.9 * s * (cm ? .66 : 1), foot: 5.4 * s * (w ? .9 : 1) * (cm ? 1.12 : 1), ank: 1.7 * s,
+  const o = { w, s, b, head, kind, thin, mg, cm, tiny, bust: bust(c), neck: (cm ? .9 : mg ? 2.5 : 1.9) * s, spine: 17 * s * (cm ? .76 : mg ? .94 : 1) * (b > 1.3 ? 1.04 : 1), thigh: 14.2 * s * L, shin: 13.4 * s * L, up: 10 * s * (cm ? .7 : 1), fo: 8.9 * s * (cm ? .66 : 1), foot: 5.4 * s * (w ? .9 : 1) * (cm ? 1.12 : 1), ank: 1.7 * s,
     rTh: [4.1 * bw * (w ? 1.1 : 1), 2.7 * bw], rSh: [2.5 * bw, 1.55 * bw], rUp: [2.35 * bw, 1.8 * bw], rFo: [1.9 * bw, 1.2 * bw], rHa: 1.75 * s * Math.min(b, 1.2) * (cm ? tiny ? 1.6 : 1.35 : 1), chest: 5.9 * s * (cm ? 1.08 : 1) * mix(1, b, .85) * (w ? .92 : 1), waist: 4.3 * s * (cm ? 1.22 : 1) * mix(1, b, .6) * (w ? .8 : 1) * (mg ? .88 : 1), hip: 4.7 * s * (cm ? 1.1 : 1) * mix(1, b, .5) * (w ? 1.12 : 1), sh: s * mix(1, b, .8) * (w ? .88 : 1) * (cm ? tiny ? 1.4 : 1.16 : 1), rNe: 1.85 * bw * (mg ? .82 : 1) };
+  if (kr) { const f = (k, v) => { o[k] = Array.isArray(o[k]) ? o[k].map((r, i) => Math.max(r, r * (1 + (v[i] - 1) * kr))) : o[k] * (1 + (v - 1) * kr); }, z = b > 1.1 ? .55 : 1, m = v => 1 + (v - 1) * z; f('rUp', [m(1.55), m(1.7)]); f('rFo', [m(1.7), m(2)]); f('rTh', [m(cm ? 1.12 : 1.3), m(cm ? 1.25 : 1.55)]); f('rSh', [m(cm ? 1.2 : 1.5), m(cm ? 1.4 : 1.7)]); if (cm) { f('thigh', 1.17); f('shin', 1.17); } f('rHa', m(1.4)); f('chest', m(mg && !cm ? 1.42 : 1.36)); f('waist', m(mg && !cm ? 1.6 : 1.42)); f('hip', m(cm ? 1.14 : 1.28)); f('sh', m(1.22)); f('rNe', m(1.5)); }
+  return o;
 }
 
 /* ---------- Posen: Winkel in Grad, 0 = haengt nach unten, + = nach vorn ----------
@@ -3692,8 +3746,11 @@ const POSES = {
   win: () => [0, .5, 1, 1, .7, 1, 1, .6].map((k, i) => ({ ...BASE, sp: 2 - 7 * k, nk: -4 - 8 * k, nS: mix(20, 140, k), nE: mix(60, 48, k), fS: 22, fE: 96, nH: -14, nK: 6, fH: 14, fK: 6, fist: 1, air: i === 5 ? 2 : 0, nF: i === 5 ? 20 : 0, fF: i === 5 ? 20 : 0 }))
 };
 POSES.walkshoot = () => POSES.walk().map((p, i) => ({ ...p, aim: 1, nS: 88, nE: 2, fS: 78, fE: 12, tw: .5, fx: [0, 1, 2, 0, 0, 1, 2, 0][i], x: -3 }));
+// Zielen: Arm und Waffe zeigen in die Richtung, Kopf und Ruecken gehen mit
+const ZIEL = { 45: { nS: 128, nE: 8, fS: 118, fE: 16, sp: -3, nk: -12, st: .22 }, 90: { nS: 102, nE: 76, fS: 96, fE: 78, sp: -6, nk: -20, st: .45 }, '-45': { nS: 50, nE: -4, fS: 40, fE: 8, sp: 6, nk: 10, st: .1 }, '-90': { nS: 60, nE: -52, fS: 52, fE: -44, sp: 9, nk: 18, st: .12 } };
+for (const k in F.BASE) { const b = F.BASE[k], z = ZIEL[b.el]; if (z) POSES[k] = () => POSES[b.as]().map(p => ({ ...p, el: b.el, nS: z.nS + p.nS - 88, nE: z.nE, fS: z.fS, fE: z.fE, sp: p.sp + z.sp, nk: p.nk + z.nk, st: z.st })); }
 const MELEE = ['stab', ...F.BLADES], TWO = ['gewehr', 'blaster', 'werfer', 'minigun', 'saege'], FIGHT = ['stance', 'punch', 'upper', 'punchlow', 'kick', 'kickhigh', 'kicklow', 'knee', 'jumpkick', 'jumppunch', 'block', 'blocklow', 'roll', 'bow', 'win'];
-const HOLD = ['idle', 'gehen', 'walk', 'walkshoot', 'shoot', 'kneel', 'kneelshoot', 'crawlshoot', 'jump', 'melee'];
+const HOLD = ['idle', 'gehen', 'walk', 'walkshoot', 'shoot', 'kneel', 'kneelshoot', 'crawlshoot', 'jump', 'melee', ...Object.keys(F.BASE).filter(k => F.BASE[k].el)];
 
 // Schrittzyklus: 0 bis .62 steht der Punkt fest am Boden und wandert unter dem Koerper nach hinten, danach hebt er ab und greift vor
 const pace = u => { u = ((u % 1) + 1) % 1; if (u < .62) return [1 - u / .62 * 2, 0]; const w = (u - .62) / .38; return [-1 + 2 * w * w * (3 - 2 * w), Math.sin(Math.PI * w)]; };
@@ -3715,10 +3772,16 @@ function onFours(J, B, q, c) {
   }
   J.floor = G; J.palm = { n: !q.aim, f: true };
 }
+// Haltung fuer ein schmales Sprite, e von 0 bis 1
+function enger(q, e) {
+  if (q.aim) { const v = q.el === 90 ? 20 : q.el === -90 ? 0 : 74; q.nS -= v * e; q.nE += v * e; q.fS -= v * .7 * e; q.fE += v * .7 * e; } else if (q.nS > 60 && q.nE < 30 && q.nS < 130 && !q.swing) { q.nS -= 26 * e; q.nE += 26 * e; }
+  if (!q.crawl && !q.rot && Math.abs(q.nH) < 60 && Math.abs(q.fH) < 60) for (const k of ['nH', 'fH', 'nK', 'fK']) q[k] *= 1 - .22 * e;
+}
 function solve(c, B, q) {
+  if (q.st && B.cm) B = { ...B, up: B.up * (1 + q.st), fo: B.fo * (1 + q.st) }; if (MAP && MAP.e) enger(q, MAP.e);
   const armed = q.weapon, J = {};
   if (armed && !q.aim && !q.swing) { if (TWO.includes(c.weapon)) { q.nS = 14; q.nE = 62; q.fS = 34; q.fE = 52; q.wa = 8; } else if ([...MELEE, 'bogen'].includes(c.weapon)) { q.nS = q.nS * .35 + 16; q.nE = 62; q.wa = ['stab', 'speer', 'sense', 'besen'].includes(c.weapon) ? 86 : c.weapon === 'bogen' ? 0 : 66; } else { q.nS = 18; q.nE = 58; q.wa = 6; } }
-  if (q.aim && !TWO.includes(c.weapon) && c.weapon !== 'keine') { q.fS = q.fS * .2 + 4; q.fE = 40; }
+  if (q.aim && !TWO.includes(c.weapon) && c.weapon !== 'keine') { q.fS = q.fS * .2 + 4; q.fE = 40; if (fett(c)) { q.fS = -8; q.fE = 26; } }
   if (c.age === 'alt') { q.sp += 9; q.ch += 6; q.nk -= 9; } if (c.kind === 'affe' || c.kind === 'monster' || c.build === 'maechtig' && c.kind !== 'mensch') { q.sp += 6; q.ch += 6; q.nk -= 9; }
   if (B.cm && armed && !q.aim && !q.swing) { if (['stab', 'speer', 'sense', 'besen'].includes(c.weapon)) q.wa = 84; else if (MELEE.includes(c.weapon)) q.wa = 40; if ([...MELEE, 'bogen'].includes(c.weapon)) { q.nS = q.nS * .6 + 24; q.nE = 48; } }
   const r = q.rot, U = a => [sin(a + r), -cos(a + r)], dir = a => [sin(a - r), cos(a - r)], add = (a, d, l) => [a[0] + d[0] * l, a[1] + d[1] * l], lift = q.br * .9 * B.s * (B.amp || 1);
@@ -3804,12 +3867,18 @@ function head(g, c, B, J, q, rear) {
   hair(g, c, B, J, q, rear, at, E, C, h, strand); ears(g, c, B, J, rear, at, E, C, h); if (c.schmuck === 'ohrringe' && kd !== 'roboter') { dot(M.FX, B.mg ? -1.5 : -1.1, B.mg ? 2.9 : 2.1, .9, 1.3, .8); } if (!back && !B.mg) glasses(g, c, at, E, C, dot, h, hurt); hats(g, c, B, J, q, rear, at, E, C, h);
 }
 /* ---------- Comic-Kopf: Dreiviertelansicht mit zwei Augen, kraeftigen Brauen und Ohr ---------- */
+// Multicolor aus mehreren Sprites: Augen als klare Doppelpunkte im Punktraster, sonst zerfaellt das Gesicht
+const fett = c => F.bigC64(c) && c.mode === 'multi';
+function stampFett(o, eyes, c) {
+  if (!eyes) return; const N = o.N; let last = -9; for (const e of eyes) { let X = Math.round((o.X(e.p[0]) + 2) / 2); if (X < last + 2) X = last + 2; last = X; const y0 = Math.round(o.Y(e.p[1])) - 1, on = (x, y) => x >= 0 && x < N && o.p[y * N + x] === P.HEAD && (o.m[y * N + x] === M.SKIN || o.m[y * N + x] === M.HAIR && y > y0);
+    for (let y = y0; y < y0 + (c.face === 'muede' ? 2 : 3); y++) for (const x of [2 * X - 3, 2 * X - 2]) if (on(x, y)) { o.m[y * N + x] = M.DARK; o.v[y * N + x] = 0; } }
+}
 function comicFace(g, c, B, J, q, at, E, C, dot, h) {
   const S = M.SKIN, H = P.HEAD, f = c.face, D = M.DARK, w = B.w, shut = q.hurt || q.dead, gob = c.kind === 'goblin', one = f === 'einauge' || f === 'zyklop', on = { over: [H] }, big = g.N > 40, y0 = .75;
   if (gob) { if (!c.ohr || c.ohr === 'normal') { C(P.HAT, S, -2.4, .6, 1.7, -8, -2.2, .2); C(P.HAT, S, -2.8, .5, .7, -6, -1.2, .2, { add: -1.4 }); } if (f === 'nase') C(H, S, 2.4, 1.6, 1, 6.6, 2.6, 1); } else { E(H, S, -2.4, 1.1, 1.15, 1.45, 0, { add: -.1 }); if (big) dot(0, -2.3, 1.2, .5, 1, -1.5, [S]); }
   const spot = one ? [[2.2, y0, 2]] : [[.75, y0, 1], [3.35, y0, 0]]; if (shut) for (const [x, y] of spot) C(H, D, x - .6, y + .3, .24, x + .6, y + .3, .24, on); else g.eyes = spot.map(([x, y, k]) => ({ p: at(x, y), k }));
   const hard = ['streng', 'boese', 'narbe', 'bemalt', 'hauer', 'cyborg'].includes(f), loud = q.fx || q.hit || q.slash, tilt = hard || loud || q.weapon && !w ? .35 : f === 'freundlich' || w ? -.12 : .08;
-  if (g.N > 28 && !one) { const b = gob ? S : M.HAIR, o = gob ? { over: [H], add: -1.3 } : { over: [H], add: -.5 }, r = (w ? .2 : .34) + (c.kind === 'goblin' ? .1 : 0), y = -.75; C(H, b, -.2, y - tilt, r, 1.6, y + tilt, r, o); C(H, b, 2.7, y + tilt, r, 4, y - tilt, r, o); }
+  if (g.N > 28 && !one && !fett(c)) { const b = gob ? S : M.HAIR, o = gob ? { over: [H], add: -1.3 } : { over: [H], add: -.5 }, r = (w ? .2 : .34) + (c.kind === 'goblin' ? .1 : 0), y = -.75; C(H, b, -.2, y - tilt, r, 1.6, y + tilt, r, o); C(H, b, 2.7, y + tilt, r, 4, y - tilt, r, o); }
   if (big && !(gob && f === 'nase')) dot(0, 2.3, 1.7, .5, .6, -1, [S]);
   if (shut) E(H, D, 2.1, 2.9, .5, .45); else if (loud) { E(H, D, 2.1, 2.8, 1, .7); if (big) E(H, M.RED, 2.2, 3.1, .6, .35); } else if (f === 'freundlich' || f === 'grinsen') { C(H, D, 1.2, 2.5, .2, 1.8, 2.9, .2); C(H, D, 1.8, 2.9, .2, 2.7, 2.8, .2); C(H, D, 2.7, 2.8, .2, 3.1, 2.4, .2); } else if (w && !gob) dot(M.RED, 2.1, 2.7, .9, .4, -.2, [S]); else dot(0, 2.1, 2.7, 1.4, .4, -2, [S]);
   if (w && big && !gob && !shut) dot(M.RED, -.4, 2, .7, .4, 1.5, [S]);
@@ -3863,7 +3932,7 @@ function contour(o) { const { N, p, m, v } = o, dark = []; for (let y = 0; y < N
 function mangaHair(g, c, B, J, q, at, E, C, h, covered) {
   const m = M.HAIR, H = P.HEAD, s = c.hair, w = B.w, long = ['lang', 'pony', 'mega', 'boden', 'wellen', 'wild', 'mittel', 'bob', 'vokuhila', 'seitzopf', 'asym', 'schwaenze', 'zoepfe'].includes(s);
   const shine = (u, v_, x, y) => { const X = (x - J.head[0]) / h, Y = (y - J.head[1]) / h, z = Y + 3 + Math.abs(((X * .8 + 40) % 1.6) - .8) * .9 + X * .12; return (Math.abs(z) < .62 && X > -4.4 && X < 3.4 ? 1.5 : 0) + Math.sin(X * 1.3 + Y * .4) * .12; }, t = { tex: shine };
-  const deep = { pony: 1.1, topf: 1.1, bob: .6, sidecut: .2, asym: .6 }[s] ?? .1, tooth = { topf: .25, pony: .5, bob: .5 }[s] ?? 1.9, side = { bob: 3.8, topf: 1.4, asym: 3.6 }[s] || (long ? 3.4 : 1.7);
+  const roh = fett(c), deep = { pony: 1.1, topf: 1.1, bob: .6, sidecut: .2, asym: .6 }[s] ?? .1, tooth = roh ? 0 : { topf: .25, pony: .5, bob: .5 }[s] ?? 1.9, side = { bob: 3.8, topf: 1.4, asym: 3.6 }[s] || (long ? 3.4 : 1.7);
   E(H, m, -.5, -1.6, 5.05, 4.95, 0, { tex: shine, clip: (X, Y) => { const x = X / h - .5, y = Y / h - 1.6, saw = Math.abs((((x + 9.2) / 2.1) % 1) - .5) * 2, f = -2 + deep + saw * tooth - (x > 3.2 ? .6 : 0); if (y < f && x > -2.4) return x < 4.3; return x <= -1.9 && y < side; } });
   if (covered) return; const spike = (x, y, r, X, Y) => C(P.HAT, m, x, y, r, X, Y, .1, t);
   if (['kurz', 'scheitel', 'mittel', 'vokuhila', 'sidecut', 'wild'].includes(s)) { spike(-3.4, .4, 1.5, -6.2, 2.4); spike(-3.8, -1.4, 1.6, -7, -.6); if (!w || s === 'wild') { spike(-3, -3.6, 1.7, -6, -4.6); spike(-1, -5, 1.6, -2.6, -7.4); spike(1.4, -5, 1.4, 2.6, -6.8); } }
@@ -3983,7 +4052,7 @@ function hats(g, c, B, J, q, rear, at, E, C, h) {
 
 /* ---------- Waffen ---------- */
 function weapon(g, c, B, J, q) {
-  const w = c.weapon, p = J.nh, a = q.aim && !MELEE.includes(w) ? 0 : q.aim ? 0 : q.wa, r = q.rot, d = [cos(a + r * 0), -sin(a)], n = [-d[1], d[0]], at = (x, y) => [p[0] + d[0] * x + n[0] * y, p[1] + d[1] * x + n[1] * y], W = M.WEAPON, Q = P.WEAPON, C = (m, x, y, r0, x1, y1, r1, o) => g.cap(Q, m, at(x, y), r0, at(x1, y1), r1, o); let tip = 8;
+  let kurz = 1 - (MAP && MAP.e || 0) * .3, dick = fett(c) ? 1.6 : 1; const w = c.weapon, p = J.nh, a = q.aim ? q.el || 0 : q.wa, r = q.rot, d = [cos(a + r * 0), -sin(a)], n = [-d[1], d[0]], at = (x, y) => (x *= kurz, [p[0] + d[0] * x + n[0] * y, p[1] + d[1] * x + n[1] * y]), W = M.WEAPON, Q = P.WEAPON, C = (m, x, y, r0, x1, y1, r1, o) => g.cap(Q, m, at(x, y), r0 * dick, at(x1, y1), r1 * dick, o); if (dick > 1 && (w === 'pistole' || w === 'strahler')) { kurz = 2; dick = 2; } let tip = 8;
   switch (w) {
     case 'pistole': C(W, -.5, -1.3, .95, 5, -1.3, .8); C(M.DARK, 0, 0, .8, -.6, 2, .8); tip = 6; break;
     case 'strahler': C(W, -.5, -1.4, 1.3, 3.5, -1.4, 1); C(M.ACCENT, 2, -1.4, 1.5, 2.4, -1.4, 1.5); C(M.ACCENT, 4.6, -1.4, 1.2, 5, -1.4, 1.2); C(W, 0, 0, .8, -.6, 2, .8); tip = 6; break;
@@ -4165,7 +4234,7 @@ function climb(g, c, B, i) {
 /* ---------- Ganze Figur ---------- */
 function figure(c, base, i, N, amp) {
   const g = new Pic(N), B = body(c, N >= 64 && amp > 1); B.amp = amp; if (base === 'climb') return climb(g, c, B, i);
-  const pose = (POSES[base] || POSES.idle)()[i], q = { ...pose, ph: i, base, weapon: c.weapon !== 'keine' && HOLD.includes(base) && !pose.item }; if (base === 'melee' && c.weapon === 'keine') q.swing = 0; if (base === 'walkshoot' && c.weapon === 'keine') q.nS = 90;
+  const pose = (POSES[base] || POSES.idle)()[i], q = { ...pose, ph: i, base, weapon: c.weapon !== 'keine' && HOLD.includes(base) && !pose.item }; if (base === 'melee' && c.weapon === 'keine') q.swing = 0; 
   const J = solve(c, B, q), rob = c.kind === 'roboter';
   arm(g, c, B, J, q, false); if (c.back !== 'rucksack' && c.back !== 'jetpack' || true) backGear(g, c, B, J, q); leg(g, c, B, J, q, false); leg(g, c, B, J, q, true);
   if (c.kind === 'affe' || c.kind === 'tier') { const a = [J.P[0] - J.f1[0] * 3, J.P[1] - J.f1[1] * 3]; chain(g, P.BACK, M.SKIN, a, 17 * B.s, 1.5 * B.s, .8 * B.s, { ...q, wind: q.wind || .6 }, { lean: 70, wave: 26 }); }
@@ -4173,7 +4242,7 @@ function figure(c, base, i, N, amp) {
   g.cap(P.HEAD, rob ? M.WEAPON : M.SKIN, J.C, B.rNe * B.thin * (c.kind === 'skelett' ? 1.2 : 1), J.head, B.rNe * .95 * B.thin, { add: -.35 }); torso(g, c, B, J, q);
   const sk = SKIRT_LEN[c.bottom]; if (c.top === 'mantel') skirt(g, c, B, J, q, 1.05, M.TOP); if (sk) skirt(g, c, B, J, q, sk, skirtMat(c)); tutu(g, c, B, J); apron(g, c, B, J); if (c.bottom === 'schurz') { const m = [(J.nK[0] + J.fK[0]) / 2, (J.nK[1] + J.fK[1]) / 2]; g.cap(P.SKIRT, M.BOTTOM, [J.P[0] - B.hip * .8, J.P[1] - 1.4], 1.4, [J.P[0] + B.hip * .8, J.P[1] - 1.4], 1.4); g.cap(P.SKIRT, M.BOTTOM, J.P, 3 * B.s, [mix(J.P[0], m[0], .72), mix(J.P[1], m[1], .72)], 2.2 * B.s, { tex: (t, s, x, y) => Math.sin(x * 4 + y * 2) * .4 }); }
   crawlCape(g, c, B, J, q);
-  if (B.mg) { longHair(g, c, B, J, q); neck(g, c, B, J, q); } else { neck(g, c, B, J, q); longHair(g, c, B, J, q); } const early = B.cm && q.weapon && !q.aim && !q.swing && c.weapon !== 'armkanone'; if (early) weapon(g, c, B, J, q); head(g, c, B, J, q); if (early); else if (q.weapon) weapon(g, c, B, J, q); else if (q.fx) burst(g, [J.nh[0] + 4, J.nh[1]], q.fx === 2 ? 4.6 : 2.4);
+  if (B.mg) { longHair(g, c, B, J, q); neck(g, c, B, J, q); } else { neck(g, c, B, J, q); longHair(g, c, B, J, q); } const early = B.cm && q.weapon && !q.aim && !q.swing && c.weapon !== 'armkanone'; if (early) weapon(g, c, B, J, q); head(g, c, B, J, q); if (early); else if (q.weapon) weapon(g, c, B, J, q); else if (q.fx) burst(g, [J.nh[0] + 4 * cos(q.el || 0), J.nh[1] - 4 * sin(q.el || 0)], q.fx === 2 ? 4.6 : 2.4);
   arm(g, c, B, J, q, true); if (g.late) g.late(); if (q.weapon && c.weapon === 'armkanone') { const f = q.fx; q.fx = 0; weapon(g, c, B, J, q); q.fx = f; }
   if (q.hit) { const kick = ['kick', 'kickhigh', 'kicklow', 'jumpkick'].includes(base), p = kick ? J.nTo : base === 'knee' ? J.nK : J.nh, d = kick ? [J.nA[0] - J.nK[0], J.nA[1] - J.nK[1]] : [1, base === 'upper' ? -1 : 0], l = Math.hypot(...d) || 1; if (base === 'upper' && i === 4) return g; for (const a of [-34, 0, 34]) { const v = [d[0] / l * cos(a) - d[1] / l * sin(a), d[0] / l * sin(a) + d[1] / l * cos(a)], s = [p[0] + v[0] * 3.4, p[1] + v[1] * 3.4]; g.cap(P.FX, a ? M.FX : M.WHITE, s, .5, [s[0] + v[0] * 2.6, s[1] + v[1] * 2.6], .2, { add: 1 }); } }
   if (q.spark) burst(g, [J.nW[0] + 3.4, J.nW[1] - 1], 2.8);
@@ -4196,7 +4265,8 @@ function draw(c, base, i, N, map) { c = mischen(c);
 }
 function paint(c, base, i, N) {
   const wild = F.isCreature(c.kind), make = wild ? F.WESEN : figure, small = N < 30, big = make(c, base, i, small ? N * 4 : N, small ? 3 : N < 40 ? 1.7 : 1), o = small ? reduce(big, N) : big;
-  if (c.look !== 'real') { cel(o, c); if (c.look === 'comic') { if (N > 28) contour(o); else plainTone(o); } if (!wild) stampEyes(o, big.eyes, c, N / V, small); } return o;
+  if (c.look !== 'real' && fett(c)) { cel(o, c); if (!wild) stampFett(o, big.eyes, c); }
+  else if (c.look !== 'real') { cel(o, c); if (c.look === 'comic') { if (N > 28) contour(o); else plainTone(o); } if (!wild) stampEyes(o, big.eyes, c, N / V, small); } return o;
 }
 F.setReal(draw); F.REAL_POSES = POSES;
 if (typeof module !== 'undefined' && module.exports) module.exports = F;
@@ -4234,7 +4304,7 @@ const FUR = (t, u, x, y) => (noise(Math.floor(x), Math.floor(y / 1.6)) - .5) * .
 const ALIAS = { stance: 'idle', punch: 'melee', upper: 'melee', punchlow: 'melee', kick: 'melee', kickhigh: 'melee', kicklow: 'melee', knee: 'melee', jumpkick: 'jump', jumppunch: 'jump', block: 'kneel', blocklow: 'kneel', roll: 'jump', bow: 'kneel', win: 'jump' };
 const BR = [0, .3, .72, 1, .94, .62, .28, .06];
 function pose(c, base, i) {
-  base = ALIAS[base] || base; const a = { base, i, u: i / 8, w: Math.sin(i / 8 * TAU), w2: Math.sin(i / 4 * TAU), br: 0, mv: 0, low: 0, y: 0, ext: 0, fx: 0, open: 0, hurt: 0, d: 0, at: 0, dx: 0, air: 0, item: 0, climb: 0, face: c.face, look: c.look, mg: c.look !== 'real' };
+  const el = F.BASE[base] && F.BASE[base].el || 0; base = el ? F.BASE[base].as : ALIAS[base] || base; const a = { el, lean: el ? -el * .16 : 0, base, i, u: i / 8, w: Math.sin(i / 8 * TAU), w2: Math.sin(i / 4 * TAU), br: 0, mv: 0, low: 0, y: 0, ext: 0, fx: 0, open: 0, hurt: 0, d: 0, at: 0, dx: 0, air: 0, item: 0, climb: 0, face: c.face, look: c.look, mg: c.look !== 'real' };
   const SHF = [0, 1, 2, 2, 0, 0, 0, 0], WS = [0, 1, 2, 0, 0, 1, 2, 0]; if (base === 'idle' || base === 'kneel') a.br = BR[i];
   if (base === 'walk' || base === 'walkshoot') a.mv = 1; if (base === 'gehen') a.mv = .62; if (base === 'crawl' || base === 'crawlshoot') { a.mv = .7; a.low = 2; } if (base === 'kneel' || base === 'kneelshoot') a.low = 1;
   if (base === 'shoot' || base === 'kneelshoot') { a.fx = SHF[i]; a.dx = SHF[i] === 2 ? -1 : 0; } if (base === 'walkshoot' || base === 'crawlshoot') a.fx = WS[i];
@@ -4305,7 +4375,7 @@ function quad(W, c, a, k) {
   const nr = s.r1 * .6; W.c(T, S, Sx - 1, Sy + 1, s.r1 * .74, hx - 1.4, hy - .6, Math.min(nr, 3.8 * hs), { tex }); if (s.three) W.c(T, WP, mix(Sx, hx, .62) - 1.6, mix(Sy, hy, .62) + 2.6, 1.1, mix(Sx, hx, .62) + 2, mix(Sy, hy, .62) - 2.6, 1.1);
   const hd = W.at(hx, hy, ang, hs), p = HEADS[s.head || k](hd, a, c, s.hopt); muzzle(W, c, a, hd.pt(...p));
 }
-function muzzle(W, c, a, p) { if (!W.g) return; if (a.fx) K.burst(W.g, [p[0] + 1.6, p[1]], a.fx === 2 ? 4.8 : 2.6); if (a.item > 1) K.item(W.g, c, [Math.min(V - 4, p[0] + (a.item > 2 ? 5 : 0)), p[1]]); }
+function muzzle(W, c, a, p) { if (!W.g) return; if (a.fx) K.burst(W.g, [p[0] + 1.6 - (1 - cos(a.el || 0)) * 3, Math.min(V - 5, p[1] - sin(a.el || 0) * 6)], a.fx === 2 ? 4.8 : 2.6); if (a.item > 1) K.item(W.g, c, [Math.min(V - 4, p[0] + (a.item > 2 ? 5 : 0)), p[1]]); }
 function tailQ(W, s, a, x, y, tex) {
   const w = Math.sin(a.u * TAU) * (a.br || a.mv || a.base === 'idle' ? 1 : .3), dead = a.d > .3, L = (n, l, a0, a1, r0, r1, m, o) => { let X = x - s.r0 * .7, Y = y + s.r0 * .3; const pts = [[X, Y]]; for (let i = 1; i <= n; i++) { const t = i / n, g = dead ? 184 : mix(a0, a1, t) + w * 14 * t; X += cos(g) * l / n; Y = Math.max(r1 + .2, Y + sin(g) * l / n); pts.push([X, Y]); } W.line(BK, m || S, pts, r0, r1, { tex, ...o }); return pts; };
   switch (s.tail) {
@@ -4330,7 +4400,7 @@ function brute(W, c, a, s) {
   const arm = far => { const [x, y] = sh(far ? s.w * .55 : -s.w * .35, up * .8), l = s.arm, sw = a.w * (far ? 1 : -1); let t = a.base === 'climb' ? [x + 6, y + (far ? 8 : 4)] : a.low === 2 ? [x + 5 + pace(a.u + (far ? .56 : .06))[0] * 4, s.ra + pace(a.u + (far ? .56 : .06))[1] * 3] : a.mv ? [x + sw * l * .55 + 2, y - l * .82] : a.air ? [x + (far ? 5 : -7), y + l * .5] : [x + (far ? 4 : -1.5), y - l * .9 + a.br * .4]; if (a.at) t = a.at < 0 ? [x - 4 + (far ? 5 : 0), y + l * .86] : a.at > .6 ? [x + l * .92, y - (far ? 1 : 4)] : [x + l * .5, y - l * .66]; if (a.fx && (!far || s.both)) t = [x + l * .95, y - .5]; if (a.item && !far) t = a.item < 2 ? [x - 6, y + l * .6] : [x + l * .9, y - 1]; if (a.hurt && !a.d) t = [x + 6, y + (far ? 6 : 2)];
     const q = limb(W, far ? FA : NA, s.am || m, x, y, t[0], t[1], l * .52, l * .5, a.at > .6 || a.fx ? -1 : -1, s.ra * 1.15, s.ra, s.ra * (s.fist || 1), far, { tex, joint: s.joint }); if (s.claw) for (const z of [-1, 0, 1]) W.c(far ? FA : NA, WH, q[0] + s.ra * .6, q[1] + z * s.ra * .55 - .6, .6, q[0] + s.ra * 1.5 + 1, q[1] + z * s.ra * .7 - 1.6, .1, { far }); if (s.hand) s.hand(W, q, far); if (!far) { a.hnd = q; } };
   arm(true); legd(true); if (s.behind) s.behind(B, a, W); legd(false); s.torso(B, a, up); const hd = B.at(s.hx || 2, up + (s.hy || 2), -lean * .85, (s.hs || 1) * (mg ? 1.25 : 1)); s.head(hd, a, c); arm(false);
-  if (a.fx) W.burst(a.hnd[0] + 4, a.hnd[1], a.fx); if (a.item > 0 && W.g) { const q = W.pt(a.hnd[0] + (a.item > 2 ? 6 : 1), a.hnd[1] + 1); K.item(W.g, c, [Math.min(V - 4, q[0]), q[1]]); }
+  if (a.fx) W.burst(a.hnd[0] + 4 * cos(a.el || 0), a.hnd[1] + 7 * sin(a.el || 0), a.fx); if (a.item > 0 && W.g) { const q = W.pt(a.hnd[0] + (a.item > 2 ? 6 : 1), a.hnd[1] + 1); K.item(W.g, c, [Math.min(V - 4, q[0]), q[1]]); }
 }
 const grim = (W, a, x, y, w, teeth) => { const o = a.open || a.hurt ? 1.5 : .55; W.c(H, a.open ? M.RED : D, x - w, y, o, x + w, y + .2, o); if (teeth) for (let i = 0; i < teeth; i++) W.d(H, WH, x - w + i * 2 * w / (teeth - 1), y + o * .6, .9, 1.2); };
 const cracks = (B, l) => l.forEach(([x, y, X, Y]) => B.c(T, A, x, y, .5, X, Y, .35, { over: [T], add: .7 }));
@@ -4541,7 +4611,7 @@ function tierbein(g, c, B, J, near) {
 }
 const pace = F.KIT.pace;
 function unten(g, c, B, J, q, base, i) {
-  const k = c.unten, s = B.s, rot = q.rot || 0, W = new Wx(g, [99, 99, 0, 0], J.P, 1, rot), h = Math.max(6 * s, rot ? 16 * s : V - .3 - (q.air || 0) - J.P[1]), u = i / 8, w = Math.sin(u * TAU), run = ['walk', 'walkshoot', 'crawl', 'crawlshoot', 'gehen'].includes(base), mv = run ? base === 'gehen' ? .6 : 1 : 0, air = q.air > 1 || base === 'fall' && i < 5, r = B.hip, back = base === 'climb', kick = TRETEN.includes(base) && q.nH > 70, y0 = -h;
+  const el = F.BASE[base] && F.BASE[base].el; if (el) base = F.BASE[base].as; const k = c.unten, s = B.s, rot = q.rot || 0, W = new Wx(g, [99, 99, 0, 0], J.P, 1, rot), h = Math.max(6 * s, rot ? 16 * s : V - .3 - (q.air || 0) - J.P[1]), u = i / 8, w = Math.sin(u * TAU), run = ['walk', 'walkshoot', 'crawl', 'crawlshoot', 'gehen'].includes(base), mv = run ? base === 'gehen' ? .6 : 1 : 0, air = q.air > 1 || base === 'fall' && i < 5, r = B.hip, back = base === 'climb', kick = TRETEN.includes(base) && q.nH > 70, y0 = -h;
   if (back) { rueck(W, c, k, h, r, s, w); return; }
   if (k === 'schlange' || k === 'fisch') {
     const fish = k === 'fisch', lie = rot !== 0, R = r * (fish ? 1 : 1.12), pts = []; const n = 9;
@@ -4680,7 +4750,7 @@ const canvas = cls => el('canvas', { width: FW, height: FH, className: cls || ''
 const snap = () => JSON.stringify(st);
 function change(fn, quiet) { hist.push(snap()); if (hist.length > 120) hist.shift(); fut = []; fn(); if (!quiet) refresh(); }
 function step(from, to) { if (!from.length) return; to.push(snap()); st = JSON.parse(from.pop()); refresh(); }
-let saveT; const autosave = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('sprite-forge', JSON.stringify({ st: { version: 7, ...st }, bg: view.bg, speed: view.speed, lang: window.I18N.lang })); } catch (e) { /* ohne Zwischenspeicher weiter */ } }, 300); };
+let saveT; const autosave = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('sprite-forge', JSON.stringify({ st: { version: 8, ...st }, bg: view.bg, speed: view.speed, lang: window.I18N.lang })); } catch (e) { /* ohne Zwischenspeicher weiter */ } }, 300); };
 let toastT; const toast = m => { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 3200); };
 
 /* ---------- Bilder ---------- */
@@ -4844,8 +4914,18 @@ async function saveFile(file, bytes, type) {
 const MODEFILE = { bit: '1bit', dither: '1bit-dither', color: '16farben', hires: 'c64-hires', hdither: 'c64-hires-dither', multi: 'c64-multicolor' };
 const guard = fn => async () => { try { await fn(); } catch (e) { toast(t('Fehler') + ': ' + t(e.message || String(e))); } };
 const base = () => `${st.c.sheet === 'fx' ? t('explosionen') : safe(st.name) + (st.c.look !== 'comic' ? '_' + st.c.look : '')}_${F.depthOf(st.c) > 16 ? F.depthOf(st.c) + 'farben' : MODEFILE[st.c.mode]}${F.resOf(st.c) > 16 ? `_${FW}x${FH}` : F.bigC64(st.c) ? `_${st.c.spr}sprites` + (st.c.mode === 'multi' && st.c.mcDither ? '-dither' : '') : ''}_${st.c.phases}`, SH = () => t('schatten');
+// Uebersicht zum Ansehen: Name links, Phasen oben, Bilder ganzzahlig vergroessert
+async function namedPng() {
+  drawSheet(); const n = st.c.phases, z = FW >= 48 ? 2 : FW >= 32 ? 3 : 4, cw = FW * z + 8, ch = FH * z + 8, cv = document.createElement('canvas'), g = cv.getContext('2d'), names = rows.map(r => t(r.name)), font = 'px system-ui, sans-serif';
+  g.font = '600 15' + font; const lw = Math.ceil(Math.max(...names.map(q => g.measureText(q).width))) + 28, title = st.c.sheet === 'fx' ? t('Explosionen') : st.name; g.font = '700 20' + font; const top = 74;
+  cv.width = Math.max(lw + n * cw + 12, Math.ceil(g.measureText(title).width) + 28); cv.height = top + rows.length * ch + 12; g.fillStyle = '#23272f'; g.fillRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false; g.textBaseline = 'middle';
+  g.fillStyle = '#fff'; g.font = '700 20' + font; g.fillText(title, 14, 24); g.font = '13' + font; g.fillStyle = '#b8bfca'; g.textAlign = 'center'; for (let f = 0; f < n; f++) g.fillText(f + 1, lw + f * cw + cw / 2, 56); g.textAlign = 'left'; g.fillText(t('Phase'), 14, 56);
+  rows.forEach((r, i) => { const y = top + i * ch; g.fillStyle = i % 2 ? '#3a404b' : '#444b57'; g.fillRect(0, y, cv.width, ch); g.fillStyle = '#fff'; g.font = '600 15' + font; g.fillText(names[i], 14, y + ch / 2); for (let f = 0; f < n; f++) { g.fillStyle = '#59616e'; g.fillRect(lw + f * cw + 2, y + 2, cw - 4, ch - 4); g.drawImage(sheetCv, f * FW, i * FH, FW, FH, lw + f * cw + 4, y + 4, FW * z, FH * z); } });
+  const b = await new Promise(ok => cv.toBlob(ok, 'image/png')); if (!b) throw new Error('Das Bild ist zu groß.'); return new Uint8Array(await b.arrayBuffer());
+}
 const make = {
   png: async () => [base() + '.png', await F.png(F.sheet(st.c, st.edits))],
+  named: async () => [`${base()}_${t('namen')}.png`, await namedPng()],
   shadow: async () => [`${base()}_${SH()}.png`, await F.png(F.sheet(st.c, st.edits, true))],
   bin: async () => [base() + '.bin', F.sprites(st.c, st.edits, $('dedupe').checked).front],
   shbin: async () => [`${base()}_${SH()}.bin`, F.sprites(st.c, st.edits, $('dedupe').checked).back],
@@ -4853,10 +4933,10 @@ const make = {
   project: async () => [safe(st.name) + '.spriteforge', new TextEncoder().encode(JSON.stringify({ format: 'sprite-forge', version: 7, ...st }, null, 1))]
 };
 const saveOne = k => guard(async () => saveFile(...await make[k]()))();
-const kinds = () => ['png', ...(F.hasShadow(st.c) ? ['shadow'] : []), ...(st.c.mode === 'color' || FW > 24 && !F.isC64(st.c) ? [] : ['bin', ...(F.hasShadow(st.c) ? ['shbin'] : []), 'asm']), 'project'];
-const KIND = { png: ['Figur als PNG', 'Alle Bewegungen in einem Bild'], shadow: ['Schatten als PNG', 'Gleicher Aufbau, komplett gefüllt'], bin: ['Sprites als BIN', '64 Byte je Sprite, Bild für Bild, Teile von links oben nach rechts unten'], shbin: ['Schatten als BIN', 'Gleiche Reihenfolge wie die Figur'], asm: ['ACME-Quelltext (ASM)', 'Lauffähige Vorschau, Tabellen und Sprites, deutsch und englisch kommentiert'], project: ['Projekt', 'Zum späteren Weiterbearbeiten'] };
+const kinds = () => ['png', 'named', ...(F.hasShadow(st.c) ? ['shadow'] : []), ...(st.c.mode === 'color' || FW > 24 && !F.isC64(st.c) ? [] : ['bin', ...(F.hasShadow(st.c) ? ['shbin'] : []), 'asm']), 'project'];
+const KIND = { png: ['Figur als PNG', 'Nur die Bilder, zum Importieren'], named: ['Figur als PNG mit Namen', 'Zum Ansehen: jede Bewegung beschriftet, Phasen nummeriert'], shadow: ['Schatten als PNG', 'Gleicher Aufbau, komplett gefüllt'], bin: ['Sprites als BIN', '64 Byte je Sprite, Bild für Bild, Teile von links oben nach rechts unten'], shbin: ['Schatten als BIN', 'Gleiche Reihenfolge wie die Figur'], asm: ['ACME-Quelltext (ASM)', 'Lauffähige Vorschau, Tabellen und Sprites, deutsch und englisch kommentiert'], project: ['Projekt', 'Zum späteren Weiterbearbeiten'] };
 function exportUI() {
-  $('files').replaceChildren(...kinds().map(k => el('div', { className: 'file' }, el('div', {}, el('b', { textContent: t(k === 'png' && st.c.sheet === 'fx' ? 'Explosionen als PNG' : KIND[k][0]) }), el('span', { textContent: t(KIND[k][1]) })), el('button', { textContent: t('Speichern'), ariaLabel: t(KIND[k][0]) + ': ' + t('Speichern'), onclick: () => saveOne(k) }))));
+  $('files').replaceChildren(...kinds().map(k => el('div', { className: 'file' }, el('div', {}, el('b', { textContent: t(st.c.sheet === 'fx' && k === 'png' ? 'Explosionen als PNG' : st.c.sheet === 'fx' && k === 'named' ? 'Explosionen als PNG mit Namen' : KIND[k][0]) }), el('span', { textContent: t(KIND[k][1]) })), el('button', { textContent: t('Speichern'), ariaLabel: t(KIND[k][0]) + ': ' + t('Speichern'), onclick: () => saveOne(k) }))));
   const c64 = st.c.mode !== 'color' && (FW <= 24 || F.isC64(st.c)); $('c64info').hidden = !c64; if (!c64) return; const s = F.sprites(st.c, st.edits, $('dedupe').checked), mul = s.back ? 2 : 1, kb = s.count * mul / 16;
   $('spritecount').textContent = `${s.count * mul} ${t('Sprites')}, ${kb.toLocaleString(window.I18N.lang, { maximumFractionDigits: 1 })} KB. ` + (kb > 16 ? t('Das ist mehr als eine VIC-Bank (16 KB). Weniger Phasen oder zusammengefasste Bilder helfen.') : '') + (!F.isC64(st.c) ? ' ' + t('Die 16x16-Figur steht unten mittig im 24x21-Sprite.') : '');
 }
@@ -4868,7 +4948,7 @@ function clean(d) { // fremde oder alte Dateien auf gueltige Werte bringen
   for (const k of F.FIG) if (k !== 'face' && F.OPT[k][c[k]]) D[k] = c[k]; const OLD = { brille: 'brille', sonnenbrille: 'sonnen', augenklappe: 'klappe' }; if (OLD[c.face] && !(d.version >= 3)) D.brille = OLD[c.face]; D.face = F.facesOf(D.kind)[c.face] ? c.face : Object.keys(F.facesOf(D.kind))[0];
   for (const k of F.COLOR_KEYS) if (c.colors && hex(c.colors[k])) D.colors[k] = c.colors[k].toLowerCase();
   if (F.MODES[c.mode]) D.mode = c.mode; if (F.PALETTES[c.palette]) D.palette = c.palette; D.fixed = { ...D.fixed }; for (const n of F.DEPTHS) if (F.FIXPAL[n].some(p => p.id === c.fixed?.[n])) D.fixed[n] = c.fixed[n]; if (['8', '16'].includes(c.style)) D.style = c.style; if (F.PHASEN.includes(c.phases)) D.phases = c.phases; if (F.RES.includes(c.res)) D.res = c.res; if (F.DEPTHS.includes(c.depth)) D.depth = c.depth; if (['comic', 'real', 'manga'].includes(c.look)) D.look = c.look; if (['ruecken', 'boden'].includes(c.fall)) D.fall = c.fall; if (['figur', 'fx'].includes(c.sheet)) D.sheet = c.sheet; if (F.FXCOLORS[c.fxcolor]) D.fxcolor = c.fxcolor; if (c.fxseed > 0) D.fxseed = c.fxseed >>> 0;
-  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'shadow', 'rim', 'fix']) D[k] = !!c[k]; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && c.mc.length === 3 && c.mc.every(n16)) D.mc = c.mc;
+  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'aim', 'shadow', 'rim', 'fix']) D[k] = !!c[k]; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && c.mc.length === 3 && c.mc.every(n16)) D.mc = c.mc;
   for (const k of F.COLOR_KEYS) if (c.mcMap && [0, 1, 2].includes(c.mcMap[k])) D.mcMap[k] = c.mcMap[k];
   const old = !(d.version >= 2);
   for (const k0 in d.edits || {}) { let k = k0; if (old) { if (/^(hires|multi)\//.test(k) || k.includes('/climbD/')) continue; k = k.replace('/climbU/', '/climb/'); } const e = {}; for (const i in d.edits[k0]) if (+i >= 0 && +i < 4096 && (n64(d.edits[k0][i]) || d.edits[k0][i] === -1)) e[i] = d.edits[k0][i]; o.edits[k] = e; }
@@ -4877,7 +4957,7 @@ function clean(d) { // fremde oder alte Dateien auf gueltige Werte bringen
 function loadText(q) { let d; try { d = JSON.parse(q); } catch (e) { throw new Error('Die Datei ist kein lesbares Projekt.'); } const n = clean(d); change(() => { st = n; }); toast(t('Projekt geöffnet') + ': ' + st.name); }
 $('open').onclick = () => $('file').click();
 $('file').onchange = guard(async () => { const f = $('file').files[0]; $('file').value = ''; if (f) loadText(await f.text()); });
-const saveProject = () => saveOne('project'); $('save').onclick = saveProject; $('export').onclick = () => saveOne('png');
+const saveProject = () => saveOne('project'); $('save').onclick = saveProject; $('export').onclick = () => saveOne('png'); $('exportn').onclick = () => saveOne('named');
 
 /* ---------- Bedienung ---------- */
 function roll(seed) { let had; change(() => { had = dropEdits(); st.seed = seed; st.c = F.randomize(st.c, seed, st.locks, st.group); st.name = t('Figur') + ' ' + seed; }); if (had) toast(t('Handarbeit entfernt. Rückgängig holt sie zurück.')); }
@@ -4891,6 +4971,7 @@ const togglePlay = () => { view.play = !view.play; playText(); };
 function playText() { $('play').textContent = t(view.play ? 'Pause' : 'Abspielen'); $('play').setAttribute('aria-pressed', view.play); } $('play').onclick = togglePlay;
 $('extras').onchange = () => change(() => { st.c.extras = $('extras').checked; });
 $('find').oninput = thumbs; $('mcdither').onchange = () => change(() => { st.c.mcDither = $('mcdither').checked; });
+$('aim').onchange = () => change(() => { st.c.aim = $('aim').checked; });
 $('fight').onchange = () => change(() => { st.c.fight = $('fight').checked; });
 $('fxroll').onclick = () => change(() => { st.c.fxseed = Math.floor(Math.random() * 99999) + 1; st.edits = {}; }); $('fxcolor').onchange = () => change(() => { st.c.fxcolor = $('fxcolor').value; });
 $('objects').onchange = () => change(() => { st.c.objects = $('objects').checked; });
@@ -4912,7 +4993,7 @@ function refresh() {
   $('res').hidden = F.isC64(c); seg($('res'), { 16: '16', 32: '32', 48: '48', 64: '64' }, c.res, k => change(() => { c.res = +k; }));
   $('spr').hidden = !F.isC64(c); seg($('spr'), { 1: '1 Sprite', 2: '2 Sprites', 4: 'bis 4 Sprites' }, c.spr, k => change(() => { c.spr = +k; })); $('mcdlab').hidden = !(c.mode === 'multi' && F.bigC64(c)); $('mcdither').checked = c.mcDither;
   seg($('phases'), { 2: 2, 3: '3 (1-2-3-2)', 4: 4, 8: 8 }, c.phases, k => change(() => { c.phases = +k; })); seg($('bgs'), BGS, view.bg, k => { view.bg = k; refresh(); });
-  groupList(); playText(); $('seed').value = st.seed; $('group').value = st.group; $('name').value = st.name; $('extras').checked = c.extras; $('objects').checked = c.objects; $('speed').value = view.speed; $('undo').disabled = !hist.length; $('redo').disabled = !fut.length;
+  groupList(); playText(); $('seed').value = st.seed; $('group').value = st.group; $('name').value = st.name; $('extras').checked = c.extras; $('aim').checked = !!c.aim; $('objects').checked = c.objects; $('speed').value = view.speed; $('undo').disabled = !hist.length; $('redo').disabled = !fut.length;
   const x = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('aria-label');
   drawSheet(); grid(); figure(); colorsUI(); thumbs(); select(); autosave();
   if (x && !document.activeElement?.getAttribute('aria-label')) { const f = [...document.querySelectorAll('[aria-label]')].find(q => q.getAttribute('aria-label') === x); if (f) f.focus({ preventScroll: true }); }

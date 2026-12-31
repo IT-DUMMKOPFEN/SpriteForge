@@ -48,9 +48,13 @@ function body(c, tiny) {
   if (kind === 'goblin') { head *= 1.14; s *= .95; } if (kind === 'alien') head *= 1.12; if (kind === 'monster') head *= 1.12;
   if (hatUp > 1 && c.size === 'gross') s *= hatUp > 3 ? .85 : hatUp > 2 ? .9 : .94;
   const cm = c.look === 'comic', mg = cm || c.look === 'manga'; if (cm) { head *= tiny ? 2.72 : 2.46; s *= (tiny ? 1 : .96) * (hatUp > 3 ? .9 : hatUp > 1 ? .94 : 1); if (hatUp > 3) head *= .84; else if (hatUp > 2) head *= .9; else if (hatUp > 1) head *= .95; } else if (mg) { head *= tiny ? 1.95 : 1.74; s *= (tiny ? .78 : .86) * (hatUp > 3 ? .93 : hatUp > 1 ? .96 : 1); } const L = cm ? tiny ? .56 : .62 : mg && !tiny ? 1.06 : 1, slim = cm ? tiny ? 1.4 : 1.22 : mg ? .84 : 1;
+  // C64 aus mehreren Sprites: ein Multicolor-Punkt ist zwei Pixel breit, duenne Arme und Beine wuerden dort zerfallen
+  const kr = F.bigC64(c) && kind !== 'skelett' ? (c.mode === 'multi' ? 1 : .4) : 0; if (kr) { head *= 1 - (cm ? .13 : mg ? .04 : 0) * kr; s *= 1 + (cm ? .08 : 0) * kr; }
   const thin = kind === 'skelett' ? .5 : 1, bw = b * s * slim;
-  return { w, s, b, head, kind, thin, mg, cm, tiny, bust: bust(c), neck: (cm ? .9 : mg ? 2.5 : 1.9) * s, spine: 17 * s * (cm ? .76 : mg ? .94 : 1) * (b > 1.3 ? 1.04 : 1), thigh: 14.2 * s * L, shin: 13.4 * s * L, up: 10 * s * (cm ? .7 : 1), fo: 8.9 * s * (cm ? .66 : 1), foot: 5.4 * s * (w ? .9 : 1) * (cm ? 1.12 : 1), ank: 1.7 * s,
+  const o = { w, s, b, head, kind, thin, mg, cm, tiny, bust: bust(c), neck: (cm ? .9 : mg ? 2.5 : 1.9) * s, spine: 17 * s * (cm ? .76 : mg ? .94 : 1) * (b > 1.3 ? 1.04 : 1), thigh: 14.2 * s * L, shin: 13.4 * s * L, up: 10 * s * (cm ? .7 : 1), fo: 8.9 * s * (cm ? .66 : 1), foot: 5.4 * s * (w ? .9 : 1) * (cm ? 1.12 : 1), ank: 1.7 * s,
     rTh: [4.1 * bw * (w ? 1.1 : 1), 2.7 * bw], rSh: [2.5 * bw, 1.55 * bw], rUp: [2.35 * bw, 1.8 * bw], rFo: [1.9 * bw, 1.2 * bw], rHa: 1.75 * s * Math.min(b, 1.2) * (cm ? tiny ? 1.6 : 1.35 : 1), chest: 5.9 * s * (cm ? 1.08 : 1) * mix(1, b, .85) * (w ? .92 : 1), waist: 4.3 * s * (cm ? 1.22 : 1) * mix(1, b, .6) * (w ? .8 : 1) * (mg ? .88 : 1), hip: 4.7 * s * (cm ? 1.1 : 1) * mix(1, b, .5) * (w ? 1.12 : 1), sh: s * mix(1, b, .8) * (w ? .88 : 1) * (cm ? tiny ? 1.4 : 1.16 : 1), rNe: 1.85 * bw * (mg ? .82 : 1) };
+  if (kr) { const f = (k, v) => { o[k] = Array.isArray(o[k]) ? o[k].map((r, i) => Math.max(r, r * (1 + (v[i] - 1) * kr))) : o[k] * (1 + (v - 1) * kr); }, z = b > 1.1 ? .55 : 1, m = v => 1 + (v - 1) * z; f('rUp', [m(1.55), m(1.7)]); f('rFo', [m(1.7), m(2)]); f('rTh', [m(cm ? 1.12 : 1.3), m(cm ? 1.25 : 1.55)]); f('rSh', [m(cm ? 1.2 : 1.5), m(cm ? 1.4 : 1.7)]); if (cm) { f('thigh', 1.17); f('shin', 1.17); } f('rHa', m(1.4)); f('chest', m(mg && !cm ? 1.42 : 1.36)); f('waist', m(mg && !cm ? 1.6 : 1.42)); f('hip', m(cm ? 1.14 : 1.28)); f('sh', m(1.22)); f('rNe', m(1.5)); }
+  return o;
 }
 
 /* ---------- Posen: Winkel in Grad, 0 = haengt nach unten, + = nach vorn ----------
@@ -101,8 +105,11 @@ const POSES = {
   win: () => [0, .5, 1, 1, .7, 1, 1, .6].map((k, i) => ({ ...BASE, sp: 2 - 7 * k, nk: -4 - 8 * k, nS: mix(20, 140, k), nE: mix(60, 48, k), fS: 22, fE: 96, nH: -14, nK: 6, fH: 14, fK: 6, fist: 1, air: i === 5 ? 2 : 0, nF: i === 5 ? 20 : 0, fF: i === 5 ? 20 : 0 }))
 };
 POSES.walkshoot = () => POSES.walk().map((p, i) => ({ ...p, aim: 1, nS: 88, nE: 2, fS: 78, fE: 12, tw: .5, fx: [0, 1, 2, 0, 0, 1, 2, 0][i], x: -3 }));
+// Zielen: Arm und Waffe zeigen in die Richtung, Kopf und Ruecken gehen mit
+const ZIEL = { 45: { nS: 128, nE: 8, fS: 118, fE: 16, sp: -3, nk: -12, st: .22 }, 90: { nS: 102, nE: 76, fS: 96, fE: 78, sp: -6, nk: -20, st: .45 }, '-45': { nS: 50, nE: -4, fS: 40, fE: 8, sp: 6, nk: 10, st: .1 }, '-90': { nS: 60, nE: -52, fS: 52, fE: -44, sp: 9, nk: 18, st: .12 } };
+for (const k in F.BASE) { const b = F.BASE[k], z = ZIEL[b.el]; if (z) POSES[k] = () => POSES[b.as]().map(p => ({ ...p, el: b.el, nS: z.nS + p.nS - 88, nE: z.nE, fS: z.fS, fE: z.fE, sp: p.sp + z.sp, nk: p.nk + z.nk, st: z.st })); }
 const MELEE = ['stab', ...F.BLADES], TWO = ['gewehr', 'blaster', 'werfer', 'minigun', 'saege'], FIGHT = ['stance', 'punch', 'upper', 'punchlow', 'kick', 'kickhigh', 'kicklow', 'knee', 'jumpkick', 'jumppunch', 'block', 'blocklow', 'roll', 'bow', 'win'];
-const HOLD = ['idle', 'gehen', 'walk', 'walkshoot', 'shoot', 'kneel', 'kneelshoot', 'crawlshoot', 'jump', 'melee'];
+const HOLD = ['idle', 'gehen', 'walk', 'walkshoot', 'shoot', 'kneel', 'kneelshoot', 'crawlshoot', 'jump', 'melee', ...Object.keys(F.BASE).filter(k => F.BASE[k].el)];
 
 // Schrittzyklus: 0 bis .62 steht der Punkt fest am Boden und wandert unter dem Koerper nach hinten, danach hebt er ab und greift vor
 const pace = u => { u = ((u % 1) + 1) % 1; if (u < .62) return [1 - u / .62 * 2, 0]; const w = (u - .62) / .38; return [-1 + 2 * w * w * (3 - 2 * w), Math.sin(Math.PI * w)]; };
@@ -124,10 +131,16 @@ function onFours(J, B, q, c) {
   }
   J.floor = G; J.palm = { n: !q.aim, f: true };
 }
+// Haltung fuer ein schmales Sprite, e von 0 bis 1
+function enger(q, e) {
+  if (q.aim) { const v = q.el === 90 ? 20 : q.el === -90 ? 0 : 74; q.nS -= v * e; q.nE += v * e; q.fS -= v * .7 * e; q.fE += v * .7 * e; } else if (q.nS > 60 && q.nE < 30 && q.nS < 130 && !q.swing) { q.nS -= 26 * e; q.nE += 26 * e; }
+  if (!q.crawl && !q.rot && Math.abs(q.nH) < 60 && Math.abs(q.fH) < 60) for (const k of ['nH', 'fH', 'nK', 'fK']) q[k] *= 1 - .22 * e;
+}
 function solve(c, B, q) {
+  if (q.st && B.cm) B = { ...B, up: B.up * (1 + q.st), fo: B.fo * (1 + q.st) }; if (MAP && MAP.e) enger(q, MAP.e);
   const armed = q.weapon, J = {};
   if (armed && !q.aim && !q.swing) { if (TWO.includes(c.weapon)) { q.nS = 14; q.nE = 62; q.fS = 34; q.fE = 52; q.wa = 8; } else if ([...MELEE, 'bogen'].includes(c.weapon)) { q.nS = q.nS * .35 + 16; q.nE = 62; q.wa = ['stab', 'speer', 'sense', 'besen'].includes(c.weapon) ? 86 : c.weapon === 'bogen' ? 0 : 66; } else { q.nS = 18; q.nE = 58; q.wa = 6; } }
-  if (q.aim && !TWO.includes(c.weapon) && c.weapon !== 'keine') { q.fS = q.fS * .2 + 4; q.fE = 40; }
+  if (q.aim && !TWO.includes(c.weapon) && c.weapon !== 'keine') { q.fS = q.fS * .2 + 4; q.fE = 40; if (fett(c)) { q.fS = -8; q.fE = 26; } }
   if (c.age === 'alt') { q.sp += 9; q.ch += 6; q.nk -= 9; } if (c.kind === 'affe' || c.kind === 'monster' || c.build === 'maechtig' && c.kind !== 'mensch') { q.sp += 6; q.ch += 6; q.nk -= 9; }
   if (B.cm && armed && !q.aim && !q.swing) { if (['stab', 'speer', 'sense', 'besen'].includes(c.weapon)) q.wa = 84; else if (MELEE.includes(c.weapon)) q.wa = 40; if ([...MELEE, 'bogen'].includes(c.weapon)) { q.nS = q.nS * .6 + 24; q.nE = 48; } }
   const r = q.rot, U = a => [sin(a + r), -cos(a + r)], dir = a => [sin(a - r), cos(a - r)], add = (a, d, l) => [a[0] + d[0] * l, a[1] + d[1] * l], lift = q.br * .9 * B.s * (B.amp || 1);
@@ -213,12 +226,18 @@ function head(g, c, B, J, q, rear) {
   hair(g, c, B, J, q, rear, at, E, C, h, strand); ears(g, c, B, J, rear, at, E, C, h); if (c.schmuck === 'ohrringe' && kd !== 'roboter') { dot(M.FX, B.mg ? -1.5 : -1.1, B.mg ? 2.9 : 2.1, .9, 1.3, .8); } if (!back && !B.mg) glasses(g, c, at, E, C, dot, h, hurt); hats(g, c, B, J, q, rear, at, E, C, h);
 }
 /* ---------- Comic-Kopf: Dreiviertelansicht mit zwei Augen, kraeftigen Brauen und Ohr ---------- */
+// Multicolor aus mehreren Sprites: Augen als klare Doppelpunkte im Punktraster, sonst zerfaellt das Gesicht
+const fett = c => F.bigC64(c) && c.mode === 'multi';
+function stampFett(o, eyes, c) {
+  if (!eyes) return; const N = o.N; let last = -9; for (const e of eyes) { let X = Math.round((o.X(e.p[0]) + 2) / 2); if (X < last + 2) X = last + 2; last = X; const y0 = Math.round(o.Y(e.p[1])) - 1, on = (x, y) => x >= 0 && x < N && o.p[y * N + x] === P.HEAD && (o.m[y * N + x] === M.SKIN || o.m[y * N + x] === M.HAIR && y > y0);
+    for (let y = y0; y < y0 + (c.face === 'muede' ? 2 : 3); y++) for (const x of [2 * X - 3, 2 * X - 2]) if (on(x, y)) { o.m[y * N + x] = M.DARK; o.v[y * N + x] = 0; } }
+}
 function comicFace(g, c, B, J, q, at, E, C, dot, h) {
   const S = M.SKIN, H = P.HEAD, f = c.face, D = M.DARK, w = B.w, shut = q.hurt || q.dead, gob = c.kind === 'goblin', one = f === 'einauge' || f === 'zyklop', on = { over: [H] }, big = g.N > 40, y0 = .75;
   if (gob) { if (!c.ohr || c.ohr === 'normal') { C(P.HAT, S, -2.4, .6, 1.7, -8, -2.2, .2); C(P.HAT, S, -2.8, .5, .7, -6, -1.2, .2, { add: -1.4 }); } if (f === 'nase') C(H, S, 2.4, 1.6, 1, 6.6, 2.6, 1); } else { E(H, S, -2.4, 1.1, 1.15, 1.45, 0, { add: -.1 }); if (big) dot(0, -2.3, 1.2, .5, 1, -1.5, [S]); }
   const spot = one ? [[2.2, y0, 2]] : [[.75, y0, 1], [3.35, y0, 0]]; if (shut) for (const [x, y] of spot) C(H, D, x - .6, y + .3, .24, x + .6, y + .3, .24, on); else g.eyes = spot.map(([x, y, k]) => ({ p: at(x, y), k }));
   const hard = ['streng', 'boese', 'narbe', 'bemalt', 'hauer', 'cyborg'].includes(f), loud = q.fx || q.hit || q.slash, tilt = hard || loud || q.weapon && !w ? .35 : f === 'freundlich' || w ? -.12 : .08;
-  if (g.N > 28 && !one) { const b = gob ? S : M.HAIR, o = gob ? { over: [H], add: -1.3 } : { over: [H], add: -.5 }, r = (w ? .2 : .34) + (c.kind === 'goblin' ? .1 : 0), y = -.75; C(H, b, -.2, y - tilt, r, 1.6, y + tilt, r, o); C(H, b, 2.7, y + tilt, r, 4, y - tilt, r, o); }
+  if (g.N > 28 && !one && !fett(c)) { const b = gob ? S : M.HAIR, o = gob ? { over: [H], add: -1.3 } : { over: [H], add: -.5 }, r = (w ? .2 : .34) + (c.kind === 'goblin' ? .1 : 0), y = -.75; C(H, b, -.2, y - tilt, r, 1.6, y + tilt, r, o); C(H, b, 2.7, y + tilt, r, 4, y - tilt, r, o); }
   if (big && !(gob && f === 'nase')) dot(0, 2.3, 1.7, .5, .6, -1, [S]);
   if (shut) E(H, D, 2.1, 2.9, .5, .45); else if (loud) { E(H, D, 2.1, 2.8, 1, .7); if (big) E(H, M.RED, 2.2, 3.1, .6, .35); } else if (f === 'freundlich' || f === 'grinsen') { C(H, D, 1.2, 2.5, .2, 1.8, 2.9, .2); C(H, D, 1.8, 2.9, .2, 2.7, 2.8, .2); C(H, D, 2.7, 2.8, .2, 3.1, 2.4, .2); } else if (w && !gob) dot(M.RED, 2.1, 2.7, .9, .4, -.2, [S]); else dot(0, 2.1, 2.7, 1.4, .4, -2, [S]);
   if (w && big && !gob && !shut) dot(M.RED, -.4, 2, .7, .4, 1.5, [S]);
@@ -272,7 +291,7 @@ function contour(o) { const { N, p, m, v } = o, dark = []; for (let y = 0; y < N
 function mangaHair(g, c, B, J, q, at, E, C, h, covered) {
   const m = M.HAIR, H = P.HEAD, s = c.hair, w = B.w, long = ['lang', 'pony', 'mega', 'boden', 'wellen', 'wild', 'mittel', 'bob', 'vokuhila', 'seitzopf', 'asym', 'schwaenze', 'zoepfe'].includes(s);
   const shine = (u, v_, x, y) => { const X = (x - J.head[0]) / h, Y = (y - J.head[1]) / h, z = Y + 3 + Math.abs(((X * .8 + 40) % 1.6) - .8) * .9 + X * .12; return (Math.abs(z) < .62 && X > -4.4 && X < 3.4 ? 1.5 : 0) + Math.sin(X * 1.3 + Y * .4) * .12; }, t = { tex: shine };
-  const deep = { pony: 1.1, topf: 1.1, bob: .6, sidecut: .2, asym: .6 }[s] ?? .1, tooth = { topf: .25, pony: .5, bob: .5 }[s] ?? 1.9, side = { bob: 3.8, topf: 1.4, asym: 3.6 }[s] || (long ? 3.4 : 1.7);
+  const roh = fett(c), deep = { pony: 1.1, topf: 1.1, bob: .6, sidecut: .2, asym: .6 }[s] ?? .1, tooth = roh ? 0 : { topf: .25, pony: .5, bob: .5 }[s] ?? 1.9, side = { bob: 3.8, topf: 1.4, asym: 3.6 }[s] || (long ? 3.4 : 1.7);
   E(H, m, -.5, -1.6, 5.05, 4.95, 0, { tex: shine, clip: (X, Y) => { const x = X / h - .5, y = Y / h - 1.6, saw = Math.abs((((x + 9.2) / 2.1) % 1) - .5) * 2, f = -2 + deep + saw * tooth - (x > 3.2 ? .6 : 0); if (y < f && x > -2.4) return x < 4.3; return x <= -1.9 && y < side; } });
   if (covered) return; const spike = (x, y, r, X, Y) => C(P.HAT, m, x, y, r, X, Y, .1, t);
   if (['kurz', 'scheitel', 'mittel', 'vokuhila', 'sidecut', 'wild'].includes(s)) { spike(-3.4, .4, 1.5, -6.2, 2.4); spike(-3.8, -1.4, 1.6, -7, -.6); if (!w || s === 'wild') { spike(-3, -3.6, 1.7, -6, -4.6); spike(-1, -5, 1.6, -2.6, -7.4); spike(1.4, -5, 1.4, 2.6, -6.8); } }
@@ -392,7 +411,7 @@ function hats(g, c, B, J, q, rear, at, E, C, h) {
 
 /* ---------- Waffen ---------- */
 function weapon(g, c, B, J, q) {
-  const w = c.weapon, p = J.nh, a = q.aim && !MELEE.includes(w) ? 0 : q.aim ? 0 : q.wa, r = q.rot, d = [cos(a + r * 0), -sin(a)], n = [-d[1], d[0]], at = (x, y) => [p[0] + d[0] * x + n[0] * y, p[1] + d[1] * x + n[1] * y], W = M.WEAPON, Q = P.WEAPON, C = (m, x, y, r0, x1, y1, r1, o) => g.cap(Q, m, at(x, y), r0, at(x1, y1), r1, o); let tip = 8;
+  let kurz = 1 - (MAP && MAP.e || 0) * .3, dick = fett(c) ? 1.6 : 1; const w = c.weapon, p = J.nh, a = q.aim ? q.el || 0 : q.wa, r = q.rot, d = [cos(a + r * 0), -sin(a)], n = [-d[1], d[0]], at = (x, y) => (x *= kurz, [p[0] + d[0] * x + n[0] * y, p[1] + d[1] * x + n[1] * y]), W = M.WEAPON, Q = P.WEAPON, C = (m, x, y, r0, x1, y1, r1, o) => g.cap(Q, m, at(x, y), r0 * dick, at(x1, y1), r1 * dick, o); if (dick > 1 && (w === 'pistole' || w === 'strahler')) { kurz = 2; dick = 2; } let tip = 8;
   switch (w) {
     case 'pistole': C(W, -.5, -1.3, .95, 5, -1.3, .8); C(M.DARK, 0, 0, .8, -.6, 2, .8); tip = 6; break;
     case 'strahler': C(W, -.5, -1.4, 1.3, 3.5, -1.4, 1); C(M.ACCENT, 2, -1.4, 1.5, 2.4, -1.4, 1.5); C(M.ACCENT, 4.6, -1.4, 1.2, 5, -1.4, 1.2); C(W, 0, 0, .8, -.6, 2, .8); tip = 6; break;
@@ -574,7 +593,7 @@ function climb(g, c, B, i) {
 /* ---------- Ganze Figur ---------- */
 function figure(c, base, i, N, amp) {
   const g = new Pic(N), B = body(c, N >= 64 && amp > 1); B.amp = amp; if (base === 'climb') return climb(g, c, B, i);
-  const pose = (POSES[base] || POSES.idle)()[i], q = { ...pose, ph: i, base, weapon: c.weapon !== 'keine' && HOLD.includes(base) && !pose.item }; if (base === 'melee' && c.weapon === 'keine') q.swing = 0; if (base === 'walkshoot' && c.weapon === 'keine') q.nS = 90;
+  const pose = (POSES[base] || POSES.idle)()[i], q = { ...pose, ph: i, base, weapon: c.weapon !== 'keine' && HOLD.includes(base) && !pose.item }; if (base === 'melee' && c.weapon === 'keine') q.swing = 0; 
   const J = solve(c, B, q), rob = c.kind === 'roboter';
   arm(g, c, B, J, q, false); if (c.back !== 'rucksack' && c.back !== 'jetpack' || true) backGear(g, c, B, J, q); leg(g, c, B, J, q, false); leg(g, c, B, J, q, true);
   if (c.kind === 'affe' || c.kind === 'tier') { const a = [J.P[0] - J.f1[0] * 3, J.P[1] - J.f1[1] * 3]; chain(g, P.BACK, M.SKIN, a, 17 * B.s, 1.5 * B.s, .8 * B.s, { ...q, wind: q.wind || .6 }, { lean: 70, wave: 26 }); }
@@ -582,7 +601,7 @@ function figure(c, base, i, N, amp) {
   g.cap(P.HEAD, rob ? M.WEAPON : M.SKIN, J.C, B.rNe * B.thin * (c.kind === 'skelett' ? 1.2 : 1), J.head, B.rNe * .95 * B.thin, { add: -.35 }); torso(g, c, B, J, q);
   const sk = SKIRT_LEN[c.bottom]; if (c.top === 'mantel') skirt(g, c, B, J, q, 1.05, M.TOP); if (sk) skirt(g, c, B, J, q, sk, skirtMat(c)); tutu(g, c, B, J); apron(g, c, B, J); if (c.bottom === 'schurz') { const m = [(J.nK[0] + J.fK[0]) / 2, (J.nK[1] + J.fK[1]) / 2]; g.cap(P.SKIRT, M.BOTTOM, [J.P[0] - B.hip * .8, J.P[1] - 1.4], 1.4, [J.P[0] + B.hip * .8, J.P[1] - 1.4], 1.4); g.cap(P.SKIRT, M.BOTTOM, J.P, 3 * B.s, [mix(J.P[0], m[0], .72), mix(J.P[1], m[1], .72)], 2.2 * B.s, { tex: (t, s, x, y) => Math.sin(x * 4 + y * 2) * .4 }); }
   crawlCape(g, c, B, J, q);
-  if (B.mg) { longHair(g, c, B, J, q); neck(g, c, B, J, q); } else { neck(g, c, B, J, q); longHair(g, c, B, J, q); } const early = B.cm && q.weapon && !q.aim && !q.swing && c.weapon !== 'armkanone'; if (early) weapon(g, c, B, J, q); head(g, c, B, J, q); if (early); else if (q.weapon) weapon(g, c, B, J, q); else if (q.fx) burst(g, [J.nh[0] + 4, J.nh[1]], q.fx === 2 ? 4.6 : 2.4);
+  if (B.mg) { longHair(g, c, B, J, q); neck(g, c, B, J, q); } else { neck(g, c, B, J, q); longHair(g, c, B, J, q); } const early = B.cm && q.weapon && !q.aim && !q.swing && c.weapon !== 'armkanone'; if (early) weapon(g, c, B, J, q); head(g, c, B, J, q); if (early); else if (q.weapon) weapon(g, c, B, J, q); else if (q.fx) burst(g, [J.nh[0] + 4 * cos(q.el || 0), J.nh[1] - 4 * sin(q.el || 0)], q.fx === 2 ? 4.6 : 2.4);
   arm(g, c, B, J, q, true); if (g.late) g.late(); if (q.weapon && c.weapon === 'armkanone') { const f = q.fx; q.fx = 0; weapon(g, c, B, J, q); q.fx = f; }
   if (q.hit) { const kick = ['kick', 'kickhigh', 'kicklow', 'jumpkick'].includes(base), p = kick ? J.nTo : base === 'knee' ? J.nK : J.nh, d = kick ? [J.nA[0] - J.nK[0], J.nA[1] - J.nK[1]] : [1, base === 'upper' ? -1 : 0], l = Math.hypot(...d) || 1; if (base === 'upper' && i === 4) return g; for (const a of [-34, 0, 34]) { const v = [d[0] / l * cos(a) - d[1] / l * sin(a), d[0] / l * sin(a) + d[1] / l * cos(a)], s = [p[0] + v[0] * 3.4, p[1] + v[1] * 3.4]; g.cap(P.FX, a ? M.FX : M.WHITE, s, .5, [s[0] + v[0] * 2.6, s[1] + v[1] * 2.6], .2, { add: 1 }); } }
   if (q.spark) burst(g, [J.nW[0] + 3.4, J.nW[1] - 1], 2.8);
@@ -605,7 +624,8 @@ function draw(c, base, i, N, map) { c = mischen(c);
 }
 function paint(c, base, i, N) {
   const wild = F.isCreature(c.kind), make = wild ? F.WESEN : figure, small = N < 30, big = make(c, base, i, small ? N * 4 : N, small ? 3 : N < 40 ? 1.7 : 1), o = small ? reduce(big, N) : big;
-  if (c.look !== 'real') { cel(o, c); if (c.look === 'comic') { if (N > 28) contour(o); else plainTone(o); } if (!wild) stampEyes(o, big.eyes, c, N / V, small); } return o;
+  if (c.look !== 'real' && fett(c)) { cel(o, c); if (!wild) stampFett(o, big.eyes, c); }
+  else if (c.look !== 'real') { cel(o, c); if (c.look === 'comic') { if (N > 28) contour(o); else plainTone(o); } if (!wild) stampEyes(o, big.eyes, c, N / V, small); } return o;
 }
 F.setReal(draw); F.REAL_POSES = POSES;
 if (typeof module !== 'undefined' && module.exports) module.exports = F;

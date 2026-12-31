@@ -14,7 +14,8 @@
   <button id="redo" title="Wiederholen" aria-label="Wiederholen"><i data-keep>↷</i></button>
   <button id="open">Öffnen</button>
   <button id="save">Projekt sichern</button>
-  <button id="export" class="hot">PNG speichern</button>
+  <button id="export" class="hot" title="Nur die Bilder, zum Importieren">PNG speichern</button>
+  <button id="exportn">PNG mit Namen</button>
   <button id="more">Exportieren …</button>
   <div class="seg small" id="langs" role="group" aria-label="Sprache" data-keep></div>
   <button id="help" aria-label="Anleitung"><i data-keep>?</i></button>
@@ -27,6 +28,7 @@
   <div class="seg" id="phases" role="group" aria-label="Bewegungsphasen"><span class="seg-label">Phasen</span></div>
       <label class="check" id="mcdlab"><input type="checkbox" id="mcdither"> Multicolor mit Dithering</label>
       <label class="check"><input type="checkbox" id="extras"> Gehen, Treffer, Fallen, Nahkampf, Werfen</label>
+      <label class="check"><input type="checkbox" id="aim"> Zielen in alle Richtungen</label>
       <label class="check"><input type="checkbox" id="fight"> Kampf</label>
       <label class="check"><input type="checkbox" id="objects"> Geschoss, Wurfobjekt</label>
   </div>
@@ -139,6 +141,10 @@
     <p><kbd>B</kbd> Stift, <kbd>E</kbd> Radierer, <kbd>G</kbd> Füllen, <kbd>I</kbd> Pipette, <kbd>←</kbd> <kbd>→</kbd> Frame, <kbd>↑</kbd> <kbd>↓</kbd> Bewegung, <kbd>Leertaste</kbd> Pause, <kbd>Cmd/Strg</kbd> + <kbd>Z</kbd> Rückgängig, <kbd>S</kbd> Projekt sichern, <kbd>O</kbd> Öffnen</p>
     <h3>C64-Daten</h3>
     <p>Unter „Exportieren“ gibt es für 1-Bit (16x16) und C64 die Sprites als BIN (64 Byte je Sprite) und als ACME-Quelltext, deutsch und englisch kommentiert. Der Quelltext läuft direkt: Er zeigt alle Bewegungen, Joystick in Port 2 wechselt sie, Feuer hält an. Mit <code>DEMO = 0</code> bleiben nur Farben, Tabellen und Sprites für dein eigenes Programm. Byte 64 enthält die Spritefarbe, bei Multicolor ist zusätzlich Bit 7 gesetzt.</p>
+    <h3>Zielen</h3>
+    <p>„Zielen in alle Richtungen“ ergänzt 16 Reihen: im Stehen und im Laufen schräg nach oben, gerade nach oben, schräg nach unten und gerade nach unten, jeweils für beide Blickrichtungen.</p>
+    <h3>Zwei PNG-Dateien</h3>
+    <p>„PNG speichern“ enthält nur die Bilder ohne Ränder, zum Importieren in dein Spiel. „PNG mit Namen“ ist zum Ansehen: vergrößert, mit dem Namen jeder Bewegung und nummerierten Phasen.</p>
     <h3>Aufbau von PNG und BIN</h3>
     <p>Eine Zeile je Bewegung, eine Spalte je Phase, ohne Rahmen und Abstand. Für „Leiter runter“ die Leiter-Bilder rückwärts abspielen. Reihenfolge der Zeilen:</p>
   </div>
@@ -179,6 +185,10 @@
     <p><kbd>B</kbd> pen, <kbd>E</kbd> eraser, <kbd>G</kbd> fill, <kbd>I</kbd> picker, <kbd>←</kbd> <kbd>→</kbd> frame, <kbd>↑</kbd> <kbd>↓</kbd> animation, <kbd>Space</kbd> pause, <kbd>Cmd/Ctrl</kbd> + <kbd>Z</kbd> undo, <kbd>S</kbd> save project, <kbd>O</kbd> open</p>
     <h3>C64 data</h3>
     <p>“Export” offers the sprites for 1-bit (16x16) and C64 modes as BIN (64 bytes per sprite) and as ACME source, commented in German and English. The source runs as it is: it shows every animation, a joystick in port 2 switches them, fire pauses. With <code>DEMO = 0</code> only colors, tables and sprites remain for your own program. Byte 64 holds the sprite color, multicolor also sets bit 7.</p>
+    <h3>Aiming</h3>
+    <p>“Aim in all directions” adds 16 rows: diagonally up, straight up, diagonally down and straight down, both standing and running, each for both facing directions.</p>
+    <h3>Two PNG files</h3>
+    <p>“Save PNG” contains only the frames without borders, ready to import into your game. “PNG with names” is for viewing: enlarged, with the name of every animation and numbered phases.</p>
     <h3>PNG and BIN layout</h3>
     <p>One row per animation, one column per phase, no borders or gaps. For climbing down, play the ladder frames backwards. Row order:</p>
   </div>

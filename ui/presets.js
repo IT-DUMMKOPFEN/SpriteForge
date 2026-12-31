@@ -159,6 +159,7 @@ Bodybuilder = Bodybuilder | c:maechtig h:igel t:frei b:badehose s:barfuss w:kein
 Basketballspieler = Basketball player | c:muskel h:afro a:stirnband t:trikot b:sport s:turn w:keine i:ball | Tkoow-w2
 Skifahrerin = Skier | x:w h:zoepfe a:muetze g:stirn t:pulli b:hose s:stiefel m:schal w:keine | snrwkrw2`,
 'Alltag und Mode': `
+Frau im Minirock = Woman in miniskirt | x:w h:kurz t:kurz b:minirock s:stiefel w:pistole | sbUkk-Y3
 Bäckerin mit Schürze = Baker woman with apron | x:w h:kranz e:blau t:schuerze b:langrock s:schuhe w:keine | shUun-w2
 Barista mit Dutt = Barista with bun | h:dutt f:dreitage t:schuerze b:hose s:turn w:keine | mk1kn-w2
 Hausangestellte im Schürzenkleid = Maid in apron dress | x:w h:bob a:haube e:violett t:schuerze b:falten n:over s:ballerina w:keine | skukk-u2

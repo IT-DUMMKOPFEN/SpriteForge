@@ -1,3 +1,9 @@
+**Neu in 1.2**
+
+- Zielen in alle Richtungen: schräg oben, oben, schräg unten und unten, im Stehen und im Laufen, für beide Blickrichtungen (16 neue Reihen)
+- Zwei PNG-Dateien: nur die Bilder zum Importieren oder eine Übersicht mit Namen und Phasennummern
+- C64-Figuren aus mehreren Sprites sind kräftiger: breiterer Rumpf, dickere Arme, Beine und Waffen, klares Gesicht in Multicolor. Beim Laufen und Zielen bleibt der Körper so breit wie im Stehen
+
 **Neu in 1.1**
 
 - Neue Phasenzahl 3: drei Bilder, abgespielt als 1-2-3-2, für alle Farbmodi und Größen

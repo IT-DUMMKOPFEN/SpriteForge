@@ -29,7 +29,7 @@ const FUR = (t, u, x, y) => (noise(Math.floor(x), Math.floor(y / 1.6)) - .5) * .
 const ALIAS = { stance: 'idle', punch: 'melee', upper: 'melee', punchlow: 'melee', kick: 'melee', kickhigh: 'melee', kicklow: 'melee', knee: 'melee', jumpkick: 'jump', jumppunch: 'jump', block: 'kneel', blocklow: 'kneel', roll: 'jump', bow: 'kneel', win: 'jump' };
 const BR = [0, .3, .72, 1, .94, .62, .28, .06];
 function pose(c, base, i) {
-  base = ALIAS[base] || base; const a = { base, i, u: i / 8, w: Math.sin(i / 8 * TAU), w2: Math.sin(i / 4 * TAU), br: 0, mv: 0, low: 0, y: 0, ext: 0, fx: 0, open: 0, hurt: 0, d: 0, at: 0, dx: 0, air: 0, item: 0, climb: 0, face: c.face, look: c.look, mg: c.look !== 'real' };
+  const el = F.BASE[base] && F.BASE[base].el || 0; base = el ? F.BASE[base].as : ALIAS[base] || base; const a = { el, lean: el ? -el * .16 : 0, base, i, u: i / 8, w: Math.sin(i / 8 * TAU), w2: Math.sin(i / 4 * TAU), br: 0, mv: 0, low: 0, y: 0, ext: 0, fx: 0, open: 0, hurt: 0, d: 0, at: 0, dx: 0, air: 0, item: 0, climb: 0, face: c.face, look: c.look, mg: c.look !== 'real' };
   const SHF = [0, 1, 2, 2, 0, 0, 0, 0], WS = [0, 1, 2, 0, 0, 1, 2, 0]; if (base === 'idle' || base === 'kneel') a.br = BR[i];
   if (base === 'walk' || base === 'walkshoot') a.mv = 1; if (base === 'gehen') a.mv = .62; if (base === 'crawl' || base === 'crawlshoot') { a.mv = .7; a.low = 2; } if (base === 'kneel' || base === 'kneelshoot') a.low = 1;
   if (base === 'shoot' || base === 'kneelshoot') { a.fx = SHF[i]; a.dx = SHF[i] === 2 ? -1 : 0; } if (base === 'walkshoot' || base === 'crawlshoot') a.fx = WS[i];
@@ -100,7 +100,7 @@ function quad(W, c, a, k) {
   const nr = s.r1 * .6; W.c(T, S, Sx - 1, Sy + 1, s.r1 * .74, hx - 1.4, hy - .6, Math.min(nr, 3.8 * hs), { tex }); if (s.three) W.c(T, WP, mix(Sx, hx, .62) - 1.6, mix(Sy, hy, .62) + 2.6, 1.1, mix(Sx, hx, .62) + 2, mix(Sy, hy, .62) - 2.6, 1.1);
   const hd = W.at(hx, hy, ang, hs), p = HEADS[s.head || k](hd, a, c, s.hopt); muzzle(W, c, a, hd.pt(...p));
 }
-function muzzle(W, c, a, p) { if (!W.g) return; if (a.fx) K.burst(W.g, [p[0] + 1.6, p[1]], a.fx === 2 ? 4.8 : 2.6); if (a.item > 1) K.item(W.g, c, [Math.min(V - 4, p[0] + (a.item > 2 ? 5 : 0)), p[1]]); }
+function muzzle(W, c, a, p) { if (!W.g) return; if (a.fx) K.burst(W.g, [p[0] + 1.6 - (1 - cos(a.el || 0)) * 3, Math.min(V - 5, p[1] - sin(a.el || 0) * 6)], a.fx === 2 ? 4.8 : 2.6); if (a.item > 1) K.item(W.g, c, [Math.min(V - 4, p[0] + (a.item > 2 ? 5 : 0)), p[1]]); }
 function tailQ(W, s, a, x, y, tex) {
   const w = Math.sin(a.u * TAU) * (a.br || a.mv || a.base === 'idle' ? 1 : .3), dead = a.d > .3, L = (n, l, a0, a1, r0, r1, m, o) => { let X = x - s.r0 * .7, Y = y + s.r0 * .3; const pts = [[X, Y]]; for (let i = 1; i <= n; i++) { const t = i / n, g = dead ? 184 : mix(a0, a1, t) + w * 14 * t; X += cos(g) * l / n; Y = Math.max(r1 + .2, Y + sin(g) * l / n); pts.push([X, Y]); } W.line(BK, m || S, pts, r0, r1, { tex, ...o }); return pts; };
   switch (s.tail) {
@@ -125,7 +125,7 @@ function brute(W, c, a, s) {
   const arm = far => { const [x, y] = sh(far ? s.w * .55 : -s.w * .35, up * .8), l = s.arm, sw = a.w * (far ? 1 : -1); let t = a.base === 'climb' ? [x + 6, y + (far ? 8 : 4)] : a.low === 2 ? [x + 5 + pace(a.u + (far ? .56 : .06))[0] * 4, s.ra + pace(a.u + (far ? .56 : .06))[1] * 3] : a.mv ? [x + sw * l * .55 + 2, y - l * .82] : a.air ? [x + (far ? 5 : -7), y + l * .5] : [x + (far ? 4 : -1.5), y - l * .9 + a.br * .4]; if (a.at) t = a.at < 0 ? [x - 4 + (far ? 5 : 0), y + l * .86] : a.at > .6 ? [x + l * .92, y - (far ? 1 : 4)] : [x + l * .5, y - l * .66]; if (a.fx && (!far || s.both)) t = [x + l * .95, y - .5]; if (a.item && !far) t = a.item < 2 ? [x - 6, y + l * .6] : [x + l * .9, y - 1]; if (a.hurt && !a.d) t = [x + 6, y + (far ? 6 : 2)];
     const q = limb(W, far ? FA : NA, s.am || m, x, y, t[0], t[1], l * .52, l * .5, a.at > .6 || a.fx ? -1 : -1, s.ra * 1.15, s.ra, s.ra * (s.fist || 1), far, { tex, joint: s.joint }); if (s.claw) for (const z of [-1, 0, 1]) W.c(far ? FA : NA, WH, q[0] + s.ra * .6, q[1] + z * s.ra * .55 - .6, .6, q[0] + s.ra * 1.5 + 1, q[1] + z * s.ra * .7 - 1.6, .1, { far }); if (s.hand) s.hand(W, q, far); if (!far) { a.hnd = q; } };
   arm(true); legd(true); if (s.behind) s.behind(B, a, W); legd(false); s.torso(B, a, up); const hd = B.at(s.hx || 2, up + (s.hy || 2), -lean * .85, (s.hs || 1) * (mg ? 1.25 : 1)); s.head(hd, a, c); arm(false);
-  if (a.fx) W.burst(a.hnd[0] + 4, a.hnd[1], a.fx); if (a.item > 0 && W.g) { const q = W.pt(a.hnd[0] + (a.item > 2 ? 6 : 1), a.hnd[1] + 1); K.item(W.g, c, [Math.min(V - 4, q[0]), q[1]]); }
+  if (a.fx) W.burst(a.hnd[0] + 4 * cos(a.el || 0), a.hnd[1] + 7 * sin(a.el || 0), a.fx); if (a.item > 0 && W.g) { const q = W.pt(a.hnd[0] + (a.item > 2 ? 6 : 1), a.hnd[1] + 1); K.item(W.g, c, [Math.min(V - 4, q[0]), q[1]]); }
 }
 const grim = (W, a, x, y, w, teeth) => { const o = a.open || a.hurt ? 1.5 : .55; W.c(H, a.open ? M.RED : D, x - w, y, o, x + w, y + .2, o); if (teeth) for (let i = 0; i < teeth; i++) W.d(H, WH, x - w + i * 2 * w / (teeth - 1), y + o * .6, .9, 1.2); };
 const cracks = (B, l) => l.forEach(([x, y, X, Y]) => B.c(T, A, x, y, .5, X, Y, .35, { over: [T], add: .7 }));
