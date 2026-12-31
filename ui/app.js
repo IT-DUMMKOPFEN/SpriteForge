@@ -108,7 +108,7 @@ function thumbs() {
   const list = F.PRESETS.filter(p => q ? [p.name, t(p.name), t(p.group)].some(x => x.toLowerCase().includes(q)) : view.pg === 'Alle' || p.group === view.pg), row = F.ROWS.find(x => x.id === 'idleR');
   $('thumbs').replaceChildren(...list.map(p => {
     const c = F.preset(p, { ...c0, phases: 8, sheet: 'figur', spr: 1, res: c0.look !== 'comic' && !F.isC64(c0) ? 48 : 16 }), fd = F.field(c), cv = el('canvas', { width: fd.w, height: fd.h }), l = [[F.frame(c, row, 2), F.outColors(c)]]; if (F.hasShadow(c)) l.unshift([F.shadow(c, row, 2), [F.shadowColor(c)]]); toImage(cv.getContext('2d'), fd.w, fd.h, l);
-    return el('button', { onclick: () => { let had; change(() => { had = dropEdits(); st.c = F.preset(p, st.c); st.name = t(p.name); }); if (had) toast(t('Handarbeit entfernt. Rückgängig holt sie zurück.')); } }, cv, t(p.name));
+    return el('button', { onclick: () => { let had, boss; change(() => { had = dropEdits(); st.c = F.preset(p, st.c); st.name = t(p.name); boss = F.BOSSE.includes(st.c.kind) && F.isC64(st.c) && st.c.spr !== 4; if (boss) st.c.spr = 4; }); if (boss) toast(t('Endgegner brauchen Platz: Figur auf bis zu 4 Sprites gestellt.')); if (had) toast(t('Handarbeit entfernt. Rückgängig holt sie zurück.')); } }, cv, t(p.name));
   })); if (!list.length) $('thumbs').append(el('p', { className: 'hint', textContent: t('Nichts gefunden') }));
 }
 
@@ -182,7 +182,7 @@ async function saveFile(file, bytes, type) {
   const a = el('a', { href: URL.createObjectURL(new Blob([bytes], { type: type || 'application/octet-stream' })), download: file }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast(t('Gespeichert') + ': ' + file); }
 const MODEFILE = { bit: '1bit', dither: '1bit-dither', color: '16farben', hires: 'c64-hires', hdither: 'c64-hires-dither', multi: 'c64-multicolor' };
 const guard = fn => async () => { try { await fn(); } catch (e) { toast(t('Fehler') + ': ' + t(e.message || String(e))); } };
-const base = () => `${st.c.sheet === 'fx' ? t('explosionen') : safe(st.name) + (st.c.look !== 'comic' ? '_' + st.c.look : '')}_${F.depthOf(st.c) > 16 ? F.depthOf(st.c) + 'farben' : MODEFILE[st.c.mode]}${F.resOf(st.c) > 16 ? `_${FW}x${FH}` : F.bigC64(st.c) ? `_${st.c.spr}sprites` + (st.c.mode === 'multi' && st.c.mcDither ? '-dither' : '') : ''}_${st.c.phases}`, SH = () => t('schatten');
+const base = () => `${st.c.sheet === 'fx' ? t('explosionen') : safe(st.name) + (st.c.look !== 'comic' ? '_' + st.c.look : '')}_${F.depthOf(st.c) > 16 ? F.depthOf(st.c) + 'farben' : MODEFILE[st.c.mode]}${F.resOf(st.c) !== 16 ? `_${FW}x${FH}` : F.bigC64(st.c) ? `_${st.c.spr}sprites` + (st.c.mode === 'multi' && st.c.mcDither ? '-dither' : '') : ''}_${st.c.phases}`, SH = () => t('schatten');
 // Uebersicht zum Ansehen: Name links, Phasen oben, Bilder ganzzahlig vergroessert
 async function namedPng() {
   drawSheet(); const n = st.c.phases, z = FW >= 48 ? 2 : FW >= 32 ? 3 : 4, cw = FW * z + 8, ch = FH * z + 8, cv = document.createElement('canvas'), g = cv.getContext('2d'), names = rows.map(r => t(r.name)), font = 'px system-ui, sans-serif';
@@ -207,7 +207,7 @@ const KIND = { png: ['Figur als PNG', 'Nur die Bilder, zum Importieren'], named:
 function exportUI() {
   $('files').replaceChildren(...kinds().map(k => el('div', { className: 'file' }, el('div', {}, el('b', { textContent: t(st.c.sheet === 'fx' && k === 'png' ? 'Explosionen als PNG' : st.c.sheet === 'fx' && k === 'named' ? 'Explosionen als PNG mit Namen' : KIND[k][0]) }), el('span', { textContent: t(KIND[k][1]) })), el('button', { textContent: t('Speichern'), ariaLabel: t(KIND[k][0]) + ': ' + t('Speichern'), onclick: () => saveOne(k) }))));
   const c64 = st.c.mode !== 'color' && (FW <= 24 || F.isC64(st.c)); $('c64info').hidden = !c64; if (!c64) return; const s = F.sprites(st.c, st.edits, $('dedupe').checked), mul = s.back ? 2 : 1, kb = s.count * mul / 16;
-  $('spritecount').textContent = `${s.count * mul} ${t('Sprites')}, ${kb.toLocaleString(window.I18N.lang, { maximumFractionDigits: 1 })} KB. ` + (kb > 16 ? t('Das ist mehr als eine VIC-Bank (16 KB). Weniger Phasen oder zusammengefasste Bilder helfen.') : '') + (!F.isC64(st.c) ? ' ' + t('Die 16x16-Figur steht unten mittig im 24x21-Sprite.') : '');
+  $('spritecount').textContent = `${s.count * mul} ${t('Sprites')}, ${kb.toLocaleString(window.I18N.lang, { maximumFractionDigits: 1 })} KB. ` + (kb > 16 ? t('Das ist mehr als eine VIC-Bank (16 KB). Weniger Phasen oder zusammengefasste Bilder helfen.') : '') + (!F.isC64(st.c) ? ' ' + t('Die Figur steht unten mittig im 24x21-Sprite.') : '');
 }
 $('more').onclick = () => { exportUI(); $('exp').showModal(); }; $('dedupe').onchange = exportUI;
 $('zip').onclick = guard(async () => { const l = []; for (const k of kinds()) l.push(await make[k]()); await saveFile(base() + '.zip', F.zip(l), 'application/zip'); });
@@ -259,7 +259,7 @@ addEventListener('keydown', e => {
 function refresh() {
   const c = st.c; seg($('modes'), UIMODES, c.mode + (F.depthOf(c) > 16 ? F.depthOf(c) : ''), setMode);   const fx = c.sheet === 'fx'; document.body.classList.toggle('fx', fx); seg($('sheets'), { figur: 'Figuren', fx: 'Explosionen' }, c.sheet, k => change(() => { st.c.sheet = k; view.open = null; $('stage').scrollTop = 0; $('left').scrollTop = 0; })); seg($('looks'), { comic: 'Comic', real: 'Real', manga: 'Manga' }, c.look, setLook); $('fight').checked = c.fight;
   $('fxcolor').replaceChildren(...Object.keys(F.FXCOLORS).map(k => el('option', { value: k, textContent: t(F.FXCOLORS[k]) }))); $('fxcolor').value = c.fxcolor;
-  $('res').hidden = F.isC64(c); seg($('res'), { 16: '16', 32: '32', 48: '48', 64: '64' }, c.res, k => change(() => { c.res = +k; }));
+  $('res').hidden = F.isC64(c); seg($('res'), { 8: '8', 16: '16', 32: '32', 48: '48', 64: '64' }, c.res, k => change(() => { c.res = +k; }));
   $('spr').hidden = !F.isC64(c); seg($('spr'), { 1: '1 Sprite', 2: '2 Sprites', 4: 'bis 4 Sprites' }, c.spr, k => change(() => { c.spr = +k; })); $('mcdlab').hidden = !(c.mode === 'multi' && F.bigC64(c)); $('mcdither').checked = c.mcDither;
   seg($('phases'), { 2: 2, 3: '3 (1-2-3-2)', 4: 4, 8: 8 }, c.phases, k => change(() => { c.phases = +k; })); seg($('bgs'), BGS, view.bg, k => { view.bg = k; refresh(); });
   groupList(); playText(); $('seed').value = st.seed; $('group').value = st.group; $('name').value = st.name; $('extras').checked = c.extras; $('aim').checked = !!c.aim; $('objects').checked = c.objects; $('speed').value = view.speed; $('undo').disabled = !hist.length; $('redo').disabled = !fut.length;

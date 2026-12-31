@@ -124,7 +124,7 @@
       <li><b>C64 Multicolor</b>: drei Farben, jeder Bildpunkt ist zwei Pixel breit, Größen wie bei Hires</li>
     </ul>
     <h3>Größe</h3>
-    <p>1-Bit, 1-Bit Dithering und 16, 32 oder 64 Farben gibt es in 16x16, 32x32, 48x48 und 64x64 Pixel. Große Figuren haben mehr Details und eine feinere Schattierung. In den C64-Modi wählst du, aus wie vielen Sprites die Figur besteht:</p>
+    <p>1-Bit, 1-Bit Dithering und 16, 32 oder 64 Farben gibt es in 8x8, 16x16, 32x32, 48x48 und 64x64 Pixel. Große Figuren haben mehr Details und eine feinere Schattierung. In den C64-Modi wählst du, aus wie vielen Sprites die Figur besteht:</p>
     <ul>
       <li><b>1 Sprite</b>: 24x21</li>
       <li><b>2 Sprites</b>: aufrecht 24x42, beim Kriechen, Liegen und bei Vierbeinern 48x21. Was zu breit ist, etwa ein Gewehr oder ein Tritt, wird etwas zusammengeschoben. Explosionen bleiben bei einem Sprite.</li>
@@ -141,6 +141,8 @@
     <p><kbd>B</kbd> Stift, <kbd>E</kbd> Radierer, <kbd>G</kbd> Füllen, <kbd>I</kbd> Pipette, <kbd>←</kbd> <kbd>→</kbd> Frame, <kbd>↑</kbd> <kbd>↓</kbd> Bewegung, <kbd>Leertaste</kbd> Pause, <kbd>Cmd/Strg</kbd> + <kbd>Z</kbd> Rückgängig, <kbd>S</kbd> Projekt sichern, <kbd>O</kbd> Öffnen</p>
     <h3>C64-Daten</h3>
     <p>Unter „Exportieren“ gibt es für 1-Bit (16x16) und C64 die Sprites als BIN (64 Byte je Sprite) und als ACME-Quelltext, deutsch und englisch kommentiert. Der Quelltext läuft direkt: Er zeigt alle Bewegungen, Joystick in Port 2 wechselt sie, Feuer hält an. Mit <code>DEMO = 0</code> bleiben nur Farben, Tabellen und Sprites für dein eigenes Programm. Byte 64 enthält die Spritefarbe, bei Multicolor ist zusätzlich Bit 7 gesetzt.</p>
+    <h3>Endgegner</h3>
+    <p>Zwölf große Boss-Monster füllen das ganze Bild, vom Kampfkoloss bis zum Mutterschiff. Es gibt sie in 8x8, 16x16, 32x32, 48x48 und 64x64 und für den C64 aus bis zu 4 Sprites (48x42). Du findest sie bei den Vorlagen unter „Endgegner“ und beim Würfeln in der gleichnamigen Gruppe. In 8x8 wird der schwarze Rand weggelassen, damit die Figur erkennbar bleibt.</p>
     <h3>Zielen</h3>
     <p>„Zielen in alle Richtungen“ ergänzt 16 Reihen: im Stehen und im Laufen schräg nach oben, gerade nach oben, schräg nach unten und gerade nach unten, jeweils für beide Blickrichtungen.</p>
     <h3>Zwei PNG-Dateien</h3>
@@ -168,7 +170,7 @@
       <li><b>C64 multicolor</b>: three colors, every dot is two pixels wide, same sizes as hires</li>
     </ul>
     <h3>Size</h3>
-    <p>1-bit, 1-bit dithering and 16, 32 or 64 colors come in 16x16, 32x32, 48x48 and 64x64 pixels. Large characters have more detail and finer shading. In the C64 modes you choose how many sprites make up the character:</p>
+    <p>1-bit, 1-bit dithering and 16, 32 or 64 colors come in 8x8, 16x16, 32x32, 48x48 and 64x64 pixels. Large characters have more detail and finer shading. In the C64 modes you choose how many sprites make up the character:</p>
     <ul>
       <li><b>1 sprite</b>: 24x21</li>
       <li><b>2 sprites</b>: 24x42 when upright, 48x21 when crawling, lying or walking on four legs. Anything too wide, such as a rifle or a kick, is narrowed a little. Explosions stay at one sprite.</li>
@@ -185,6 +187,8 @@
     <p><kbd>B</kbd> pen, <kbd>E</kbd> eraser, <kbd>G</kbd> fill, <kbd>I</kbd> picker, <kbd>←</kbd> <kbd>→</kbd> frame, <kbd>↑</kbd> <kbd>↓</kbd> animation, <kbd>Space</kbd> pause, <kbd>Cmd/Ctrl</kbd> + <kbd>Z</kbd> undo, <kbd>S</kbd> save project, <kbd>O</kbd> open</p>
     <h3>C64 data</h3>
     <p>“Export” offers the sprites for 1-bit (16x16) and C64 modes as BIN (64 bytes per sprite) and as ACME source, commented in German and English. The source runs as it is: it shows every animation, a joystick in port 2 switches them, fire pauses. With <code>DEMO = 0</code> only colors, tables and sprites remain for your own program. Byte 64 holds the sprite color, multicolor also sets bit 7.</p>
+    <h3>Bosses</h3>
+    <p>Twelve large boss monsters fill the whole frame, from the war colossus to the mothership. They come in 8x8, 16x16, 32x32, 48x48 and 64x64 and, for the C64, from up to 4 sprites (48x42). Find them under “Bosses” in the templates and in the random group of the same name. At 8x8 the black outline is dropped so the character stays readable.</p>
     <h3>Aiming</h3>
     <p>“Aim in all directions” adds 16 rows: diagonally up, straight up, diagonally down and straight down, both standing and running, each for both facing directions.</p>
     <h3>Two PNG files</h3>
@@ -202,6 +206,7 @@
 <script src="real.js"></script>
 <script src="wesen.js"></script>
 <script src="misch.js"></script>
+<script src="bosse.js"></script>
 <script src="fx.js"></script>
 <script src="app.js"></script>
 </body>

@@ -1,3 +1,9 @@
+**Neu in 1.3**
+
+- Zwölf Endgegner: Kampfkoloss, Riesenschädel, Leviathan, Spinnenkönigin, Lavakoloss, Panzerfestung, Mutterhirn, Seeschlange, Dämonenfürst, Augenkoloss, Riesenmantis und Mutterschiff, mit 24 Vorlagen, eigener Zufallsgruppe und allen Bewegungen
+- Neue Größe 8x8 für alle Figuren; Endgegner von 8x8 bis 64x64 und für den C64 aus 4 Sprites
+- Kräftigere Körper in den Stilen Real und Manga, vor allem in 16x16 und bei C64-Figuren aus einem Sprite
+
 **Neu in 1.2**
 
 - Zielen in alle Richtungen: schräg oben, oben, schräg unten und unten, im Stehen und im Laufen, für beide Blickrichtungen (16 neue Reihen)

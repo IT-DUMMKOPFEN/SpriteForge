@@ -165,7 +165,7 @@ const PHASEN = [2, 3, 4, 8], playOf = (base, n) => n === 3 && !BASE[base].vor ? 
 
 /* ---------- Auswahllisten ---------- */
 const OPT = {
-  kind: { mensch: 'Mensch', roboter: 'Roboter', goblin: 'Goblin / Ork', alien: 'Alien', monster: 'Monster', skelett: 'Skelett', tier: 'Tiermensch', affe: 'Affe', katze: 'Katze', hund: 'Hund', fuchs: 'Fuchs', baer: 'Bär', ratte: 'Ratte', hase: 'Hase', schwein: 'Schwein', krokodil: 'Krokodil', huhn: 'Huhn', vogel: 'Vogel', frosch: 'Frosch', schlange: 'Schlange', schildkroete: 'Schildkröte', krabbe: 'Krabbe', skorpion: 'Skorpion', dino: 'Dino', drache: 'Drache', geist: 'Geist', drohne: 'Drohne', ufo: 'Ufo', qualle: 'Weltraumqualle', dreibein: 'Dreibein', flausch: 'Flauschball', stielauge: 'Stielaugen-Schnecke', radbot: 'Rad-Roboter', kugelbot: 'Kugel-Roboter', laufbot: 'Lauf-Roboter', minibot: 'Mini-Roboter', schleim: 'Schleim', spinne: 'Spinne', flieger: 'Fledermaus', auge: 'Augenmonster', pilz: 'Pilzwesen', wurm: 'Wurm', krake: 'Krake', zerberus: 'Zerberus', mantikor: 'Mantikor', hydra: 'Hydra', golem: 'Golem', yeti: 'Yeti', baumgeist: 'Baumgeist', kaktus: 'Kaktusmonster', schatten: 'Schattenwesen', flammengeist: 'Flammengeist', mimik: 'Mimik (Truhe)', raubpflanze: 'Raubpflanze', kaefer: 'Riesenkäfer', tausendfuss: 'Tausendfüßler', schnecke: 'Riesenschnecke', fledermaus: 'Riesenfledermaus' },
+  kind: { mensch: 'Mensch', roboter: 'Roboter', goblin: 'Goblin / Ork', alien: 'Alien', monster: 'Monster', skelett: 'Skelett', tier: 'Tiermensch', affe: 'Affe', katze: 'Katze', hund: 'Hund', fuchs: 'Fuchs', baer: 'Bär', ratte: 'Ratte', hase: 'Hase', schwein: 'Schwein', krokodil: 'Krokodil', huhn: 'Huhn', vogel: 'Vogel', frosch: 'Frosch', schlange: 'Schlange', schildkroete: 'Schildkröte', krabbe: 'Krabbe', skorpion: 'Skorpion', dino: 'Dino', drache: 'Drache', geist: 'Geist', drohne: 'Drohne', ufo: 'Ufo', qualle: 'Weltraumqualle', dreibein: 'Dreibein', flausch: 'Flauschball', stielauge: 'Stielaugen-Schnecke', radbot: 'Rad-Roboter', kugelbot: 'Kugel-Roboter', laufbot: 'Lauf-Roboter', minibot: 'Mini-Roboter', schleim: 'Schleim', spinne: 'Spinne', flieger: 'Fledermaus', auge: 'Augenmonster', pilz: 'Pilzwesen', wurm: 'Wurm', krake: 'Krake', zerberus: 'Zerberus', mantikor: 'Mantikor', hydra: 'Hydra', golem: 'Golem', yeti: 'Yeti', baumgeist: 'Baumgeist', kaktus: 'Kaktusmonster', schatten: 'Schattenwesen', flammengeist: 'Flammengeist', mimik: 'Mimik (Truhe)', raubpflanze: 'Raubpflanze', kaefer: 'Riesenkäfer', tausendfuss: 'Tausendfüßler', schnecke: 'Riesenschnecke', fledermaus: 'Riesenfledermaus', titan: 'Kampfkoloss (Endgegner)', riesenschaedel: 'Riesenschädel (Endgegner)', leviathan: 'Leviathan (Endgegner)', spinnenkoenigin: 'Spinnenkönigin (Endgegner)', lavakoloss: 'Lavakoloss (Endgegner)', festung: 'Panzerfestung (Endgegner)', mutterhirn: 'Mutterhirn (Endgegner)', seeschlange: 'Seeschlange (Endgegner)', daemonenfuerst: 'Dämonenfürst (Endgegner)', augenkoloss: 'Augenkoloss (Endgegner)', riesenmantis: 'Riesenmantis (Endgegner)', mutterschiff: 'Mutterschiff (Endgegner)' },
   sex: { m: 'Mann', w: 'Frau' },
   size: { klein: 'Klein', mittel: 'Mittel', gross: 'Groß' },
   brust: { klein: 'Klein', normal: 'Normal', gross: 'Groß' },
@@ -215,7 +215,9 @@ const ANIMALS = ['katze', 'hund', 'fuchs', 'baer', 'ratte', 'hase', 'schwein', '
 const FANTASTIC = ['dino', 'drache', 'geist', 'drohne', 'ufo', 'qualle', 'dreibein', 'flausch', 'stielauge', 'radbot', 'kugelbot', 'laufbot'], BOTS = ['minibot', 'drohne', 'radbot', 'kugelbot', 'laufbot'];
 // Neue Monster: in jedem Stil aus wesen.js gezeichnet
 const NEU = ['zerberus', 'mantikor', 'hydra', 'golem', 'yeti', 'baumgeist', 'kaktus', 'schatten', 'flammengeist', 'mimik', 'raubpflanze', 'kaefer', 'tausendfuss', 'schnecke', 'fledermaus'];
-const CREATURES = [...ANIMALS, ...FANTASTIC, ...NEU, 'minibot', 'schleim', 'spinne', 'flieger', 'auge', 'pilz', 'wurm', 'krake'];
+// Endgegner aus bosse.js
+const BOSSE = ['titan', 'riesenschaedel', 'leviathan', 'spinnenkoenigin', 'lavakoloss', 'festung', 'mutterhirn', 'seeschlange', 'daemonenfuerst', 'augenkoloss', 'riesenmantis', 'mutterschiff'];
+const KLEINE = [...ANIMALS, ...FANTASTIC, ...NEU, 'minibot', 'schleim', 'spinne', 'flieger', 'auge', 'pilz', 'wurm', 'krake'], CREATURES = [...KLEINE, ...BOSSE]; NEU.push(...BOSSE);
 const isCreature = k => CREATURES.includes(k);
 const facesOf = k => FACES[k] || (ANIMALS.includes(k) || k === 'dino' || k === 'drache' ? FACES.viech : FACES.wesen);
 
@@ -1318,7 +1320,7 @@ function render(c, b) {
 /* ---------- Grosse Figuren: 32, 48, 64 Pixel ----------
  * Die gezeichnete Figur (Material + Teil je Bildpunkt) wird geglaettet vergroessert,
  * danach in der Zielgroesse neu beleuchtet und mit Augen, Straehnen, Falten usw. versehen. */
-const RES = [16, 32, 48, 64];
+const RES = [8, 16, 32, 48, 64];
 const resOf = c => isC64(c) || !RES.includes(c.res) ? 16 : c.res;
 const speck = (x, y) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return (h ^ h >>> 16) >>> 0; };
 const LUNG = [0, .3, .75, 1, .95, .65, .3, .05];
@@ -1423,18 +1425,19 @@ function finish(o, c) {
 const editClass = c => c.mode;
 // Kleine Tiere und Monster im Comic-Stil: Punkt fuer Punkt gesetzt, in 16 x 16 besser lesbar als verkleinert
 const byHand = c => c.look === 'comic' && isCreature(c.kind) && !NEU.includes(c.kind) && (isC64(c) && !bigC64(c) || !isC64(c) && resOf(c) === 16);
-const editKey = (c, rowId, f) => [(c.sheet !== 'fx' && !byHand(c) ? c.look + (c.look === 'comic' ? '2-' : '-') : '') + c.mode + (depthOf(c) > 16 ? depthOf(c) : '') + (resOf(c) > 16 ? '@' + resOf(c) : bigC64(c) ? '@' + c.spr + 's' : ''), c.phases, rowId, f].join('/');
+const editKey = (c, rowId, f) => [(c.sheet !== 'fx' && !byHand(c) ? c.look + (c.look === 'comic' ? '2-' : '-') : '') + c.mode + (depthOf(c) > 16 ? depthOf(c) : '') + (resOf(c) !== 16 ? '@' + resOf(c) : bigC64(c) ? '@' + c.spr + 's' : ''), c.phases, rowId, f].join('/');
 // Bild im Ausgabefeld (16 x 16 oder 24 x 21), Handarbeit liegt in Feldkoordinaten
 let REAL = null, FXD = null; // realer Stil und Explosionen haengen sich hier ein
 let memo = new Map(), memoKey = ''; // gezeichnete Frames der aktuellen Figur, damit Malen und Vorschau fluessig bleiben
 function plain(c, row, f) {
-  c = dress(c);
+  c = dress(c); if (resOf(c) === 8 && c.outline && !isC64(c)) c = { ...c, outline: false }; // in 8x8 waere der Rand halb so gross wie die Figur
   const k = JSON.stringify(c); if (k !== memoKey) { memoKey = k; memo = new Map(); } const id = row.id + f; if (memo.has(id)) return memo.get(id);
   setSize(c); const N = resOf(c), F = field(c), n = F.w * F.h, i8 = phasesOf(row.base, c.phases)[f], real = REAL && !byHand(c) && !row.fx && !BASE[row.base].obj; let px, mk, W = S, b = null;
   if (bigC64(c)) { const r = plainBig(c, row, i8, real); memo.set(id, r); return r; }
   if (row.fx) { W = isC64(c) ? 20 : N; ({ px, mk } = FXD(c, row.fx, i8, W)); }
   else if (real) { W = isC64(c) ? 20 : N; const o = REAL(c, row.base, i8, W); o.real = true; if (isC64(c) || c.mode !== 'color' && N === 16) { S = W; b = new Buf(); b.m.set(o.m); b.p.set(o.p); b.f.set(o.f); px = render(c, b); mk = new Int8Array(W * W); for (let i = 0; i < W * W; i++) mk[i] = b.m[i] ? 1 : 0; } else ({ px, mk } = finish(o, c)); }
   else if ((b = frameBuf(c, row, f)) && N > 16) { ({ px, mk } = renderHi(c, b, row, N, i8)); W = N; } else { px = render(c, b); mk = new Int8Array(S * S); for (let i = 0; i < S * S; i++) mk[i] = b.m[i] ? 1 : 0; }
+  if (W > N && !isC64(c)) { const q = new Int8Array(N * N).fill(isMono(c) ? 0 : -1), k = W / N, g = new Int8Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const z = {}; let on = 0; for (let a = 0; a < k; a++) for (let b_ = 0; b_ < k; b_++) { const j = (y * k + a) * W + x * k + b_; if (mk[j]) on++; const v = px[j]; if (v > (isMono(c) ? 0 : -1)) z[v] = (z[v] || 0) + 1; } if (on * 2 >= k * k) { g[y * N + x] = 1; const l = Object.keys(z).sort((a, b_) => z[b_] - z[a]); if (l.length) q[y * N + x] = +l[0]; } } px = q; mk = g; W = N; } // Wurfobjekte in 8x8
   if (row.dir === 'L') { px = mirrorPx(px); mk = mirrorPx(mk); }
   const out = new Int8Array(n).fill(isMono(c) ? 0 : -1), mask = new Uint8Array(n);
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const i = (y + F.oy) * F.w + x + F.ox; out[i] = px[y * W + x]; mask[i] = mk[y * W + x]; }
@@ -1450,7 +1453,7 @@ function layout(c, u) { // u: Umriss in Punkten -> Kasten und, wenn noetig, neue
   const [x0, y0, x1, y1] = u.b, w = x1 - x0 + 1, h = y1 - y0 + 1, ev = v => Math.max(0, Math.min(24, Math.floor(v / 2) * 2)), one = (a, z) => ev(a + 3) + 24 >= z + 4, cr = isCreature(c.kind), mid = u.n ? u.t / u.n + .5 : (x0 + x1 + 1) / 2;
   const line = f => Float64Array.from({ length: GN }, (_, i) => f(i + .5) * 64 / GN);
   // Zielbreite: die Figur darf das Sprite fuellen, Multicolor braucht etwas mehr Breite als Hires
-  const B0 = cr ? 1 : c.mode === 'multi' ? 1.18 : 1.05, wide = (f, dx = 0) => ({ xm: f === 1 ? null : line(x => mid + (x - mid) / f), a: mid - (mid - x0) * f, z: mid + (x1 + 1 - mid) * f - 1 });
+  const B0 = cr ? c.spr === 4 ? 1.1 : 1 : c.mode === 'multi' ? 1.18 : 1.05, wide = (f, dx = 0) => ({ xm: f === 1 ? null : line(x => mid + (x - mid) / f), a: mid - (mid - x0) * f, z: mid + (x1 + 1 - mid) * f - 1 });
   if (c.spr === 4) { const q = wide(Math.max(1, Math.min(B0, 46 / w, 23 / Math.max(1, mid - x0), 23 / Math.max(1, x1 + 1 - mid)))), n = one(Math.floor(q.a), Math.ceil(q.z)) ? 1 : 2, r = y0 >= 21 ? 1 : 2; return { x: n === 1 ? place(Math.floor(q.a), Math.ceil(q.z)) : 0, y: r === 1 ? 21 : 0, n, r, xm: q.xm }; }
   const sA = Math.min(1, 23 / w), sB = Math.min(1, 21 / (GN - y0));
   if (sB > sA && (cr || h <= 28)) { const sx = Math.min(B0, sB < 1 ? sB / .8 : B0, 46 / w, 22.5 / Math.max(1, mid - x0), 22.5 / Math.max(1, x1 + 1 - mid)); return { x: 0, y: 21, n: 2, r: 1, xm: sx !== 1 ? line(x => mid + (x - mid) / sx) : null, ym: sB < 1 ? line(y => GN - (GN - y) / sB) : null }; }
@@ -1538,7 +1541,7 @@ function sheet(c, edits, shade) {
 /* ---------- C64-Spritedaten: 64 Byte je Bild, 24 x 21 ---------- */
 // Byte 64: Bit 7 = Multicolor, Bits 0-3 = Farbe (wie SpritePad)
 function spriteBytes(c, px, col) {
-  const o = new Uint8Array(64), F = field(c), dx = isC64(c) ? 0 : 4, dy = isC64(c) ? 0 : 5, multi = c.mode === 'multi', on = v => v >= 0 && !(isMono(c) && v === 0);
+  const o = new Uint8Array(64), F = field(c), dx = isC64(c) ? 0 : 24 - F.w >> 1, dy = 21 - F.h, multi = c.mode === 'multi', on = v => v >= 0 && !(isMono(c) && v === 0);
   for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x += multi ? 2 : 1) { const v = px[y * F.w + x], X = x + dx, i = (y + dy) * 3 + (X >> 3); if (multi) { if (v >= 0) o[i] |= v + 1 << 6 - (X & 7); } else if (on(v)) o[i] |= 128 >> (X & 7); }
   o[63] = (multi ? 128 : 0) | col; return o;
 }
@@ -1770,11 +1773,11 @@ const RC = {
   cloth: ['#813338', '#c03a34', '#c46c2a', '#8e5029', '#edf171', '#56ac4d', '#2f5a34', '#75cec8', '#3a6ad8', '#2e2c9b', '#706deb', '#8e3c97', '#d86a98', '#eeeeee', '#b2b2b2', '#7b7b7b', '#4a4a4a'],
   monster: ['#56ac4d', '#6cc05c', '#a9ff9f', '#8e3c97', '#706deb', '#c03a34', '#c46c71', '#c46c2a', '#75cec8', '#edf171', '#8e5029', '#b2b2b2'], metal: ['#b2b2b2', '#9a9aa6', '#75cec8', '#706deb', '#c46c2a', '#edf171', '#56ac4d', '#c03a34'], weapon: ['#7b7b7b', '#a0a0a8', '#8e5029', '#4a4a4a']
 };
-const RANDOM_GROUPS = { alle: 'Alle', menschen: 'Menschen', tiere: 'Tiere', roboter: 'Roboter', aliens: 'Aliens', goblins: 'Goblins', monster: 'Monster', klein: 'Kleine Wesen', misch: 'Mischwesen' };
+const RANDOM_GROUPS = { alle: 'Alle', menschen: 'Menschen', tiere: 'Tiere', roboter: 'Roboter', aliens: 'Aliens', goblins: 'Goblins', monster: 'Monster', klein: 'Kleine Wesen', misch: 'Mischwesen', boss: 'Endgegner' };
 function randomize(cur, seed, locks, group) {
   const r = rng(seed), c = clone(cur), pick = a => a[Math.floor(r() * a.length)], K = o => Object.keys(o); locks = locks || {};
   const set = (k, v) => { if (!locks[k]) c[k] = v; }; // v wird immer gewuerfelt, damit Schloesser den Rest nicht verschieben
-  const kinds = { alle: ['mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'roboter', 'roboter', 'goblin', 'alien', 'monster', 'skelett', 'tier', 'affe', ...CREATURES], tiere: [...ANIMALS, 'affe'], menschen: ['mensch'], roboter: ['roboter', 'roboter', 'roboter', ...BOTS], aliens: ['alien', 'alien', 'alien', 'ufo', 'qualle', 'dreibein', 'flausch', 'stielauge', 'krake', 'raubpflanze', 'tausendfuss'], goblins: ['goblin'], monster: ['monster', 'monster', 'skelett', 'tier', 'auge', 'schleim', 'drache', 'dino', 'geist', ...NEU, ...NEU], misch: ['mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'roboter', 'goblin'], klein: ['goblin', 'tier', 'roboter', ...CREATURES] }[group || 'alle'];
+  const kinds = { alle: ['mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'roboter', 'roboter', 'goblin', 'alien', 'monster', 'skelett', 'tier', 'affe', ...KLEINE], tiere: [...ANIMALS, 'affe'], menschen: ['mensch'], roboter: ['roboter', 'roboter', 'roboter', ...BOTS], aliens: ['alien', 'alien', 'alien', 'ufo', 'qualle', 'dreibein', 'flausch', 'stielauge', 'krake', 'raubpflanze', 'tausendfuss'], goblins: ['goblin'], monster: ['monster', 'monster', 'skelett', 'tier', 'auge', 'schleim', 'drache', 'dino', 'geist', ...NEU, ...NEU], boss: BOSSE, misch: ['mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'roboter', 'goblin'], klein: ['goblin', 'tier', 'roboter', ...KLEINE] }[group || 'alle'];
   set('kind', pick(kinds)); const k = c.kind, hum = k === 'mensch', cr = isCreature(k);
   set('sex', pick(['m', 'w'])); set('size', group === 'klein' ? pick(['klein', 'klein', 'mittel']) : cr ? pick(['klein', 'mittel', 'mittel', 'gross']) : pick(['gross', 'gross', 'gross', 'gross', 'mittel', 'klein']));
   set('build', pick(['schlank', 'normal', 'normal', 'normal', 'muskel', 'maechtig'])); set('age', pick(['jung', 'erwachsen', 'erwachsen', 'erwachsen', 'alt']));
@@ -1801,6 +1804,6 @@ function randomize(cur, seed, locks, group) {
 }
 
 const hasBust = c => c.sex === 'w' && c.age !== 'jung' && c.size !== 'klein' && !isCreature(c.kind) && !['roboter', 'skelett'].includes(c.kind);
-const api = { FIXPAL, FIXGROUPS, fixedPal, setFixed: (l, g) => { Object.assign(FIXPAL, l); Object.assign(FIXGROUPS, g); memoKey = ''; }, hasBust, NEU, TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, PHASEN, playOf, resOf, field, isC64, bigC64, SPR, boxOf: (c, row, f) => plain(c, row, f).box || null, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, ROWS: ROWS.concat(FXROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
+const api = { FIXPAL, FIXGROUPS, fixedPal, setFixed: (l, g) => { Object.assign(FIXPAL, l); Object.assign(FIXGROUPS, g); memoKey = ''; }, hasBust, BOSSE, NEU, TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, PHASEN, playOf, resOf, field, isC64, bigC64, SPR, boxOf: (c, row, f) => plain(c, row, f).box || null, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, ROWS: ROWS.concat(FXROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Forge = api;
 })(typeof window !== 'undefined' ? window : globalThis);
