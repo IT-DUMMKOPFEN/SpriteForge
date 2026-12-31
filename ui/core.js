@@ -1271,7 +1271,7 @@ function mcSlots(c) { // Material -> 0 (MC1, dunkel), 1 (Spritefarbe), 2 (MC2, h
   return s;
 }
 function mcColors(c) {
-  if (c.plus && c.mode === 'multi' && c.sheet !== 'fx' && api.PLUS) return api.PLUS.palette(c);
+  if (istPlus(c) && c.sheet !== 'fx' && api.PLUS) return api.PLUS.palette(c);
   if (!c.mcAuto) return c.mc.slice(0, 3);
   if (c.sheet === 'fx') return { original: [2, 8, 7], feuer: [2, 8, 7], plasma: [6, 14, 3], gift: [11, 5, 13], magie: [4, 10, 1], eis: [14, 3, 1], rauch: [11, 12, 15] }[c.fxcolor] || [2, 8, 7];
   const s = mcSlots(c), used = [], pick = (m) => { const i = match(c.colors[COLOR_KEYS[m - 1]], c64, (q, j) => j !== 0 && !used.includes(j), m === M.SKIN); used.push(i); return i; };
@@ -1457,6 +1457,8 @@ function finish(o, c) {
 const editClass = c => c.mode;
 // Kleine Tiere und Monster im Comic-Stil: Punkt fuer Punkt gesetzt, in 16 x 16 besser lesbar als verkleinert
 const byHand = c => c.look === 'comic' && !c.schaden && isCreature(c.kind) && !NEU.includes(c.kind) && (isC64(c) && !bigC64(c) || !isC64(c) && resOf(c) === 16);
+// Multicolor+ und alle Gesichter in Multicolor kommen aus plus.js
+const istPlus = c => c.mode === 'multi' && (!!c.plus || c.sheet === 'gesicht');
 const editKey = (c, rowId, f) => [(c.sheet !== 'fx' && (!byHand(c) || c.sheet === 'gesicht') ? c.look + (c.look === 'comic' ? '2-' : '-') : '') + c.mode + (c.plus && c.mode === 'multi' ? '+' : '') + (depthOf(c) > 16 ? depthOf(c) : '') + (resOf(c) !== 16 ? '@' + resOf(c) : bigC64(c) ? '@' + c.spr + 's' : ''), c.phases, rowId, f].join('/');
 // Bild im Ausgabefeld (16 x 16 oder 24 x 21), Handarbeit liegt in Feldkoordinaten
 let REAL = null, FXD = null; // realer Stil und Explosionen haengen sich hier ein
@@ -1469,7 +1471,7 @@ function plain(c, row, f) {
     const q = plain(c, { ...row, id: row.base + 'R', dir: 'R' }, f), { w, h } = q.F, out = q.out.slice(), mask = q.mask.slice(); for (const z of [out, mask]) for (let y = 0; y < h; y++) z.subarray(y * w, y * w + w).reverse(); const r = { out, mask, F: q.F }; if (q.box) r.box = { ...q.box, x: w - q.box.x - q.box.n * 24 }; memo.set(id, r); return r;
   }
   setSize(c); const N = resOf(c), F = field(c), n = F.w * F.h, i8 = phasesOf(row.base, c.phases)[f], real = REAL && (!byHand(c) || row.gs) && !row.fx && !BASE[row.base].obj; let px, mk, W = S, b = null;
-  if (c.plus && c.mode === 'multi' && !bigC64(c) && !row.fx && !BASE[row.base].obj) { const r = plusBild(c, row, i8, null); memo.set(id, r); return r; }
+  if (istPlus(c) && !bigC64(c) && !row.fx && !BASE[row.base].obj) { const r = plusBild(c, row, i8, null); memo.set(id, r); return r; }
   if (bigC64(c)) { const r = plainBig(c, row, i8, real); memo.set(id, r); return r; }
   if (row.fx) { W = isC64(c) ? 20 : N; ({ px, mk } = FXD(c, row.fx, i8, W)); }
   else if (real) { W = isC64(c) ? 20 : N; const o = REAL(c, row.base, i8, W); o.real = true; if (isC64(c) || c.mode !== 'color' && N === 16) { S = W; b = new Buf(); b.m.set(o.m); b.p.set(o.p); b.f.set(o.f); px = render(c, b); mk = new Int8Array(W * W); for (let i = 0; i < W * W; i++) mk[i] = b.m[i] ? 1 : 0; } else ({ px, mk } = finish(o, c)); }
@@ -1517,19 +1519,15 @@ function label(c, row, i8, real, map) { // Material, Teil und Licht je Punkt, 42
   if (real) { const o = REAL(c, row.base, i8, GN, map); o.real = true; return o; }
   setSize(c); const f = phasesOf(row.base, c.phases).indexOf(i8), o = enlarge(frameBuf(c, { ...row, dir: 'R' }, f), GN, 0); detail(o, { ...o, m: new Uint8Array(S * S), p: new Uint8Array(S * S) }, c, row); lightUp(o, c, row); return o;
 }
-// Multicolor+: Doppelpunkte aus plus.js ins Feld setzen, jedes Sprite behaelt eine der beiden Spritefarben
+// Multicolor+: Doppelpunkte aus plus.js ins Feld setzen, alle Sprites teilen sich dieselben drei Farben
 function plusBild(c, row, i8, box) {
   const Fd = field(c), big = bigC64(c), z = api.PLUS.zeichne(c, row.base, i8, box, big), n = Fd.w * Fd.h, out = new Int8Array(n).fill(-1), mask = new Uint8Array(n), b = box ? { x: box.x, y: box.y, n: box.n, r: box.r } : null;
   for (let y = 0; y < z.H; y++) for (let x = 0; x < z.W; x++) { const v = z.out[y * z.W + x], X = x * 2; if (v < 0 || b && (X < b.x || X >= b.x + b.n * 24 || y < b.y || y >= b.y + b.r * 21)) continue; const i = y * Fd.w + X; out[i] = out[i + 1] = v; mask[i] = mask[i + 1] = 1; }
-  eineFarbe(out, Fd, b); if (flipped(row, i8)) { if (b) b.x = Fd.w - b.x - b.n * 24; for (const q of [out, mask]) for (let y = 0; y < Fd.h; y++) q.subarray(y * Fd.w, y * Fd.w + Fd.w).reverse(); }
+  if (flipped(row, i8)) { if (b) b.x = Fd.w - b.x - b.n * 24; for (const q of [out, mask]) for (let y = 0; y < Fd.h; y++) q.subarray(y * Fd.w, y * Fd.w + Fd.w).reverse(); }
   const r = { out, mask, F: Fd }; if (b) r.box = b; return r;
 }
-const BLOCK1 = { x: 0, y: 0, n: 1, r: 1 };
-function eineFarbe(out, Fd, box) { // obere Sprites zeigen Farbe 1, untere Farbe 3
-  const b = box || BLOCK1, wahl = []; for (let k = 0; k < b.n * b.r; k++) { const x0 = b.x + k % b.n * 24, y0 = b.y + (k / b.n | 0) * 21; const s = b.r === 2 ? k >= b.n ? 3 : 1 : 1; wahl.push(s); for (let y = y0; y < y0 + 21; y++) for (let x = x0; x < x0 + 24; x++) { const i = y * Fd.w + x; if (out[i] === 1 || out[i] === 3) out[i] = s; } } return wahl;
-}
 function plainBig(c, row, i8, real) {
-  if (c.plus && c.mode === 'multi' && !row.fx && !BASE[row.base].obj) return plusBild(c, row, i8, boxesOf(c, row, real)[i8]);
+  if (istPlus(c) && !row.fx && !BASE[row.base].obj) return plusBild(c, row, i8, boxesOf(c, row, real)[i8]);
   const F = field(c), n = F.w * F.h, box = boxesOf(c, row, real)[i8], out = new Int8Array(n).fill(-1), mask = new Uint8Array(n); let px, mk, W = GN, dx = F.ox, dy = 0;
   if (row.fx) { if (c.spr === 2) { W = 20; dx = 14; dy = 22; } ({ px, mk } = FXD(c, row.fx, i8, W)); if (c.mode === 'multi' && c.spr === 4) { const q = px.slice(), g = mk.slice(); for (let y = 0; y < W; y++) for (let x = -1; x < W; x += 2) { const i = y * W, v = x < 0 ? q[i] : q[i + x]; for (const X of [x, x + 1]) if (X >= 0 && X < W) { px[i + X] = v; mk[i + X] = x < 0 ? g[i] : g[i + x]; } } } }
   else { const o = label(c, row, i8, real, box.xm || box.ym || box.e ? box : null); if (c.mode === 'multi') px = multiBig(o, c); else { px = finish(o, { ...c, mode: c.mode === 'hires' ? 'bit' : 'dither' }).px.map(v => v ? 0 : -1); } mk = o.m; }
@@ -1567,7 +1565,7 @@ function raw(c, row, f, edits) {
   const q0 = plain(c, row, f), F = q0.F, n = F.w * F.h, out = q0.out.slice(), mask = q0.mask.slice();
   const e = edits && edits[editKey(c, row.id, f)], on = isMono(c) ? 1 : 0;
   const B = q0.box, free = i => !B || i % F.w >= B.x && i % F.w < B.x + B.n * 24 && (i / F.w | 0) >= B.y && (i / F.w | 0) < B.y + B.r * 21; // ausserhalb der Sprites laesst sich nichts malen
-  if (e) { const q = outColors(c).length; for (const i in e) if (+i < n && free(+i)) { out[i] = Math.min(e[i], q - 1); mask[i] = out[i] === on ? 1 : 0; } if (c.plus && c.mode === 'multi') eineFarbe(out, F, B); }
+  if (e) { const q = outColors(c).length; for (const i in e) if (+i < n && free(+i)) { out[i] = e[i] === 3 && c.mode === 'multi' ? 1 : Math.min(e[i], q - 1); mask[i] = out[i] === on ? 1 : 0; } }
   return { out, mask, F };
 }
 function frame(c, row, f, edits) { const { out } = raw(c, row, f, edits); if (isMono(c) && c.shadow) for (let i = 0; i < out.length; i++) if (!out[i]) out[i] = -1; return out; }
@@ -1592,7 +1590,7 @@ function sheet(c, edits, shade) {
 // Byte 64: Bit 7 = Multicolor, Bits 0-3 = Farbe (wie SpritePad)
 function spriteBytes(c, px, col) {
   const o = new Uint8Array(64), F = field(c), dx = isC64(c) ? 0 : 24 - F.w >> 1, dy = 21 - F.h, multi = c.mode === 'multi', on = v => v >= 0 && !(isMono(c) && v === 0);
-  for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x += multi ? 2 : 1) { const v = px[y * F.w + x], X = x + dx, i = (y + dy) * 3 + (X >> 3); if (multi) { if (v >= 0) o[i] |= (v === 3 ? 1 : v) + 1 << 6 - (X & 7); } else if (on(v)) o[i] |= 128 >> (X & 7); }
+  for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x += multi ? 2 : 1) { const v = px[y * F.w + x], X = x + dx, i = (y + dy) * 3 + (X >> 3); if (multi) { if (v >= 0) o[i] |= v + 1 << 6 - (X & 7); } else if (on(v)) o[i] |= 128 >> (X & 7); }
   o[63] = (multi ? 128 : 0) | col; return o;
 }
 // Ein Bild besteht aus 1, 2 oder 4 Sprites. table[..].parts[k][f] = Spritenummer von Teil k in Phase f, gelesen von links nach rechts, dann von oben nach unten
@@ -1601,21 +1599,20 @@ function cut(px, F, b, k) { // ein 24 x 21 grosses Stueck aus dem Feld
   const o = new Int8Array(504).fill(-1), x0 = b.x + k % b.n * 24, y0 = b.y + (k / b.n | 0) * 21; for (let y = 0; y < 21; y++) for (let x = 0; x < 24; x++) if (x0 + x < F.w && y0 + y < F.h) o[y * 24 + x] = px[(y0 + y) * F.w + x0 + x]; return o;
 }
 function sprites(c, edits, dedupe) {
-  const zwei = c.plus && c.mode === 'multi' && bigC64(c) && c.sheet !== 'fx' ? mcColors(c)[3] : 0;
   const main = c.mode === 'multi' ? mcColors(c)[1] : isC64(c) ? c.hiresColor : 1, sc = isC64(c) ? c.shadowColor : 0, front = [], back = [], use = [], seen = new Map(), sh = hasShadow(c), big = bigC64(c), F = field(c), one = { ...c, spr: 1 }; let total = 0;
   const table = rowsFor(c).map(r => {
     const boxes = [], parts = [];
     for (let f = 0; f < c.phases; f++) {
       const p = frame(c, r, f, edits), q = sh ? shadow(c, r, f, edits) : null, b = big ? plain(c, r, f).box : { x: 0, y: 0, n: 1, r: 1 }; boxes.push(b);
       for (let k = 0; k < b.n * b.r; k++) {
-        total++; const get = z => big ? cut(z, F, b, k) : z, a = spriteBytes(one, get(p), zwei && b.r === 2 && k >= b.n ? zwei : main), z = sh ? spriteBytes({ ...one, mode: isC64(c) ? 'hires' : 'bit' }, isC64(c) ? get(q) : q.map(v => v + 1), sc) : null, key = a.join() + (z ? z.join() : ''), l = parts[k] || (parts[k] = []);
+        total++; const get = z => big ? cut(z, F, b, k) : z, a = spriteBytes(one, get(p), main), z = sh ? spriteBytes({ ...one, mode: isC64(c) ? 'hires' : 'bit' }, isC64(c) ? get(q) : q.map(v => v + 1), sc) : null, key = a.join() + (z ? z.join() : ''), l = parts[k] || (parts[k] = []);
         if (dedupe && seen.has(key)) { l.push(seen.get(key)); use[seen.get(key)].more++; continue; } const n = front.length; seen.set(key, n); front.push(a); if (z) back.push(z); use.push({ row: r, f, k, b, more: 0 }); l.push(n);
       }
     }
     return { row: r, idx: parts[0], parts, boxes };
   });
   const join = l => { const o = new Uint8Array(l.length * 64); l.forEach((q, i) => o.set(q, i * 64)); return o; };
-  return { count: front.length, total, table, use, front: join(front), back: sh ? join(back) : null, color: main, shadow: sc, color2: zwei };
+  return { count: front.length, total, table, use, front: join(front), back: sh ? join(back) : null, color: main, shadow: sc };
 }
 const teil = u => TEILE[u.b.n * u.b.r === 1 ? 1 : u.b.n + 'x' + u.b.r][u.k];
 const ascii = t => t.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
@@ -1633,7 +1630,7 @@ function asm(c, edits, opt) {
   L.push('', '!ifndef DEMO { DEMO = 1 }'.padEnd(32) + '; 1 = Vorschau / preview, 0 = nur Daten / data only');
   head('Konstanten', 'Constants');
   const K = (name, v, de, e) => L.push(`${n}_${name} = ${v}`.padEnd(32) + `; ${de} / ${e}`);
-  K('phases', ph, 'Bilder je Bewegung', 'frames per movement'); K('moves', N, 'Anzahl der Bewegungen', 'number of movements'); K('count', sp.count, 'Anzahl der Sprites', 'number of sprites'); K('parts', maxT, 'hoechstens so viele Sprites je Bild', 'maximum sprites per frame'); K('multicolor', mc ? 1 : 0, '1 = Multicolor, Register $d01c', '1 = multicolour, register $d01c'); K('color', sp.color, `Spritefarbe $d027-$d02e: ${C64_NAMES[sp.color]}`, `sprite colour: ${EN_FARBE[sp.color]}`); if (sp.color2) K('color2', sp.color2, `Spritefarbe der unteren Sprites: ${C64_NAMES[sp.color2]}`, `colour of the lower sprites: ${EN_FARBE[sp.color2]}`);
+  K('phases', ph, 'Bilder je Bewegung', 'frames per movement'); K('moves', N, 'Anzahl der Bewegungen', 'number of movements'); K('count', sp.count, 'Anzahl der Sprites', 'number of sprites'); K('parts', maxT, 'hoechstens so viele Sprites je Bild', 'maximum sprites per frame'); K('multicolor', mc ? 1 : 0, '1 = Multicolor, Register $d01c', '1 = multicolour, register $d01c'); K('color', sp.color, `Spritefarbe $d027-$d02e: ${C64_NAMES[sp.color]}`, `sprite colour: ${EN_FARBE[sp.color]}`); 
   if (mc) { K('mc1', mc[0], `gemeinsame Farbe 1, $d025: ${C64_NAMES[mc[0]]}`, `shared colour 1: ${EN_FARBE[mc[0]]}`); K('mc2', mc[2], `gemeinsame Farbe 2, $d026: ${C64_NAMES[mc[2]]}`, `shared colour 2: ${EN_FARBE[mc[2]]}`); } if (sh) K('shadow_color', sp.shadow, `Farbe des Schattens: ${C64_NAMES[sp.shadow]}`, `shadow colour: ${EN_FARBE[sp.shadow]}`);
   const oS = big ? 3 * ph : 0; // Tabellen vor den Spritenummern
   L.push('', '!if DEMO {'); head('Vorschau', 'Preview');
@@ -1663,7 +1660,7 @@ function asm(c, edits, opt) {
   op('lsr demo_tmp', 'Nummer * 64 = (Nummer * 256) / 4', 'number * 64 = (number * 256) / 4'); op('ror demo_src+1'); op('ror demo_src'); op('lsr demo_tmp'); op('ror demo_src+1'); op('ror demo_src'); op('clc'); op('lda demo_src'); op(`adc #<${n}_sprites`); op('sta demo_src'); op('lda demo_src+1'); op(`adc #>${n}_sprites`); op('sta demo_src+1');
   op('lda demo_offs,x', 'Ziel: Teil * 64 im unsichtbaren Puffer', 'target: part * 64 in the hidden buffer'); op('sta demo_dst'); op('lda demo_buf'); op('eor #1'); op('asl', 'Puffer sind 512 Byte gross', 'buffers are 512 bytes each'); op('clc'); op('adc #>demo_bufs'); op('sta demo_dst+1'); op('jsr demo_copy');
   if (sh) { op('clc', 'gleicher Sprite aus den Schattendaten, 256 Byte weiter hinten', 'same sprite from the shadow data, 256 bytes further'); op('lda demo_src'); op(`adc #<(${n}_shadow - ${n}_sprites)`); op('sta demo_src'); op('lda demo_src+1'); op(`adc #>(${n}_shadow - ${n}_sprites)`); op('sta demo_src+1'); op('inc demo_dst+1'); op('jsr demo_copy'); }
-  if (sp.color2) { op('ldy #63'); op('lda (demo_src),y', 'Byte 64 enthaelt die Farbe dieses Sprites', 'byte 64 holds the colour of this sprite'); op('and #$0f'); op('ldx demo_part'); op('sta $d027,x', 'oben und unten verschieden', 'top and bottom differ'); } op('ldx demo_part'); op('inx'); op('cpx demo_num'); op('bcc demo_each'); op('rts'); lab('demo_copy'); op('ldy #63'); lab('demo_byte'); op('lda (demo_src),y'); op('sta (demo_dst),y'); op('dey'); op('bpl demo_byte'); op('rts');
+  op('ldx demo_part'); op('inx'); op('cpx demo_num'); op('bcc demo_each'); op('rts'); lab('demo_copy'); op('ldy #63'); lab('demo_byte'); op('lda (demo_src),y'); op('sta (demo_dst),y'); op('dey'); op('bpl demo_byte'); op('rts');
   L.push('', '; ----- Puffer umschalten und Sprites setzen / swap buffers and place the sprites -----'); lab('demo_show'); op('lda demo_buf'); op('eor #1'); op('sta demo_buf'); op('asl'); op('asl'); op('asl', '8 Zeiger je Puffer', '8 pointers per buffer'); op('clc'); op('adc #demo_bufs/64'); op('ldx #0'); lab('demo_ptrs'); op('sta $07f8,x', 'Spritezeiger', 'sprite pointers'); op('clc'); op('adc #1'); op('inx'); op('cpx #8'); op('bcc demo_ptrs');
   op('lda demo_lay'); op('asl'); op('asl'); op('tax', 'Anordnung * 4', 'layout * 4'); op('ldy #0'); lab('demo_place'); op('lda demo_x'); op('clc'); op('adc demo_ox,x', 'Versatz dieses Teils', 'offset of this part'); op('clc'); op('adc #demo_posx'); op('sta $d000,y'); if (sh) op('sta $d008,y', 'Schatten an gleicher Stelle', 'shadow at the same place'); op('lda demo_y'); op('clc'); op('adc demo_oy,x'); op('clc'); op('adc #demo_posy'); op('sta $d001,y'); if (sh) op('sta $d009,y'); op('inx'); op('iny'); op('iny'); op('cpy #8'); op('bcc demo_place'); op('ldx demo_lay'); op('lda demo_on,x'); op('sta $d015', 'nur benutzte Sprites einschalten', 'enable only the sprites in use'); op('rts');
   L.push('', '; ----- Kleine Tabellen / small tables -----'); say(['Anordnung: 0 = ein Sprite, 1 = zwei uebereinander, 2 = zwei nebeneinander, 3 = vier im Quadrat'], ['Layout: 0 = one sprite, 1 = two stacked, 2 = two side by side, 3 = four in a square']);

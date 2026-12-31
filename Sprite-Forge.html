@@ -269,7 +269,7 @@ body.fx .fold,body.fx .sec:not(#s_farben){display:none}
       <li><b>32 Farben</b> und <b>64 Farben</b>: feinere Schattierung mit bis zu 7 oder 13 Tönen je Teil. Paletten: passend zur Figur, Amiga (64 als Extra Halfbrite), NES (nur bei 64) oder eigene</li>
       <li><b>C64 Hires</b> und <b>C64 Hires Dithering</b>: eine Farbe, Figur 20x20 in einem Sprite oder 42 Pixel hoch aus mehreren</li>
       <li><b>C64 Multicolor</b>: drei Farben, jeder Bildpunkt ist zwei Pixel breit, Größen wie bei Hires</li>
-      <li><b>C64 Multicolor+</b>: wie von Hand gesetzt, mit dunklen Trennlinien und klaren Gesichtern. Aus 2 oder 4 Sprites haben die oberen und die unteren Sprites je eine eigene Spritefarbe, dazu die zwei gemeinsamen Farben. Den dunklen Umriss schaltest du unter „Farben“ ein und aus, ebenso Dithering für gerasterte Schatten und Lichter.</li>
+      <li><b>C64 Multicolor+</b>: wie von Hand gesetzt, mit dunklen Trennlinien und klaren Gesichtern. Alle Sprites einer Figur teilen sich dieselben drei Farben. „Multicolor mit Dithering“ oben neben den Phasen rastert Schatten und Lichter, den dunklen Umriss schaltest du unter „Farben“ ein und aus.</li>
     </ul>
     <h3>Größe</h3>
     <p>1-Bit, 1-Bit Dithering und 16, 32 oder 64 Farben gibt es in 8x8, 16x16, 32x32, 48x48 und 64x64 Pixel. Große Figuren haben mehr Details und eine feinere Schattierung. In den C64-Modi wählst du, aus wie vielen Sprites die Figur besteht:</p>
@@ -329,7 +329,7 @@ body.fx .fold,body.fx .sec:not(#s_farben){display:none}
       <li><b>32 colors</b> and <b>64 colors</b>: finer shading with up to 7 or 13 tones per part. Palettes: match character, Amiga (64 as Extra Halfbrite), NES (64 only) or your own</li>
       <li><b>C64 hires</b> and <b>C64 hires dithering</b>: one color, 20x20 character in one sprite or 42 pixels tall from several</li>
       <li><b>C64 multicolor</b>: three colors, every dot is two pixels wide, same sizes as hires</li>
-      <li><b>C64 Multicolor+</b>: drawn like by hand, with dark dividing lines and clear faces. With 2 or 4 sprites the upper and the lower sprites each have their own sprite color, plus the two shared colors. Turn the dark outline on and off under “Colors”, and also dithering for patterned shadows and highlights.</li>
+      <li><b>C64 Multicolor+</b>: drawn like by hand, with dark dividing lines and clear faces. All sprites of a character share the same three colors. “Multicolor with dithering” at the top next to the phases patterns shadows and highlights, the dark outline is switched on and off under “Colors”.</li>
     </ul>
     <h3>Size</h3>
     <p>1-bit, 1-bit dithering and 16, 32 or 64 colors come in 8x8, 16x16, 32x32, 48x48 and 64x64 pixels. Large characters have more detail and finer shading. In the C64 modes you choose how many sprites make up the character:</p>
@@ -678,14 +678,9 @@ festhalten=lock
 ändern=change
 Farbe der Figur, Hintergrund durchsichtig:=Character color, transparent background:
 MC1 (dunkel)=MC1 (dark)
-Spritefarbe oben=Upper sprite color
-Spritefarbe unten=Lower sprite color
-Sprite oben=Upper sprite
-Sprite unten=Lower sprite
 Dunkler Umriss=Dark outline
 C64 Multicolor+=C64 Multicolor+
 Gesichter=Faces
-Dithering (gerasterte Schatten und Lichter)=Dithering (patterned shadows and highlights)
 Gesichtsform=Face shape
 Automatisch=Automatic
 Oval=Oval
@@ -2684,7 +2679,7 @@ function mcSlots(c) { // Material -> 0 (MC1, dunkel), 1 (Spritefarbe), 2 (MC2, h
   return s;
 }
 function mcColors(c) {
-  if (c.plus && c.mode === 'multi' && c.sheet !== 'fx' && api.PLUS) return api.PLUS.palette(c);
+  if (istPlus(c) && c.sheet !== 'fx' && api.PLUS) return api.PLUS.palette(c);
   if (!c.mcAuto) return c.mc.slice(0, 3);
   if (c.sheet === 'fx') return { original: [2, 8, 7], feuer: [2, 8, 7], plasma: [6, 14, 3], gift: [11, 5, 13], magie: [4, 10, 1], eis: [14, 3, 1], rauch: [11, 12, 15] }[c.fxcolor] || [2, 8, 7];
   const s = mcSlots(c), used = [], pick = (m) => { const i = match(c.colors[COLOR_KEYS[m - 1]], c64, (q, j) => j !== 0 && !used.includes(j), m === M.SKIN); used.push(i); return i; };
@@ -2870,6 +2865,8 @@ function finish(o, c) {
 const editClass = c => c.mode;
 // Kleine Tiere und Monster im Comic-Stil: Punkt fuer Punkt gesetzt, in 16 x 16 besser lesbar als verkleinert
 const byHand = c => c.look === 'comic' && !c.schaden && isCreature(c.kind) && !NEU.includes(c.kind) && (isC64(c) && !bigC64(c) || !isC64(c) && resOf(c) === 16);
+// Multicolor+ und alle Gesichter in Multicolor kommen aus plus.js
+const istPlus = c => c.mode === 'multi' && (!!c.plus || c.sheet === 'gesicht');
 const editKey = (c, rowId, f) => [(c.sheet !== 'fx' && (!byHand(c) || c.sheet === 'gesicht') ? c.look + (c.look === 'comic' ? '2-' : '-') : '') + c.mode + (c.plus && c.mode === 'multi' ? '+' : '') + (depthOf(c) > 16 ? depthOf(c) : '') + (resOf(c) !== 16 ? '@' + resOf(c) : bigC64(c) ? '@' + c.spr + 's' : ''), c.phases, rowId, f].join('/');
 // Bild im Ausgabefeld (16 x 16 oder 24 x 21), Handarbeit liegt in Feldkoordinaten
 let REAL = null, FXD = null; // realer Stil und Explosionen haengen sich hier ein
@@ -2882,7 +2879,7 @@ function plain(c, row, f) {
     const q = plain(c, { ...row, id: row.base + 'R', dir: 'R' }, f), { w, h } = q.F, out = q.out.slice(), mask = q.mask.slice(); for (const z of [out, mask]) for (let y = 0; y < h; y++) z.subarray(y * w, y * w + w).reverse(); const r = { out, mask, F: q.F }; if (q.box) r.box = { ...q.box, x: w - q.box.x - q.box.n * 24 }; memo.set(id, r); return r;
   }
   setSize(c); const N = resOf(c), F = field(c), n = F.w * F.h, i8 = phasesOf(row.base, c.phases)[f], real = REAL && (!byHand(c) || row.gs) && !row.fx && !BASE[row.base].obj; let px, mk, W = S, b = null;
-  if (c.plus && c.mode === 'multi' && !bigC64(c) && !row.fx && !BASE[row.base].obj) { const r = plusBild(c, row, i8, null); memo.set(id, r); return r; }
+  if (istPlus(c) && !bigC64(c) && !row.fx && !BASE[row.base].obj) { const r = plusBild(c, row, i8, null); memo.set(id, r); return r; }
   if (bigC64(c)) { const r = plainBig(c, row, i8, real); memo.set(id, r); return r; }
   if (row.fx) { W = isC64(c) ? 20 : N; ({ px, mk } = FXD(c, row.fx, i8, W)); }
   else if (real) { W = isC64(c) ? 20 : N; const o = REAL(c, row.base, i8, W); o.real = true; if (isC64(c) || c.mode !== 'color' && N === 16) { S = W; b = new Buf(); b.m.set(o.m); b.p.set(o.p); b.f.set(o.f); px = render(c, b); mk = new Int8Array(W * W); for (let i = 0; i < W * W; i++) mk[i] = b.m[i] ? 1 : 0; } else ({ px, mk } = finish(o, c)); }
@@ -2930,19 +2927,15 @@ function label(c, row, i8, real, map) { // Material, Teil und Licht je Punkt, 42
   if (real) { const o = REAL(c, row.base, i8, GN, map); o.real = true; return o; }
   setSize(c); const f = phasesOf(row.base, c.phases).indexOf(i8), o = enlarge(frameBuf(c, { ...row, dir: 'R' }, f), GN, 0); detail(o, { ...o, m: new Uint8Array(S * S), p: new Uint8Array(S * S) }, c, row); lightUp(o, c, row); return o;
 }
-// Multicolor+: Doppelpunkte aus plus.js ins Feld setzen, jedes Sprite behaelt eine der beiden Spritefarben
+// Multicolor+: Doppelpunkte aus plus.js ins Feld setzen, alle Sprites teilen sich dieselben drei Farben
 function plusBild(c, row, i8, box) {
   const Fd = field(c), big = bigC64(c), z = api.PLUS.zeichne(c, row.base, i8, box, big), n = Fd.w * Fd.h, out = new Int8Array(n).fill(-1), mask = new Uint8Array(n), b = box ? { x: box.x, y: box.y, n: box.n, r: box.r } : null;
   for (let y = 0; y < z.H; y++) for (let x = 0; x < z.W; x++) { const v = z.out[y * z.W + x], X = x * 2; if (v < 0 || b && (X < b.x || X >= b.x + b.n * 24 || y < b.y || y >= b.y + b.r * 21)) continue; const i = y * Fd.w + X; out[i] = out[i + 1] = v; mask[i] = mask[i + 1] = 1; }
-  eineFarbe(out, Fd, b); if (flipped(row, i8)) { if (b) b.x = Fd.w - b.x - b.n * 24; for (const q of [out, mask]) for (let y = 0; y < Fd.h; y++) q.subarray(y * Fd.w, y * Fd.w + Fd.w).reverse(); }
+  if (flipped(row, i8)) { if (b) b.x = Fd.w - b.x - b.n * 24; for (const q of [out, mask]) for (let y = 0; y < Fd.h; y++) q.subarray(y * Fd.w, y * Fd.w + Fd.w).reverse(); }
   const r = { out, mask, F: Fd }; if (b) r.box = b; return r;
 }
-const BLOCK1 = { x: 0, y: 0, n: 1, r: 1 };
-function eineFarbe(out, Fd, box) { // obere Sprites zeigen Farbe 1, untere Farbe 3
-  const b = box || BLOCK1, wahl = []; for (let k = 0; k < b.n * b.r; k++) { const x0 = b.x + k % b.n * 24, y0 = b.y + (k / b.n | 0) * 21; const s = b.r === 2 ? k >= b.n ? 3 : 1 : 1; wahl.push(s); for (let y = y0; y < y0 + 21; y++) for (let x = x0; x < x0 + 24; x++) { const i = y * Fd.w + x; if (out[i] === 1 || out[i] === 3) out[i] = s; } } return wahl;
-}
 function plainBig(c, row, i8, real) {
-  if (c.plus && c.mode === 'multi' && !row.fx && !BASE[row.base].obj) return plusBild(c, row, i8, boxesOf(c, row, real)[i8]);
+  if (istPlus(c) && !row.fx && !BASE[row.base].obj) return plusBild(c, row, i8, boxesOf(c, row, real)[i8]);
   const F = field(c), n = F.w * F.h, box = boxesOf(c, row, real)[i8], out = new Int8Array(n).fill(-1), mask = new Uint8Array(n); let px, mk, W = GN, dx = F.ox, dy = 0;
   if (row.fx) { if (c.spr === 2) { W = 20; dx = 14; dy = 22; } ({ px, mk } = FXD(c, row.fx, i8, W)); if (c.mode === 'multi' && c.spr === 4) { const q = px.slice(), g = mk.slice(); for (let y = 0; y < W; y++) for (let x = -1; x < W; x += 2) { const i = y * W, v = x < 0 ? q[i] : q[i + x]; for (const X of [x, x + 1]) if (X >= 0 && X < W) { px[i + X] = v; mk[i + X] = x < 0 ? g[i] : g[i + x]; } } } }
   else { const o = label(c, row, i8, real, box.xm || box.ym || box.e ? box : null); if (c.mode === 'multi') px = multiBig(o, c); else { px = finish(o, { ...c, mode: c.mode === 'hires' ? 'bit' : 'dither' }).px.map(v => v ? 0 : -1); } mk = o.m; }
@@ -2980,7 +2973,7 @@ function raw(c, row, f, edits) {
   const q0 = plain(c, row, f), F = q0.F, n = F.w * F.h, out = q0.out.slice(), mask = q0.mask.slice();
   const e = edits && edits[editKey(c, row.id, f)], on = isMono(c) ? 1 : 0;
   const B = q0.box, free = i => !B || i % F.w >= B.x && i % F.w < B.x + B.n * 24 && (i / F.w | 0) >= B.y && (i / F.w | 0) < B.y + B.r * 21; // ausserhalb der Sprites laesst sich nichts malen
-  if (e) { const q = outColors(c).length; for (const i in e) if (+i < n && free(+i)) { out[i] = Math.min(e[i], q - 1); mask[i] = out[i] === on ? 1 : 0; } if (c.plus && c.mode === 'multi') eineFarbe(out, F, B); }
+  if (e) { const q = outColors(c).length; for (const i in e) if (+i < n && free(+i)) { out[i] = e[i] === 3 && c.mode === 'multi' ? 1 : Math.min(e[i], q - 1); mask[i] = out[i] === on ? 1 : 0; } }
   return { out, mask, F };
 }
 function frame(c, row, f, edits) { const { out } = raw(c, row, f, edits); if (isMono(c) && c.shadow) for (let i = 0; i < out.length; i++) if (!out[i]) out[i] = -1; return out; }
@@ -3005,7 +2998,7 @@ function sheet(c, edits, shade) {
 // Byte 64: Bit 7 = Multicolor, Bits 0-3 = Farbe (wie SpritePad)
 function spriteBytes(c, px, col) {
   const o = new Uint8Array(64), F = field(c), dx = isC64(c) ? 0 : 24 - F.w >> 1, dy = 21 - F.h, multi = c.mode === 'multi', on = v => v >= 0 && !(isMono(c) && v === 0);
-  for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x += multi ? 2 : 1) { const v = px[y * F.w + x], X = x + dx, i = (y + dy) * 3 + (X >> 3); if (multi) { if (v >= 0) o[i] |= (v === 3 ? 1 : v) + 1 << 6 - (X & 7); } else if (on(v)) o[i] |= 128 >> (X & 7); }
+  for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x += multi ? 2 : 1) { const v = px[y * F.w + x], X = x + dx, i = (y + dy) * 3 + (X >> 3); if (multi) { if (v >= 0) o[i] |= v + 1 << 6 - (X & 7); } else if (on(v)) o[i] |= 128 >> (X & 7); }
   o[63] = (multi ? 128 : 0) | col; return o;
 }
 // Ein Bild besteht aus 1, 2 oder 4 Sprites. table[..].parts[k][f] = Spritenummer von Teil k in Phase f, gelesen von links nach rechts, dann von oben nach unten
@@ -3014,21 +3007,20 @@ function cut(px, F, b, k) { // ein 24 x 21 grosses Stueck aus dem Feld
   const o = new Int8Array(504).fill(-1), x0 = b.x + k % b.n * 24, y0 = b.y + (k / b.n | 0) * 21; for (let y = 0; y < 21; y++) for (let x = 0; x < 24; x++) if (x0 + x < F.w && y0 + y < F.h) o[y * 24 + x] = px[(y0 + y) * F.w + x0 + x]; return o;
 }
 function sprites(c, edits, dedupe) {
-  const zwei = c.plus && c.mode === 'multi' && bigC64(c) && c.sheet !== 'fx' ? mcColors(c)[3] : 0;
   const main = c.mode === 'multi' ? mcColors(c)[1] : isC64(c) ? c.hiresColor : 1, sc = isC64(c) ? c.shadowColor : 0, front = [], back = [], use = [], seen = new Map(), sh = hasShadow(c), big = bigC64(c), F = field(c), one = { ...c, spr: 1 }; let total = 0;
   const table = rowsFor(c).map(r => {
     const boxes = [], parts = [];
     for (let f = 0; f < c.phases; f++) {
       const p = frame(c, r, f, edits), q = sh ? shadow(c, r, f, edits) : null, b = big ? plain(c, r, f).box : { x: 0, y: 0, n: 1, r: 1 }; boxes.push(b);
       for (let k = 0; k < b.n * b.r; k++) {
-        total++; const get = z => big ? cut(z, F, b, k) : z, a = spriteBytes(one, get(p), zwei && b.r === 2 && k >= b.n ? zwei : main), z = sh ? spriteBytes({ ...one, mode: isC64(c) ? 'hires' : 'bit' }, isC64(c) ? get(q) : q.map(v => v + 1), sc) : null, key = a.join() + (z ? z.join() : ''), l = parts[k] || (parts[k] = []);
+        total++; const get = z => big ? cut(z, F, b, k) : z, a = spriteBytes(one, get(p), main), z = sh ? spriteBytes({ ...one, mode: isC64(c) ? 'hires' : 'bit' }, isC64(c) ? get(q) : q.map(v => v + 1), sc) : null, key = a.join() + (z ? z.join() : ''), l = parts[k] || (parts[k] = []);
         if (dedupe && seen.has(key)) { l.push(seen.get(key)); use[seen.get(key)].more++; continue; } const n = front.length; seen.set(key, n); front.push(a); if (z) back.push(z); use.push({ row: r, f, k, b, more: 0 }); l.push(n);
       }
     }
     return { row: r, idx: parts[0], parts, boxes };
   });
   const join = l => { const o = new Uint8Array(l.length * 64); l.forEach((q, i) => o.set(q, i * 64)); return o; };
-  return { count: front.length, total, table, use, front: join(front), back: sh ? join(back) : null, color: main, shadow: sc, color2: zwei };
+  return { count: front.length, total, table, use, front: join(front), back: sh ? join(back) : null, color: main, shadow: sc };
 }
 const teil = u => TEILE[u.b.n * u.b.r === 1 ? 1 : u.b.n + 'x' + u.b.r][u.k];
 const ascii = t => t.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
@@ -3046,7 +3038,7 @@ function asm(c, edits, opt) {
   L.push('', '!ifndef DEMO { DEMO = 1 }'.padEnd(32) + '; 1 = Vorschau / preview, 0 = nur Daten / data only');
   head('Konstanten', 'Constants');
   const K = (name, v, de, e) => L.push(`${n}_${name} = ${v}`.padEnd(32) + `; ${de} / ${e}`);
-  K('phases', ph, 'Bilder je Bewegung', 'frames per movement'); K('moves', N, 'Anzahl der Bewegungen', 'number of movements'); K('count', sp.count, 'Anzahl der Sprites', 'number of sprites'); K('parts', maxT, 'hoechstens so viele Sprites je Bild', 'maximum sprites per frame'); K('multicolor', mc ? 1 : 0, '1 = Multicolor, Register $d01c', '1 = multicolour, register $d01c'); K('color', sp.color, `Spritefarbe $d027-$d02e: ${C64_NAMES[sp.color]}`, `sprite colour: ${EN_FARBE[sp.color]}`); if (sp.color2) K('color2', sp.color2, `Spritefarbe der unteren Sprites: ${C64_NAMES[sp.color2]}`, `colour of the lower sprites: ${EN_FARBE[sp.color2]}`);
+  K('phases', ph, 'Bilder je Bewegung', 'frames per movement'); K('moves', N, 'Anzahl der Bewegungen', 'number of movements'); K('count', sp.count, 'Anzahl der Sprites', 'number of sprites'); K('parts', maxT, 'hoechstens so viele Sprites je Bild', 'maximum sprites per frame'); K('multicolor', mc ? 1 : 0, '1 = Multicolor, Register $d01c', '1 = multicolour, register $d01c'); K('color', sp.color, `Spritefarbe $d027-$d02e: ${C64_NAMES[sp.color]}`, `sprite colour: ${EN_FARBE[sp.color]}`); 
   if (mc) { K('mc1', mc[0], `gemeinsame Farbe 1, $d025: ${C64_NAMES[mc[0]]}`, `shared colour 1: ${EN_FARBE[mc[0]]}`); K('mc2', mc[2], `gemeinsame Farbe 2, $d026: ${C64_NAMES[mc[2]]}`, `shared colour 2: ${EN_FARBE[mc[2]]}`); } if (sh) K('shadow_color', sp.shadow, `Farbe des Schattens: ${C64_NAMES[sp.shadow]}`, `shadow colour: ${EN_FARBE[sp.shadow]}`);
   const oS = big ? 3 * ph : 0; // Tabellen vor den Spritenummern
   L.push('', '!if DEMO {'); head('Vorschau', 'Preview');
@@ -3076,7 +3068,7 @@ function asm(c, edits, opt) {
   op('lsr demo_tmp', 'Nummer * 64 = (Nummer * 256) / 4', 'number * 64 = (number * 256) / 4'); op('ror demo_src+1'); op('ror demo_src'); op('lsr demo_tmp'); op('ror demo_src+1'); op('ror demo_src'); op('clc'); op('lda demo_src'); op(`adc #<${n}_sprites`); op('sta demo_src'); op('lda demo_src+1'); op(`adc #>${n}_sprites`); op('sta demo_src+1');
   op('lda demo_offs,x', 'Ziel: Teil * 64 im unsichtbaren Puffer', 'target: part * 64 in the hidden buffer'); op('sta demo_dst'); op('lda demo_buf'); op('eor #1'); op('asl', 'Puffer sind 512 Byte gross', 'buffers are 512 bytes each'); op('clc'); op('adc #>demo_bufs'); op('sta demo_dst+1'); op('jsr demo_copy');
   if (sh) { op('clc', 'gleicher Sprite aus den Schattendaten, 256 Byte weiter hinten', 'same sprite from the shadow data, 256 bytes further'); op('lda demo_src'); op(`adc #<(${n}_shadow - ${n}_sprites)`); op('sta demo_src'); op('lda demo_src+1'); op(`adc #>(${n}_shadow - ${n}_sprites)`); op('sta demo_src+1'); op('inc demo_dst+1'); op('jsr demo_copy'); }
-  if (sp.color2) { op('ldy #63'); op('lda (demo_src),y', 'Byte 64 enthaelt die Farbe dieses Sprites', 'byte 64 holds the colour of this sprite'); op('and #$0f'); op('ldx demo_part'); op('sta $d027,x', 'oben und unten verschieden', 'top and bottom differ'); } op('ldx demo_part'); op('inx'); op('cpx demo_num'); op('bcc demo_each'); op('rts'); lab('demo_copy'); op('ldy #63'); lab('demo_byte'); op('lda (demo_src),y'); op('sta (demo_dst),y'); op('dey'); op('bpl demo_byte'); op('rts');
+  op('ldx demo_part'); op('inx'); op('cpx demo_num'); op('bcc demo_each'); op('rts'); lab('demo_copy'); op('ldy #63'); lab('demo_byte'); op('lda (demo_src),y'); op('sta (demo_dst),y'); op('dey'); op('bpl demo_byte'); op('rts');
   L.push('', '; ----- Puffer umschalten und Sprites setzen / swap buffers and place the sprites -----'); lab('demo_show'); op('lda demo_buf'); op('eor #1'); op('sta demo_buf'); op('asl'); op('asl'); op('asl', '8 Zeiger je Puffer', '8 pointers per buffer'); op('clc'); op('adc #demo_bufs/64'); op('ldx #0'); lab('demo_ptrs'); op('sta $07f8,x', 'Spritezeiger', 'sprite pointers'); op('clc'); op('adc #1'); op('inx'); op('cpx #8'); op('bcc demo_ptrs');
   op('lda demo_lay'); op('asl'); op('asl'); op('tax', 'Anordnung * 4', 'layout * 4'); op('ldy #0'); lab('demo_place'); op('lda demo_x'); op('clc'); op('adc demo_ox,x', 'Versatz dieses Teils', 'offset of this part'); op('clc'); op('adc #demo_posx'); op('sta $d000,y'); if (sh) op('sta $d008,y', 'Schatten an gleicher Stelle', 'shadow at the same place'); op('lda demo_y'); op('clc'); op('adc demo_oy,x'); op('clc'); op('adc #demo_posy'); op('sta $d001,y'); if (sh) op('sta $d009,y'); op('inx'); op('iny'); op('iny'); op('cpy #8'); op('bcc demo_place'); op('ldx demo_lay'); op('lda demo_on,x'); op('sta $d015', 'nur benutzte Sprites einschalten', 'enable only the sprites in use'); op('rts');
   L.push('', '; ----- Kleine Tabellen / small tables -----'); say(['Anordnung: 0 = ein Sprite, 1 = zwei uebereinander, 2 = zwei nebeneinander, 3 = vier im Quadrat'], ['Layout: 0 = one sprite, 1 = two stacked, 2 = two side by side, 3 = four in a square']);
@@ -5546,11 +5538,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = F;
 <script>
 /* Sprite Forge - C64 Multicolor+
  * Zeichnet die Figur sechzehnfach fein und setzt daraus breite Doppelpunkte wie von Hand:
- *   - jedes Hardware-Sprite hat seine eigene Spritefarbe (oben Oberteil, unten Hose oder Rock)
+ *   - alle Sprites einer Figur teilen sich dieselben drei Farben, egal ob 1, 2 oder 4 Sprites
  *   - die dunkle gemeinsame Farbe trennt Arme, Beine, Kinn und Guertel, dazu auf Wunsch ein Umriss
  *   - Licht und Schatten nur dort, wo sich die drei Farben eines Sprites dafuer eignen
  *   - Augen, Nase und Mund werden auf den Punkt gesetzt
- * Farbnummern: 0 = MC1 (dunkel), 1 = Spritefarbe oben, 2 = MC2 (hell), 3 = Spritefarbe unten. */
+ * Farbnummern: 0 = MC1 (dunkel), 1 = Spritefarbe, 2 = MC2 (hell). */
 (root => {
 'use strict';
 const F = root.Forge || require('./core.js'), { M, P, lab, match } = F, NS = 168, V = 64;
@@ -5561,35 +5553,41 @@ const nah = (a, b) => { const p = LAB[a], q = LAB[b]; return Math.hypot((p[0] - 
 const verwandt = (h, d) => LICHT[d] === h || DUNKEL[h] === d || LICHT[LICHT[d]] === h && nah(h, d) < .45 || h === 10 && [2, 8, 9, 4].includes(d) || h === 7 && [8, 9, 10].includes(d) || h === 1 && [15, 12, 3, 13, 7].includes(d) || h === 15 && [12, 11].includes(d) || h === 3 && [14, 6].includes(d) || h === 8 && [9, 2].includes(d);
 const hexOf = (c, m) => F.matHex(c, m);
 // Gesicht verdeckt: MC2 wird zum Glanzlicht der Ruestung statt zur Hautfarbe
+// Haarfarbe: der Farbton zaehlt mehr als die Helligkeit, Pink wird Violett und nicht Braun
+const haarton = (h, no) => { const p = lab(h); let b = 0, d = 9; LAB.forEach((q, i) => { if (no.includes(i)) return; const e = Math.hypot((p[0] - q[0]) * .55, (p[1] - q[1]) * 2.2, (p[2] - q[2]) * 2.2); if (e < d) { d = e; b = i; } }); return b; };
 const glanz = c => c.kind === 'roboter' || VOLL.includes(c.top) && ['raumhelm', 'ritter'].includes(c.hat);
 const VOLL = ['ruestung', 'raumanzug'], memo = new Map();
-function palette(c) { // [MC1, Sprite oben, MC2, Sprite unten]
-  if (!c.mcAuto) return c.mc.length > 3 ? c.mc : [c.mc[0], c.mc[1], c.mc[2], c.mc[1]]; const key = JSON.stringify([c.kind, c.top, c.bottom, c.hair, c.schuh, c.unten, c.kopf, c.face, c.colors, c.sheet, c.bein, c.hat, F.bigC64(c)]); if (memo.has(key)) return memo.get(key);
-  const N = (hex, no = [], skin) => match(hex, C64, (q, j) => !no.includes(j), skin), tier = F.isCreature(c.kind), voll = glanz(c); let d = 0, a, l, b;
-  if (tier) { a = N(c.colors.skin, [0]); const z = N(c.colors.accent, [0, a]); l = hell(z) > hell(a) + .03 ? z : LICHT[a] === a ? DUNKEL[a] : LICHT[a]; if (hell(l) < hell(a)) [a, l] = [l, a]; b = a; d = hell(a) > .62 && c.colors.shoes && hell(N(c.colors.shoes)) < .5 ? N(c.colors.shoes) : 0; if (d === a || d === l) d = 0; }
-  else if (c.sheet === 'gesicht') { // Gesicht: Haut und ihr Schatten oben, Kleidung unten, Haare und Umrisse dunkel
-    const z = F.HAT_ZU(c) || c.kind !== 'mensch' || c.kopf !== 'normal' ? null : c.hair !== 'glatze' && N(c.colors.hair); l = c.kind === 'skelett' ? 1 : N(c.colors.skin, [0], true); a = z && z !== l && z !== 11 && z !== 9 ? z : F.HAT_ZU(c) && N(c.colors.hat, [0]) !== l ? N(c.colors.hat, [0]) : DUNKEL[l]; b = N(c.colors.top, [0]); if (b === l) b = DUNKEL[l]; if (z && F.HAAR_TIEF(c)) b = a; d = z === 9 && a !== 9 && l !== 9 && b !== 9 ? 9 : 0; if (a === d) a = DUNKEL[l] === d ? LICHT[d] : DUNKEL[l]; if (a === l) a = LICHT[l] === l ? DUNKEL[l] : LICHT[l]; if (b === d) b = LICHT[d] === l ? 11 : LICHT[d]; }
+function palette(c) { // [MC1, Spritefarbe, MC2]
+  if (!c.mcAuto) return c.mc.slice(0, 3); const key = JSON.stringify([c.kind, c.top, c.bottom, c.hair, c.schuh, c.unten, c.kopf, c.face, c.colors, c.sheet, c.bein, c.hat]); if (memo.has(key)) return memo.get(key);
+  const N = (hex, no = [], skin) => match(hex, C64, (q, j) => !no.includes(j), skin), tier = F.isCreature(c.kind), voll = glanz(c); let d = 0, a, l;
+  if (tier) { a = N(c.colors.skin, [0]); const z = N(c.colors.accent, [0, a]); l = hell(z) > hell(a) + .03 ? z : LICHT[a] === a ? DUNKEL[a] : LICHT[a]; if (hell(l) < hell(a)) [a, l] = [l, a]; d = hell(a) > .62 && c.colors.shoes && hell(N(c.colors.shoes)) < .5 ? N(c.colors.shoes) : 0; if (d === a || d === l) d = 0; }
+  else if (c.sheet === 'gesicht') { // Spritefarbe: Hut, sonst helle Haare, sonst Kleidung; dunkle Haare bekommen MC1
+    const h = c.colors.hair, haar = c.kind === 'mensch' && c.kopf === 'normal' && c.hair !== 'glatze' && !F.HAT_ZU(c); l = c.kind === 'skelett' ? 1 : N(c.colors.skin, [0], true);
+    a = F.HAT_ZU(c) ? N(c.colors.hat, [0]) : haar && lab(h)[0] > .5 ? haarton(h, [0, l]) : N(c.colors.top, [0]); if (haar && lab(h)[0] <= .5) { const k = N(h); if ([9, 11, 6, 2].includes(k) && k !== a && hell(k) < Math.min(hell(a), hell(l)) - .12 && lab(h)[0] > .3) d = k; }
+    if (a === l) a = LICHT[l] === l || hell(l) > .5 ? DUNKEL[l] : LICHT[l]; if (a === d) d = 0; }
   else {
     const haut = c.kind === 'skelett' ? 1 : N(c.colors.skin, [0], true); a = N(c.top === 'frei' ? c.colors.skin : c.colors.top, [0], c.top === 'frei');
     if (voll) { a = a === 1 ? 15 : a; l = LICHT[a] === a ? 1 : LICHT[a]; if (hell(l) - hell(a) < .1) l = 1; } else l = haut;
     if (c.top === 'frei' || a === l) a = c.top === 'frei' ? DUNKEL[l] : hell(l) > .5 ? DUNKEL[l] : LICHT[l];
     // blonde, rote und helle Haare: die obere Spritefarbe folgt den Haaren, wenn das Oberteil sie sonst verfaelschen wuerde
-    if (c.kind === 'mensch' && c.kopf === 'normal' && c.hair !== 'glatze' && !F.HAT_ZU(c) && !voll) { const h = lab(c.colors.hair), q = LAB[a]; if (h[0] > .5 && Math.hypot(h[0] - q[0], (h[1] - q[1]) * 1.5, (h[2] - q[2]) * 1.5) > .2) a = N(c.colors.hair, [0, l]); }
-    b = N(c.colors.bottom, [0]); const nackt = ['schurz', 'minirock', 'slip', 'badehose', 'hotpants', 'keine'].includes(c.bottom); if (F.MISCH && c.unten !== 'normal' && F.MISCH.LEER.includes(c.unten)) b = N(c.colors.bottom, [0]); if (b === l) b = nackt ? DUNKEL[l] : hell(l) > .5 ? DUNKEL[l] : LICHT[l];
-    // die gemeinsame dunkle Farbe darf braun, blau oder dunkelgrau sein, wenn Haare und Schuhe dazu passen und sie dunkler bleibt
-    const quelle = [c.hair !== 'glatze' && c.kind === 'mensch' && !F.HAT_ZU(c) && c.colors.hair, c.schuh !== 'barfuss' && c.colors.shoes].filter(Boolean), kand = quelle.map(h => N(h)), k = kand.slice(0, 1).find((i, n) => [9, 11, 6].includes(i) && !(i === 11 && lab(quelle[n])[0] < .36)); if (k != null && k !== a && k !== l && k !== b && hell(k) < Math.min(hell(a), hell(l), hell(b)) - .12) d = k;
-    if (a === d) a = LICHT[d]; if (b === d) b = LICHT[d] === l ? 11 : LICHT[d];
+    if (c.kind === 'mensch' && c.kopf === 'normal' && c.hair !== 'glatze' && !F.HAT_ZU(c) && !voll) { const h = lab(c.colors.hair), q = LAB[a]; if (h[0] > .5 && Math.hypot(h[0] - q[0], (h[1] - q[1]) * 1.5, (h[2] - q[2]) * 1.5) > .2) a = haarton(c.colors.hair, [0, l]); }
+    if (a === l) a = hell(l) > .5 ? DUNKEL[l] : LICHT[l];
+    // die gemeinsame dunkle Farbe richtet sich nach Hose, Haaren oder Schuhen: braun, blau, dunkelgrau oder rot, sofern sie dunkler bleibt
+    const passt = h => { const k = N(h); return [2, 6, 9, 11].includes(k) && !(k === 11 && lab(h)[0] < .36) && k !== a && k !== l && hell(k) < Math.min(hell(a), hell(l)) - .1 ? k : null; }, nackt = ['schurz', 'minirock', 'slip', 'badehose', 'hotpants', 'keine'].includes(c.bottom);
+    d = [!nackt && c.colors.bottom, c.hair !== 'glatze' && c.kind === 'mensch' && !F.HAT_ZU(c) && c.colors.hair, c.schuh !== 'barfuss' && c.colors.shoes].filter(Boolean).map(passt).find(k => k != null) ?? 0;
+    if (a === d) a = LICHT[d];
   }
-  if (a === 0) a = 11; if (b === 0) b = 11; if (l === d || l === 0) l = 15; if (!tier && !F.bigC64(c)) b = a; const r = [d, a, l, b]; if (memo.size > 300) memo.clear(); memo.set(key, r); return r;
+  if (a === 0) a = 11; if (l === d || l === 0) l = 15; const r = [d, a, l]; if (memo.size > 300) memo.clear(); memo.set(key, r); return r;
 }
-const BEIN = [P.NLEG, P.FLEG, P.SKIRT], rumpf = c => c.sheet === 'gesicht' ? [P.TORSO] : BEIN; // was zur unteren Spritefarbe gehoert
-function rollen(c, pal) { // Material -> Farbnummer, getrennt fuer oben und unten
-  const tier = F.isCreature(c.kind), voll = glanz(c), eins = !F.bigC64(c), t = {}; const near = (hex, unten, no0) => { const z = [0, unten && !eins ? 3 : 1, 2].filter(i => !(no0 && !i)); return z.reduce((x, y) => { const p = lab(hex), e = i => { const q = LAB[pal[i]]; return Math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.5, (p[2] - q[2]) * 1.5); }; return e(y) < e(x) ? y : x; }); };
-  for (let m = 1; m <= 17; m++) for (const u of [0, 1]) {
-    const s = u && !eins ? 3 : 1; let v = near(hexOf(c, m), u); if (m === M.DARK || m === M.IRIS) v = 0; if (m === M.WHITE || m === M.GREY || m === M.FX) v = hell(pal[s]) > hell(pal[2]) + .02 ? s : 2; if (m === M.IRON) v = 0; if (m === M.WOOD && v === 2 && !voll && !tier) v = s;
-    if (tier) { if (m === M.SKIN) v = s; if (m === M.ACCENT) v = 2; } else { if (m === M.SKIN) v = c.top === 'frei' && 0 ? s : voll ? 2 : 2; if (m === M.TOP) v = u ? c.sheet === 'gesicht' ? s : near(hexOf(c, m), 1, 1) : 1; if (m === M.BOTTOM) v = u && !eins ? 3 : near(hexOf(c, m), 0); if (m === M.HAIR && !voll) { const p = lab(hexOf(c, m))[0]; if (v === 2) v = p < .5 ? 0 : s; else if (v && p < .4 && hell(pal[v]) > .6) v = 0; } }
+const BEIN = [P.NLEG, P.FLEG, P.SKIRT];
+function rollen(c, pal) { // Material -> Farbnummer
+  const tier = F.isCreature(c.kind), voll = glanz(c), t = {}, s = 1; const near = hex => { const z = [0, 1, 2]; return z.reduce((x, y) => { const p = lab(hex), e = i => { const q = LAB[pal[i]]; return Math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.5, (p[2] - q[2]) * 1.5); }; return e(y) < e(x) ? y : x; }); };
+  for (let m = 1; m <= 17; m++) {
+    let v = near(hexOf(c, m)); if (m === M.DARK || m === M.IRIS) v = 0; if (m === M.WHITE || m === M.GREY || m === M.FX) v = hell(pal[s]) > hell(pal[2]) + .02 ? s : 2; if (m === M.IRON) v = 0; if (m === M.WOOD && v === 2 && !voll && !tier) v = s;
+    if (tier) { if (m === M.SKIN) v = s; if (m === M.ACCENT) v = 2; } else { if (m === M.SKIN) v = 2; if (m === M.TOP && c.sheet !== 'gesicht') v = 1; if (m === M.HAIR && !voll && c.sheet === 'gesicht' && F.HAT_ZU(c) && v && lab(hexOf(c, m))[0] < .64 && match(hexOf(c, m), C64) !== pal[1]) v = 0; else if (m === M.HAIR && !voll) { const p = lab(hexOf(c, m))[0]; if (v === 2) v = p < .5 ? 0 : s; else if (v && p < .4 && hell(pal[v]) > .6) v = 0; } }
     if (!tier && !voll && [2, 3, 4, 5, 6].includes(m) && v === 2 && match(hexOf(c, m), C64) !== pal[2]) { const p = lab(hexOf(c, m))[0]; v = Math.abs(p - hell(pal[s])) < Math.abs(p - hell(pal[0])) || hell(pal[s]) < .5 && p > .5 ? s : 0; } // Stoff wird nie hautfarben
-    const own = m <= 8 && c.mcMap ? c.mcMap[F.COLOR_KEYS[m - 1]] : null; if (own != null) v = own === 1 ? s : own; t[m + (u ? 32 : 0)] = v;
+    if (!tier && m === M.BOTTOM && v === s && c.sheet !== 'gesicht' && ['hose', 'leggings', 'schlag', 'cargo', 'sport', 'kurzhose'].includes(c.bottom)) { const p = lab(hexOf(c, m)), q = lab(hexOf(c, M.TOP)); if (p[0] < .52 && Math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.5, (p[2] - q[2]) * 1.5) > .12) v = 0; } // dunklere Hose hebt sich vom Oberteil ab
+    const own = m <= 8 && c.mcMap ? c.mcMap[F.COLOR_KEYS[m - 1]] : null; if (own != null) v = own === 1 ? s : own; t[m] = v;
   } return t;
 }
 // Spalten- und Zeilenteilung aus layout() auf die feine Zeichnung umrechnen
@@ -5604,21 +5602,21 @@ function zeichne(c, base, i8, box, big) {
     if (!on) continue; let best = null, bw = 0, duenn = 0; for (const [k, e] of z) { const m = k >> 5, p = k & 31, w = e[0] * (m === M.DARK || m === M.IRIS ? F.isCreature(c.kind) ? 1.25 : 1.9 : p === P.WEAPON || p === P.FX ? 1.5 : p === P.NARM ? 1.15 : m === M.WHITE && p === P.HEAD ? 1.5 : 1); if (p === P.WEAPON || p === P.FX) duenn += e[0]; if (w > bw) { bw = w; best = [k, e]; } }
     if (on < tot * .46 && duenn < tot * .24) continue; const i = y * W + x, [k, e] = best; mt[i] = k >> 5; pt[i] = k & 31; vv[i] = e[1] / e[0]; fr[i] = e[2] * 2 > e[0] ? 1 : 0;
   }
-  const at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? -1 : y * W + x, basis = i => rol[mt[i] + (rumpf(c).includes(pt[i]) ? 32 : 0)], aL = verwandt(pal[2], pal[1]), bL = verwandt(pal[2], pal[3]), dit = c.mcDither;
+  const at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? -1 : y * W + x, basis = i => rol[mt[i]], rel = verwandt(pal[2], pal[1]), rel0 = verwandt(pal[1], pal[0]), dit = c.mcDither;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x; if (!mt[i]) continue; let t = basis(i), q = vv[i]; const fest = mt[i] >= 9 && mt[i] <= 12 || mt[i] === M.IRIS, u = big && rumpf(c).includes(pt[i]), s = u ? 3 : 1, rel = u ? bL : aL, chk = (x + y) % 2; if (c.look !== 'real') q *= .9;
+    const i = y * W + x; if (!mt[i]) continue; let t = basis(i), q = vv[i]; const fest = mt[i] >= 9 && mt[i] <= 12 || mt[i] === M.IRIS, s = 1; if (c.look !== 'real') q *= .9;
     if (c.sheet === 'gesicht' && !big) { out[i] = !fest && t === 0 && mt[i] !== M.HAIR && mt[i] !== M.HAT ? basis(i) : t; if (mt[i] === M.SKIN) out[i] = 2; continue; }
-    if (!fest) { if (t === 2) { if (rel ? q < -1 || fr[i] && q < -.35 : q < -1.75) t = rel ? s : 0; else if (dit && rel && ras(-q, .3, .75, x, y) && (big || pt[i] !== P.HEAD)) t = s; } else if (t) { if (q < -1.3) t = 0; else if (dit && ras(-q, .2, .62, x, y)) t = 0; else if (rel && q > .95) t = 2; else if (dit && rel && ras(q, .22, .6, x, y)) t = 2; } else if (mt[i] === M.HAIR && q > 1 && pal[1] !== pal[2] && verwandt(pal[1], pal[0])) t = 1; } out[i] = t;
+    if (!fest) { if (t === 2) { if (rel ? q < -1 || fr[i] && q < -.35 : q < -1.75) t = rel ? s : 0; else if (dit && rel && ras(-q, .3, .75, x, y) && (big || pt[i] !== P.HEAD)) t = s; } else if (t) { if (q < -1.3) t = 0; else if (dit && ras(-q, .2, .62, x, y)) t = 0; else if (rel && q > .95) t = 2; else if (dit && rel && ras(q, .22, .6, x, y)) t = 2; } else if (rel0 && (mt[i] === M.HAIR && q > 1 || dit && [M.HAIR, M.BOTTOM, M.TOP, M.HAT, M.SHOES].includes(mt[i]) && ras(q, .35, .8, x, y))) t = 1; } out[i] = t;
   }
   // Trennlinien: das hintere Teil wird an der Kante dunkel, wenn beide gleich gefaerbt sind; duenne Teile bleiben heil
+  // sind beide Beine dunkel, bleibt zwischen ihnen eine schmale Luecke
   const vorher = out.slice(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x; if (vorher[i] <= 0 || pt[i] === P.FX) continue; let cut = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) { const j = at(x + dx, y + dy), k = at(x - dx, y - dy); if (j < 0 || !mt[j] || pt[j] === P.FX) continue; const vor = pt[j] > pt[i] || pt[j] === P.NARM && pt[i] < P.NARM, stoff = pt[j] === pt[i] && mt[j] !== mt[i] && mt[j] < mt[i] && dy; if (c.sheet === 'gesicht' && !big) continue; if ((vor || stoff) && vorher[j] === vorher[i] && k >= 0 && pt[k] === pt[i]) cut = 1; } if (cut) out[i] = 0;
+    const i = y * W + x; if (vorher[i] === 0 && pt[i] === P.FLEG && big && [1, -1].some(d => { const j = at(x + d, y); return j >= 0 && pt[j] === P.NLEG && vorher[j] === 0; })) { out[i] = -1; mt[i] = 0; continue; } if (vorher[i] <= 0 || pt[i] === P.FX) continue; let cut = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) { const j = at(x + dx, y + dy), k = at(x - dx, y - dy); if (j < 0 || !mt[j] || pt[j] === P.FX) continue; const vor = pt[j] > pt[i] || pt[j] === P.NARM && pt[i] < P.NARM, stoff = pt[j] === pt[i] && mt[j] !== mt[i] && mt[j] < mt[i] && dy; if (c.sheet === 'gesicht' && !big) continue; if ((vor || stoff) && vorher[j] === vorher[i] && k >= 0 && pt[k] === pt[i]) cut = 1; } if (cut) out[i] = 0;
   }
-  if (c.sheet === 'gesicht' && big && pal[1] !== pal[3]) for (let i = W * 21; i < W * H; i++) if (out[i] === 1 && pt[i] !== P.TORSO) out[i] = mt[i] === M.SKIN ? 2 : 0; // Haarspitzen im unteren Sprite
   if (c.sheet === 'gesicht') zuege(c, g, out, mt, pt, W, H, cw, ch, ox, big, pal); else gesicht(c, g, out, mt, pt, W, H, cw, ch, ox, big);
   // Einzelne Punkte an die Umgebung angleichen, Augen bleiben
-  if (!dit) { const q = out.slice(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (q[i] < 0 || pt[i] === P.HEAD || pt[i] === P.WEAPON || pt[i] === P.FX) continue; const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => { const j = at(x + a, y + b); return j < 0 ? -1 : q[j]; }); if (nb.includes(q[i])) continue; const cnt = [0, 1, 2, 3].map(v => nb.filter(n_ => n_ === v).length), k = cnt.indexOf(Math.max(...cnt)); if (cnt[k] > 2) out[i] = k; } }
-  if (c.plusRand !== false && big) { const q = out.slice(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (q[i] >= 0) continue; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const j = at(x + a, y + b); if (j >= 0 && q[j] > 0 && pt[j] !== P.FX && pt[j] !== P.WEAPON) { out[i] = 0; break; } } } }
+  if (!dit) { const q = out.slice(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (q[i] < 0 || pt[i] === P.HEAD || pt[i] === P.WEAPON || pt[i] === P.FX) continue; const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => { const j = at(x + a, y + b); return j < 0 ? -1 : q[j]; }); if (nb.includes(q[i])) continue; const cnt = [0, 1, 2].map(v => nb.filter(n_ => n_ === v).length), k = cnt.indexOf(Math.max(...cnt)); if (cnt[k] > 2) out[i] = k; } }
+  if (c.plus && c.plusRand !== false && big) { const q = out.slice(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (q[i] >= 0) continue; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const j = at(x + a, y + b); if (j >= 0 && q[j] > 0 && pt[j] !== P.FX && pt[j] !== P.WEAPON) { out[i] = 0; break; } } } }
   return { out, W, H };
 }
 function gesicht(c, g, out, mt, pt, W, H, cw, ch, ox, big) {
@@ -5634,6 +5632,30 @@ function gesicht(c, g, out, mt, pt, W, H, cw, ch, ox, big) {
   for (const w of g.eyes) { let x = dx(g.X(w.p[0])), y = dy(g.Y(w.p[1])) - 1; if (x < last + 2) x = last + 2; last = x; if (zu) { set(x, y + 1, 0); continue; } for (let k = 0; k < h; k++) if (kopf((y + k) * W + x)) set(x, y + k, 0); }
   if (dreh > 34) return; const m = ey + 5, v = vorn(m); if (v > 1) { set(v - 1, m, 0); if (offen(q)) set(v - 1, m + 1, 0); }
 }
+// Menschengesicht aus 2 oder 4 Sprites: alles Aufgemalte weg, dann Augen, Brille, Brauen, Nase und Mund auf ganze Punkte
+function vonHand(c, g, out, mt, pt, W, H, dx, dy, pal) {
+  const drin = (x, y) => x >= 0 && y >= 0 && x < W && y < H, kopf = (x, y) => drin(x, y) && out[y * W + x] >= 0 && pt[y * W + x] === P.HEAD, set = (x, y, v) => { if (kopf(x, y)) out[y * W + x] = v; }, mund = g.mund, bartY = mund ? Math.round(dy(mund.a[1])) - 1 : H, haarV = rollen(c, pal)[M.HAIR], bart = c.sex !== 'w' && ['vollbart', 'kinnbart'].includes(c.face);
+  const weg = [M.DARK, M.IRIS, M.WHITE, M.RED, M.GREY, M.FX, M.BLUE]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (out[i] < 0 || pt[i] !== P.HEAD) continue; if (mt[i] === M.SKIN) { if (out[i] === 0) out[i] = 2; continue; } if (!weg.includes(mt[i])) continue; const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => drin(x + a, y + b) && out[(y + b) * W + x + a] >= 0 && mt[(y + b) * W + x + a]).length; if (nb < 2) { out[i] = -1; mt[i] = 0; } else out[i] = bart && y >= bartY ? haarV : 2; }
+  // Kieferlinie: durchgehend direkt unter dem Kopf, sonst bleibt der Hals frei von losen Punkten
+  for (let y = 1; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (out[i] >= 0 && pt[i] === P.TORSO && mt[i] === M.SKIN && !(y < H - 1 && mt[i + W] && mt[i + W] !== M.SKIN && out[i] === 0 && pt[i - W] !== P.HEAD)) out[i] = pt[i - W] === P.HEAD && out[i - W] >= 0 ? 0 : 2; }
+  const l = g.zuege, t = c.brille || 'keine', dunkel = ['sonnen', 'drei'].includes(t), rahmen = ['brille', 'rund', 'schutz', 'monokel'].includes(t), y = Math.round(l.reduce((s, a) => s + dy(a.q[1]), 0) / l.length - .5), rand = (() => { let v = -1; for (let x = 0; x < W; x++) if (kopf(x, y)) v = x; return v; })(), links = (() => { for (let x = 0; x < W; x++) if (kopf(x, y)) return x; return 0; })(), licht = [1, 2].find(i => [1, 15].includes(pal[i]) && i !== 2), weiss = licht ?? 2;
+  const paar = l.length === 2 && l[0].s === l[1].s, gross = l.some(a => a.b > 6); let L; if (paar) { const mi = Math.round((dx(l[0].q[0]) + dx(l[1].q[0])) / 2); L = [{ x: mi - 3, w: 2 }, { x: mi + 1, w: 2 }]; } else if (l.length === 2) { const b = Math.min(rand - 1, Math.round(dx(l[1].q[0]) - .5)), a = Math.min(b - 3, Math.round(dx(l[0].q[0]) - 1)); L = [{ x: a, w: 2 }, { x: b, w: 1 }]; } else if (gross) { const w = 4; L = [{ x: Math.min(rand - w, Math.round(dx(l[0].q[0]) - w / 2)), w }]; } else if (l.length === 1) L = [{ x: Math.min(rand - 3, Math.round(dx(l[0].q[0]) - 1)), w: 2 }]; else L = l.map(a => ({ x: Math.round(dx(a.q[0]) - 1), w: a.b > 3.4 ? 2 : 1, y: Math.round(dy(a.q[1]) - .5) }));
+  const n = L.length, erst = L[0], letzt = L[n - 1], einAuge = n === 1 && !gross, vorX = letzt.x + letzt.w;
+  if (t === 'cyber') { for (let x = links; x <= rand; x++) { set(x, y - 1, 0); set(x, y, x > links + (paar ? 1 : 3) && x < rand ? weiss === 2 ? 1 : weiss : 0); set(x, y + 1, 0); } }
+  else if (dunkel) { // Buegel und Steg nur in der oberen Reihe, zwischen den Glaesern bleibt Haut
+    for (let x = paar ? links + 1 : links + 2; x < (einAuge ? vorX : paar ? rand : vorX); x++) set(x, y - 1, 0); L.forEach((e, k) => { const aussen = paar && k ? 0 : 1, a = e.x - (paar ? aussen : e.w > 1 ? 1 : 0), b = e.x + e.w - 1 + (paar && k ? 1 : 0); for (let x = a; x <= b; x++) { set(x, y - 1, 0); set(x, y, 0); set(x, y + 1, 0); } for (let x = a + (paar && !k || !paar ? 1 : 0); x <= b - (paar && k ? 1 : 0); x++) set(x, y + 2, 0); if (b - a > 1) set(a + (k ? 1 : 0), y, weiss === 2 ? 1 : weiss); });
+  } else l.forEach((a, k) => { const e = L[k], yy = e.y ?? y, innen = paar ? k ? 0 : e.w - 1 : e.w > 2 ? null : e.w - 1; if (t === 'klappe' && paar && k) { for (let r = -1; r < 3; r++) for (let q = 0; q < 3; q++) if (r < 2 || q < 2) set(e.x - (r === 2 ? 0 : 0) + q, yy + r, 0); for (let x = links; x <= rand; x++) set(x, yy - 2, 0); return; } if (t === 'klappe' && !paar && a.sg > 0) { for (let r = -1; r < 3; r++) for (let q = 0; q <= e.w; q++) set(e.x + q, yy + r, 0); return; }
+      const reihe = (r, v, von = 0, bis = e.w) => { for (let q = von; q < bis; q++) set(e.x + q, yy + r, v); }; if (a.art === 'zu') { reihe(1, 0); if (a.br > 10) reihe(0, 2); } else if (a.art === 'froh') { reihe(0, 0); if (paar) set(k ? e.x + e.w : e.x - 1, yy + 1, 0); else set(e.x - 1, yy + 1, 0); }
+      else { const weit = a.o > 1.2, eng = a.o < .85; reihe(weit ? -2 : -1, 0); for (let r = weit ? -1 : 0; r < (eng ? 1 : 2); r++) for (let q = 0; q < e.w; q++) set(e.x + q, yy + r, innen == null ? q > 0 && q < 3 ? 0 : weiss : q === innen && !(weit && r < 0) ? 0 : e.w > 1 ? weiss : 2); if (weit) reihe(2, weiss === 2 ? 2 : 0); }
+      if (rahmen && (t !== 'monokel' || k === n - 1)) { const a0 = e.x - 1, b0 = e.x + e.w; reihe(-2, 0); reihe(3, 0); for (let r = -1; r < 3; r++) { if (!paar || !k) set(a0, yy + r, 0); if (k === n - 1 && !(einAuge)) set(b0, yy + r, 0); else if (einAuge) set(b0, yy + r, 0); } }
+      else if (Math.abs(a.br) > 10 && !gross) { const zorn = a.br > 0, i0 = paar ? k ? e.x : e.x + e.w - 1 : e.x + e.w - 1, r = paar && k ? 1 : -1; for (let q = -1; q < 3; q++) { const h = zorn ? q < 0 ? 1 : q < 1 ? 2 : 3 : q < 1 ? 4 : q < 2 ? 3 : 2; set(i0 + r * q, yy - h, 0); } }
+      else if (a.o > 1.2 && !gross) reihe(-4, 0); });
+  if (rahmen && t !== 'monokel') { if (n > 1) for (let x = erst.x + erst.w; x < letzt.x; x++) set(x, y - (paar ? 1 : 1), 0); for (let x = links + 1; x < erst.x - 1; x++) set(x, y - 1, 0); if (paar) for (let x = vorX + 1; x < rand; x++) set(x, y - 1, 0); }
+  if (!mund) return; const xa = dx(mund.a[0]), xb = dx(mund.b[0]), my = Math.max(y + 5, Math.round(dy((mund.a[1] + mund.b[1]) / 2) - .5)), rm = (() => { let v = -1; for (let x = 0; x < W; x++) if (kopf(x, my)) v = x; return v; })(), mitte = paar ? Math.round((xa + xb) / 2) : 0, breit = { zu: 2, klein: 2, rund: 2, weit: 4, lachen: 4, zaehne: 4, grimm: 4, traurig: 2 }[mund.m] || 2, w = mund.seite ? Math.max(2, breit - 1) : paar ? breit : Math.max(2, breit - 1), m0 = mund.seite ? rm - w : paar ? mitte - w / 2 : Math.min(rm - w, Math.round((xa + xb - w) / 2)), z = (r, v, a = 0, b = w) => { for (let q = a; q < b; q++) set(m0 + q, my + r, v); }, hellM = licht ?? 2;
+  if (rel_(pal) && !paar === false && c.kind !== 'affe') { set(mitte - 1, y + 3, 1); set(mitte, y + 3, 1); } // Nasenschatten nur, wenn die Spritefarbe ein Hautschatten ist
+  switch (mund.m) { case 'zu': z(0, 0); break; case 'klein': z(0, 0); z(1, 0); break; case 'rund': z(-1, 0); z(0, 0); z(1, 0); break; case 'weit': z(0, 0); z(1, 0, mund.seite ? 0 : 1, mund.seite ? w : w - 1); z(2, 0, mund.seite ? 0 : 1, mund.seite ? w : w - 1); break; case 'lachen': set(m0 - 1, my - 1, 0); if (!mund.seite) set(m0 + w, my - 1, 0); z(0, 0); z(1, 0, mund.seite ? 0 : 1, mund.seite ? w : w - 1); if (licht != null) z(0, hellM); break; case 'zaehne': z(-1, 0); z(0, hellM); z(1, 0); set(m0, my, 0); if (!mund.seite) set(m0 + w - 1, my, 0); break; case 'grimm': case 'traurig': z(0, 0); set(m0 - 1, my + 1, 0); if (!mund.seite) set(m0 + w, my + 1, 0); break; }
+}
+const rel_ = pal => verwandt(pal[2], pal[1]) && hell(pal[1]) < hell(pal[2]);
 // Dialoggesicht: Augen und Mund auf ganze Punkte setzen, beide Augen gleich
 function zuege(c, g, out, mt, pt, W, H, cw, ch, ox, big, pal) {
   const DU = [M.DARK, M.IRIS, M.WHITE, M.RED], dx = X => (g.X(X) - ox) / cw, dy = Y => g.Y(Y) / ch, drin = (x, y) => x >= 0 && y >= 0 && x < W && y < H, set = (x, y, v) => { if (drin(x, y) && out[y * W + x] >= 0) out[y * W + x] = v; };
@@ -5641,12 +5663,14 @@ function zuege(c, g, out, mt, pt, W, H, cw, ch, ox, big, pal) {
   for (let n = 0; n < 2; n++) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (out[i] < 0 || pt[i] !== P.HEAD || !DU.includes(mt[i])) continue; const v = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => drin(x + a, y + b) && out[(y + b) * W + x + a] >= 0).length; if (v < 2) { out[i] = -1; mt[i] = 0; } }
   const frei = (x0, y0, x1, y1) => { const n = [0, 0, 0, 0], l = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * W + x; if (!drin(x, y) || out[i] < 0 || pt[i] !== P.HEAD) continue; if (DU.includes(mt[i])) l.push(i); else if (out[i]) n[out[i]]++; } const v = n.indexOf(Math.max(...n)); if (v) l.forEach(i => out[i] = v); return v; };
   const mensch = c.kopf === 'normal' && !F.isCreature(c.kind) && !['roboter', 'skelett', 'alien'].includes(c.kind), glas = c.brille && !['keine', 'stirn', 'klappe', 'sonnen', 'drei', 'cyber'].includes(c.brille), voll = ['sonnen', 'drei', 'cyber'].includes(c.brille);
+  if (mensch && big && g.zuege) { vonHand(c, g, out, mt, pt, W, H, dx, dy, pal); return; }
   if (mensch && (!big || glas)) for (let i = 0; i < W * H; i++) if (out[i] >= 0 && pt[i] === P.HEAD && DU.includes(mt[i])) out[i] = 2; // aufgemalte Zuege weg, alles folgt von Hand
   if (g.zuege && (!voll || !big && mensch)) { const l = g.zuege, gross = l.some(a => a.b > 6), ey = l.length === 2 ? Math.round((dy(l[0].q[1]) + dy(l[1].q[1])) / 2 - .5) : null; for (const a of l) {
-    const X = dx(a.q[0]), y = ey != null ? ey : Math.round(dy(a.q[1]) - .5), b = Math.max(1, Math.round(a.b * 2 * (big ? 24 : 12) / 64 * (big ? .75 : .5))), w = gross ? Math.max(2, b) : big && a.s > .5 && !(glas && c.spr === 2) ? 2 : 1, rand = (() => { let v = -1; for (let x = 0; x < W; x++) if (drin(x, y) && out[y * W + x] >= 0 && pt[y * W + x] === P.HEAD) v = x; return v; })(), paar = l.length === 2 && l[0].s === l[1].s && l[0].s === 1, mi = paar ? Math.round((dx(l[0].q[0]) + dx(l[1].q[0])) / 2) : 0, luft = paar ? Math.max(1, Math.round((dx(l[1].q[0]) - dx(l[0].q[0])) / 2 - w / 2)) : 0, x0 = paar ? a === l[0] ? mi - luft - w : mi + luft : Math.min(Math.round(X - w / 2), l.length === 1 && !gross && rand > 0 ? rand - w - (big ? 1 : 0) : 99), hh = Math.ceil(a.h * H / 64) + 1, grund = frei(Math.floor(X - w / 2 - 1), y - hh, Math.ceil(X + w / 2 + 1), y + hh), hl = [1, 2, 3].filter(i => [1, 15].includes(pal[i]) && i !== grund && !(i === 3 && y < H / 2) && !(i === 1 && y >= H / 2)).find(i => hell(pal[i]) > hell(pal[grund]) + .12);
+    const X = dx(a.q[0]), y = ey != null ? ey : Math.round(dy(a.q[1]) - .5), b = Math.max(1, Math.round(a.b * 2 * (big ? 24 : 12) / 64 * (big ? .75 : .5))), w = gross ? Math.max(2, b) : big && a.s > .5 && !(glas && c.spr === 2) ? 2 : 1, rand = (() => { let v = -1; for (let x = 0; x < W; x++) if (drin(x, y) && out[y * W + x] >= 0 && pt[y * W + x] === P.HEAD) v = x; return v; })(), paar = l.length === 2 && l[0].s === l[1].s && l[0].s === 1, mi = paar ? Math.round((dx(l[0].q[0]) + dx(l[1].q[0])) / 2) : 0, luft = paar ? Math.max(1, Math.round((dx(l[1].q[0]) - dx(l[0].q[0])) / 2 - w / 2)) : 0, x0 = paar ? a === l[0] ? mi - luft - w : mi + luft : Math.min(Math.round(X - w / 2), l.length === 1 && !gross && rand > 0 ? rand - w - (big ? 1 : 0) : 99), hh = Math.ceil(a.h * H / 64) + 1, grund = frei(Math.floor(X - w / 2 - 1), y - hh, Math.ceil(X + w / 2 + 1), y + hh), hl = [1, 2].filter(i => [1, 15].includes(pal[i]) && i !== grund).find(i => hell(pal[i]) > hell(pal[grund]) + .12);
     if (voll) { for (let k = -1; k <= w; k++) { set(x0 + k, y - 1, 0); set(x0 + k, y, 0); } if (l.length > 1 && a === l[0]) for (let x = x0; x < dx(l[1].q[0]); x++) set(x, y - 1, 0); continue; }
     if (glas && big) { const o = c.spr === 4 ? 1 : 0; for (let k = -1; k <= w; k++) { set(x0 + k, y - 2, 0); if (o) set(x0 + k, y + 2, 0); } if (o) for (let r = -1; r < 2; r++) { set(x0 - 1, y + r, 0); set(x0 + w, y + r, 0); } if (l.length > 1 && a === l[0]) for (let x = x0 + w; x < (paar ? mi + luft : dx(l[1].q[0]) - 1); x++) set(x, y - (o ? 1 : 2), 0);
       if (o) { for (let r = -1; r < 2; r++) for (let k = 0; k < w; k++) set(x0 + k, y + r, hl != null ? hl : grund); if (a.art === 'auf') { const X = a.sg > 0 ? x0 + w - 1 : x0; set(X, y, 0); set(X, y + (a.o > 1.2 ? -1 : 1), 0); } else for (let k = 0; k < w; k++) set(x0 + k, y + (a.art === 'zu' ? 1 : 0), 0); continue; } }
+    if (!big && mensch) for (let k = -1; k <= w; k++) for (const r of [-2, -1, 0]) { const i = (y + r) * W + x0 + k; if (drin(x0 + k, y + r) && mt[i] === M.HAIR && out[i] === 0 && pt[i] === P.HEAD) out[i] = 2; } // dunkler Pony verdeckt die Augen nicht
     if (a.art === 'zu') { for (let k = 0; k < w; k++) set(x0 + k, y + 1, 0); continue; } if (a.art === 'froh') { for (let k = -1; k <= w; k++) set(x0 + k, y + (big && (k < 0 || k === w) ? 1 : 0), big || k >= 0 && k < w ? 0 : grund); continue; }
     const h = big ? a.o > 1.2 ? 4 : a.o < .7 ? 2 : 3 : a.o > 1.2 ? 3 : 2, y0 = y - (h > 3 ? 2 : 1); for (let r = 0; r < h; r++) for (let k = 0; k < w; k++) { const lid = r === 0 && big, innen = w > 2 ? k > 0 && k < w - 1 : a.sg > 0 ? k === 0 : k === w - 1; set(x0 + k, y0 + r, !big || w < 2 || lid || innen ? 0 : hl != null ? hl : grund); }
     if (big && Math.abs(a.br) > 10 && !gross && !glas) { const aus = a.sg > 0 ? 1 : -1, mi = a.sg > 0 ? x0 : x0 + w - 1; for (let k = -1; k <= w; k++) { set(x0 + k, y0 - 1, grund); set(x0 + k, y0 - 2, grund); } for (let k = -1; k < 2; k++) set(mi + aus * k, y0 - (k > 0 === a.br > 0 ? 2 : 1), 0); }
@@ -5659,8 +5683,8 @@ function zuege(c, g, out, mt, pt, W, H, cw, ch, ox, big, pal) {
   }
 }
 const offen = q => q.mund || q.fx || q.hit || q.slash;
-// fuer die Oberflaeche: Rolle je Farbe wie bei mcSlots, 3 heisst dort Spritefarbe
-const slots = c => { const r = rollen(c, palette(c)), o = {}; for (let m = 1; m <= 8; m++) { const v = r[m + (m === M.BOTTOM || m === M.SHOES ? 32 : 0)]; o[m] = v === 3 ? 1 : v; } return o; };
+// fuer die Oberflaeche: Rolle je Farbe wie bei mcSlots
+const slots = c => { const r = rollen(c, palette(c)), o = {}; for (let m = 1; m <= 8; m++) { o[m] = r[m]; } return o; };
 F.PLUS = { slots, palette, zeichne, rollen, verwandt };
 if (typeof module !== 'undefined' && module.exports) module.exports = F;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -5700,8 +5724,8 @@ const FRISUR = { // o Volumen oben, s Seite bis (Einheiten unter Augenhoehe), b 
 function portrait(c, base, i, N) {
   const [r0, stim] = base.split('_'), yaw = YAW[r0[1]], e = { b: 0, l: 0, o: 1, m: 'zu', y: 0, x: 0, ...LAUNE[stim](i) }, tierart = c.kopf && c.kopf !== 'normal' && !F.isCreature(c.kind) ? c.kopf : F.isCreature(c.kind) ? ART[c.kind] : null, z = tierart ? Z[tierart] : null;
   if (F.isCreature(c.kind) && !z) return ganz(c, stim, i, N);
-  const g = new Pic(N), eng = F.isC64(c) && c.spr === 2 ? .66 : 1, cm = c.look === 'comic', mg = c.look === 'manga', w = c.sex === 'w' && !z, jung = c.age === 'jung', alt = c.age === 'alt', kd = c.kind, B = { schlank: .93, normal: 1, muskel: 1.05, maechtig: 1.14 }[c.build] || 1, side = sin(yaw);
-  const mensch = !z && !['roboter', 'skelett', 'alien'].includes(kd), form = mensch ? MASS[formVon(c)] : {}, rx = (mensch ? cm ? 16 : mg ? 14.8 : w ? 13.2 : 13.8 : cm ? 17.5 : mg ? 15.4 : 14.4) * (form.x || 1) * eng * (z && z.breit ? 1.12 : 1) * mix(1, B, .6), ry = (cm ? 17 : mg ? 17 : 17.6) * (jung ? .95 : 1) * (form.y || 1) * (eng < 1 ? .86 : 1), px = 64 / N, cx = 32 - side * 1.6 * eng + (mensch && N >= 32 ? Math.round(e.x / px) * px : e.x), cy = (cm ? 29 : 29.5) + (mensch && N >= 32 ? Math.round(e.y / px) * px : e.y) + (c.hat !== 'keine' ? 3 : 0) + (kd === 'mensch' && ['turm', 'afro'].includes(c.hair) && !z ? 3 : 0), k = eng, W = mix(1, 1.05, side);
+  const g = new Pic(N), eng = F.isC64(c) && c.spr === 2 ? c.mode === 'multi' ? .86 : .72 : 1, cm = c.look === 'comic', mg = c.look === 'manga', w = c.sex === 'w' && !z, jung = c.age === 'jung', alt = c.age === 'alt', kd = c.kind, B = { schlank: .93, normal: 1, muskel: 1.05, maechtig: 1.14 }[c.build] || 1, side = sin(yaw);
+  const mensch = !z && !['roboter', 'skelett', 'alien'].includes(kd), form = mensch ? MASS[formVon(c)] : {}, rx = (mensch ? cm ? 16 : mg ? 14.8 : w ? 13.2 : 13.8 : cm ? 17.5 : mg ? 15.4 : 14.4) * (form.x || 1) * eng * (z && z.breit ? 1.12 : 1) * mix(1, B, .6), ry = (cm ? 17 : mg ? 17 : 17.6) * (jung ? .95 : 1) * (form.y || 1) * (eng < .8 ? .86 : eng < 1 ? .94 : 1), px = 64 / N, cx = 32 - side * 1.6 * eng + (mensch && N >= 32 ? Math.round(e.x / px) * px : e.x), cy = (cm ? 29 : 29.5) + (mensch && N >= 32 ? Math.round(e.y / px) * px : e.y) + (c.hat !== 'keine' ? 3 : 0) + (kd === 'mensch' && ['turm', 'afro'].includes(c.hair) && !z ? 3 : 0), k = eng, W = mix(1, 1.05, side);
   // Punkt auf dem Kopf: Laenge in Grad, Hoehe v von -1 (Scheitel) bis 1 (Kinn)
   const at = (lon, v, f = 1) => { const a = lon + yaw, q = Math.sqrt(Math.max(.1, 1 - v * v * .55)); return [cx + rx * W * f * q * sin(a), cy + ry * v]; }, sicht = lon => cos(lon + yaw), E = (p, m, q, a, b, rot, o) => g.ell(p, m, q, a, b, rot || 0, o), C = (p, m, a, r, b, s, o) => g.cap(p, m, a, r, b, s, o), an = { over: [H] };
   g.gs = 1; const x = { g, c, e, i, yaw, side, k, rx, ry, cx, cy, at, sicht, E, C, cm, mg, w, jung, alt, an, W, z, stim, px, form, sicht_: r0[1], P2: (u, v) => [cx + u * rx, cy + v * ry] };
@@ -6177,12 +6201,11 @@ function colorsUI() {
   if (F.canShadow(c)) shadowUI(box);
   if (c.mode === 'hires' || c.mode === 'hdither') { box.append(el('p', { className: 'hint', textContent: t('Farbe der Figur, Hintergrund durchsichtig:') }), swatches(c64, c.hiresColor, i => change(() => { c.hiresColor = i; }), NAMES)); if (c.mode === 'hires' || fx) return; }
   if (c.mode === 'multi') {
-    const mc = F.mcColors(c), names = (mc.length > 3 ? F.bigC64(c) ? ['MC1 (dunkel)', 'Spritefarbe oben', 'MC2 (hell)', 'Spritefarbe unten'] : ['MC1 (dunkel)', 'Spritefarbe', 'MC2 (hell)'] : ['MC1 (dunkel)', 'Spritefarbe', 'MC2 (hell)']).map(t);
+    const mc = F.mcColors(c), names = ['MC1 (dunkel)', 'Spritefarbe', 'MC2 (hell)'].map(t);
     names.forEach((n, s) => { box.append(colorRow('mc' + s, n, c64[mc[s]])); if (view.open === 'mc' + s) box.append(swatches(c64, mc[s], i => change(() => { c.mc = mc.slice(); c.mc[s] = i; c.mcAuto = false; }), NAMES)); });
     const a = el('input', { type: 'checkbox', checked: c.mcAuto, onchange: () => change(() => { c.mc = mc.slice(); c.mcAuto = a.checked; }) }); box.append(el('label', { className: 'check' }, a, t('Farben automatisch aus der Figur'))); if (c.plus && F.bigC64(c) && !fx) { const q = el('input', { type: 'checkbox', id: 'plusrand', checked: c.plusRand !== false, onchange: () => change(() => { c.plusRand = q.checked; }) }); box.append(el('label', { className: 'check' }, q, t('Dunkler Umriss'))); }
-    if (c.plus && !fx) { const q = el('input', { type: 'checkbox', id: 'plusdither', checked: !!c.mcDither, onchange: () => change(() => { c.mcDither = q.checked; }) }); box.append(el('label', { className: 'check' }, q, t('Dithering (gerasterte Schatten und Lichter)'))); }
     if (fx) return;
-    box.append(el('p', { className: 'hint', textContent: t('Welches Teil bekommt welche der drei Farben?') })); const sl = c.plus ? F.PLUS.slots(c) : F.mcSlots(c);
+    box.append(el('p', { className: 'hint', textContent: t('Welches Teil bekommt welche der drei Farben?') })); const sl = c.plus || c.sheet === 'gesicht' ? F.PLUS.slots(c) : F.mcSlots(c);
     colorKeys().forEach(k => { const i = F.COLOR_KEYS.indexOf(k) + 1, g = el('div', { className: 'seg tri' }); seg(g, F.MC_ROLES, sl[i], v => change(() => { c.mcMap = { ...c.mcMap, [k]: +v }; })); box.append(el('div', { className: 'opt' }, el('span', { textContent: t(CLABEL[k]) }), g)); }); return;
   }
   if (c.mode === 'color') { fixUI(box);
@@ -6244,7 +6267,7 @@ function tick(t) {
 const curRow = () => rows.find(r => r.id === view.row), rowIdx = () => rows.findIndex(r => r.id === view.row);
 const mono = () => F.isMono(st.c), blank = () => mono() ? 0 : -1;
 // Gewaehlte Zeichenfarbe aendern: gilt fuer alle Bilder. C64: eine der 16 Farben, sonst frei
-const rolle = i => st.c.plus && F.bigC64(st.c) ? ['MC1', t('Sprite oben'), 'MC2', t('Sprite unten')][i] : F.MC_ROLES[i];
+const rolle = i => F.MC_ROLES[i];
 function inkEdit() {
   const c = st.c, box = $('inkedit'), i = view.ink; box.replaceChildren(); if (mono() || i < 0) return; const cur = F.outColors(c)[i], c64 = F.PALETTES.c64.colors;
   if (F.isC64(c)) {
@@ -6346,7 +6369,7 @@ function clean(d) { // fremde oder alte Dateien auf gueltige Werte bringen
   for (const k of F.FIG) if (k !== 'face' && F.OPT[k][c[k]]) D[k] = c[k]; const OLD = { brille: 'brille', sonnenbrille: 'sonnen', augenklappe: 'klappe' }; if (OLD[c.face] && !(d.version >= 3)) D.brille = OLD[c.face]; D.face = F.facesOf(D.kind)[c.face] ? c.face : Object.keys(F.facesOf(D.kind))[0];
   for (const k of F.COLOR_KEYS) if (c.colors && hex(c.colors[k])) D.colors[k] = c.colors[k].toLowerCase();
   if (F.MODES[c.mode]) D.mode = c.mode; if (F.PALETTES[c.palette]) D.palette = c.palette; D.fixed = { ...D.fixed }; for (const n of F.DEPTHS) if (F.FIXPAL[n].some(p => p.id === c.fixed?.[n])) D.fixed[n] = c.fixed[n]; if (['8', '16'].includes(c.style)) D.style = c.style; if (F.PHASEN.includes(c.phases)) D.phases = c.phases; if (F.RES.includes(c.res)) D.res = c.res; if (F.DEPTHS.includes(c.depth)) D.depth = c.depth; if (['comic', 'real', 'manga'].includes(c.look)) D.look = c.look; if (['ruecken', 'boden'].includes(c.fall)) D.fall = c.fall; if (['figur', 'gesicht', 'fx'].includes(c.sheet)) D.sheet = c.sheet; if (F.FXCOLORS[c.fxcolor]) D.fxcolor = c.fxcolor; if (c.fxseed > 0) D.fxseed = c.fxseed >>> 0;
-  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'aim', ...Object.keys(F.GRUPPEN), 'shadow', 'rim', 'fix']) D[k] = !!c[k]; D.blitz = c.blitz !== false; D.kulisse = c.kulisse !== false; D.plus = !!c.plus && D.mode === 'multi'; D.plusRand = c.plusRand !== false; if (F.FORMEN[c.form]) D.form = c.form; for (const h in c.tausch || {}) if (hex(h) && hex(c.tausch[h])) D.tausch[h.toLowerCase()] = c.tausch[h].toLowerCase(); D.schaden = [1, 2].includes(c.schaden) ? c.schaden : 0; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && [3, 4].includes(c.mc.length) && c.mc.every(n16)) D.mc = c.mc;
+  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'aim', ...Object.keys(F.GRUPPEN), 'shadow', 'rim', 'fix']) D[k] = !!c[k]; D.blitz = c.blitz !== false; D.kulisse = c.kulisse !== false; D.plus = !!c.plus && D.mode === 'multi'; D.plusRand = c.plusRand !== false; if (F.FORMEN[c.form]) D.form = c.form; for (const h in c.tausch || {}) if (hex(h) && hex(c.tausch[h])) D.tausch[h.toLowerCase()] = c.tausch[h].toLowerCase(); D.schaden = [1, 2].includes(c.schaden) ? c.schaden : 0; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && [3, 4].includes(c.mc.length) && c.mc.every(n16)) D.mc = c.mc.slice(0, 3);
   for (const k of F.COLOR_KEYS) if (c.mcMap && [0, 1, 2].includes(c.mcMap[k])) D.mcMap[k] = c.mcMap[k];
   const old = !(d.version >= 2);
   for (const k0 in d.edits || {}) { let k = k0; if (old) { if (/^(hires|multi)\//.test(k) || k.includes('/climbD/')) continue; k = k.replace('/climbU/', '/climb/'); } const e = {}; for (const i in d.edits[k0]) if (+i >= 0 && +i < 4096 && (n64(d.edits[k0][i]) || d.edits[k0][i] === -1)) e[i] = d.edits[k0][i]; o.edits[k] = e; }
@@ -6391,7 +6414,7 @@ function refresh() {
   $('gsform').replaceChildren(...Object.keys(F.FORMEN).map(k => el('option', { value: k, textContent: t(F.FORMEN[k]) }))); $('gsform').value = c.form || 'auto';
   $('fxcolor').replaceChildren(...Object.keys(F.FXCOLORS).map(k => el('option', { value: k, textContent: t(F.FXCOLORS[k]) }))); $('fxcolor').value = c.fxcolor;
   $('res').hidden = F.isC64(c); seg($('res'), { 8: '8', 16: '16', 32: '32', 48: '48', 64: '64' }, c.res, k => change(() => { c.res = +k; }));
-  $('spr').hidden = !F.isC64(c); seg($('spr'), { 1: '1 Sprite', 2: '2 Sprites', 4: 'bis 4 Sprites' }, c.spr, k => change(() => { c.spr = +k; })); $('mcdlab').hidden = !(c.mode === 'multi' && F.bigC64(c) && (!c.plus || c.sheet === 'fx')); $('mcdither').checked = c.mcDither;
+  $('spr').hidden = !F.isC64(c); seg($('spr'), { 1: '1 Sprite', 2: '2 Sprites', 4: 'bis 4 Sprites' }, c.spr, k => change(() => { c.spr = +k; })); $('mcdlab').hidden = !(c.mode === 'multi' && (F.bigC64(c) || c.plus && c.sheet === 'figur')); $('mcdither').checked = c.mcDither;
   seg($('phases'), { 2: 2, 3: '3 (1-2-3-2)', 4: 4, 8: 8 }, c.phases, k => change(() => { c.phases = +k; })); seg($('bgs'), BGS, view.bg, k => { view.bg = k; refresh(); });
   groupList(); playText(); $('seed').value = st.seed; $('group').value = st.group; $('name').value = st.name; $('speed').value = view.speed; $('undo').disabled = !hist.length; $('redo').disabled = !fut.length;
   const x = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('aria-label');

@@ -101,12 +101,11 @@ function colorsUI() {
   if (F.canShadow(c)) shadowUI(box);
   if (c.mode === 'hires' || c.mode === 'hdither') { box.append(el('p', { className: 'hint', textContent: t('Farbe der Figur, Hintergrund durchsichtig:') }), swatches(c64, c.hiresColor, i => change(() => { c.hiresColor = i; }), NAMES)); if (c.mode === 'hires' || fx) return; }
   if (c.mode === 'multi') {
-    const mc = F.mcColors(c), names = (mc.length > 3 ? F.bigC64(c) ? ['MC1 (dunkel)', 'Spritefarbe oben', 'MC2 (hell)', 'Spritefarbe unten'] : ['MC1 (dunkel)', 'Spritefarbe', 'MC2 (hell)'] : ['MC1 (dunkel)', 'Spritefarbe', 'MC2 (hell)']).map(t);
+    const mc = F.mcColors(c), names = ['MC1 (dunkel)', 'Spritefarbe', 'MC2 (hell)'].map(t);
     names.forEach((n, s) => { box.append(colorRow('mc' + s, n, c64[mc[s]])); if (view.open === 'mc' + s) box.append(swatches(c64, mc[s], i => change(() => { c.mc = mc.slice(); c.mc[s] = i; c.mcAuto = false; }), NAMES)); });
     const a = el('input', { type: 'checkbox', checked: c.mcAuto, onchange: () => change(() => { c.mc = mc.slice(); c.mcAuto = a.checked; }) }); box.append(el('label', { className: 'check' }, a, t('Farben automatisch aus der Figur'))); if (c.plus && F.bigC64(c) && !fx) { const q = el('input', { type: 'checkbox', id: 'plusrand', checked: c.plusRand !== false, onchange: () => change(() => { c.plusRand = q.checked; }) }); box.append(el('label', { className: 'check' }, q, t('Dunkler Umriss'))); }
-    if (c.plus && !fx) { const q = el('input', { type: 'checkbox', id: 'plusdither', checked: !!c.mcDither, onchange: () => change(() => { c.mcDither = q.checked; }) }); box.append(el('label', { className: 'check' }, q, t('Dithering (gerasterte Schatten und Lichter)'))); }
     if (fx) return;
-    box.append(el('p', { className: 'hint', textContent: t('Welches Teil bekommt welche der drei Farben?') })); const sl = c.plus ? F.PLUS.slots(c) : F.mcSlots(c);
+    box.append(el('p', { className: 'hint', textContent: t('Welches Teil bekommt welche der drei Farben?') })); const sl = c.plus || c.sheet === 'gesicht' ? F.PLUS.slots(c) : F.mcSlots(c);
     colorKeys().forEach(k => { const i = F.COLOR_KEYS.indexOf(k) + 1, g = el('div', { className: 'seg tri' }); seg(g, F.MC_ROLES, sl[i], v => change(() => { c.mcMap = { ...c.mcMap, [k]: +v }; })); box.append(el('div', { className: 'opt' }, el('span', { textContent: t(CLABEL[k]) }), g)); }); return;
   }
   if (c.mode === 'color') { fixUI(box);
@@ -168,7 +167,7 @@ function tick(t) {
 const curRow = () => rows.find(r => r.id === view.row), rowIdx = () => rows.findIndex(r => r.id === view.row);
 const mono = () => F.isMono(st.c), blank = () => mono() ? 0 : -1;
 // Gewaehlte Zeichenfarbe aendern: gilt fuer alle Bilder. C64: eine der 16 Farben, sonst frei
-const rolle = i => st.c.plus && F.bigC64(st.c) ? ['MC1', t('Sprite oben'), 'MC2', t('Sprite unten')][i] : F.MC_ROLES[i];
+const rolle = i => F.MC_ROLES[i];
 function inkEdit() {
   const c = st.c, box = $('inkedit'), i = view.ink; box.replaceChildren(); if (mono() || i < 0) return; const cur = F.outColors(c)[i], c64 = F.PALETTES.c64.colors;
   if (F.isC64(c)) {
@@ -270,7 +269,7 @@ function clean(d) { // fremde oder alte Dateien auf gueltige Werte bringen
   for (const k of F.FIG) if (k !== 'face' && F.OPT[k][c[k]]) D[k] = c[k]; const OLD = { brille: 'brille', sonnenbrille: 'sonnen', augenklappe: 'klappe' }; if (OLD[c.face] && !(d.version >= 3)) D.brille = OLD[c.face]; D.face = F.facesOf(D.kind)[c.face] ? c.face : Object.keys(F.facesOf(D.kind))[0];
   for (const k of F.COLOR_KEYS) if (c.colors && hex(c.colors[k])) D.colors[k] = c.colors[k].toLowerCase();
   if (F.MODES[c.mode]) D.mode = c.mode; if (F.PALETTES[c.palette]) D.palette = c.palette; D.fixed = { ...D.fixed }; for (const n of F.DEPTHS) if (F.FIXPAL[n].some(p => p.id === c.fixed?.[n])) D.fixed[n] = c.fixed[n]; if (['8', '16'].includes(c.style)) D.style = c.style; if (F.PHASEN.includes(c.phases)) D.phases = c.phases; if (F.RES.includes(c.res)) D.res = c.res; if (F.DEPTHS.includes(c.depth)) D.depth = c.depth; if (['comic', 'real', 'manga'].includes(c.look)) D.look = c.look; if (['ruecken', 'boden'].includes(c.fall)) D.fall = c.fall; if (['figur', 'gesicht', 'fx'].includes(c.sheet)) D.sheet = c.sheet; if (F.FXCOLORS[c.fxcolor]) D.fxcolor = c.fxcolor; if (c.fxseed > 0) D.fxseed = c.fxseed >>> 0;
-  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'aim', ...Object.keys(F.GRUPPEN), 'shadow', 'rim', 'fix']) D[k] = !!c[k]; D.blitz = c.blitz !== false; D.kulisse = c.kulisse !== false; D.plus = !!c.plus && D.mode === 'multi'; D.plusRand = c.plusRand !== false; if (F.FORMEN[c.form]) D.form = c.form; for (const h in c.tausch || {}) if (hex(h) && hex(c.tausch[h])) D.tausch[h.toLowerCase()] = c.tausch[h].toLowerCase(); D.schaden = [1, 2].includes(c.schaden) ? c.schaden : 0; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && [3, 4].includes(c.mc.length) && c.mc.every(n16)) D.mc = c.mc;
+  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'aim', ...Object.keys(F.GRUPPEN), 'shadow', 'rim', 'fix']) D[k] = !!c[k]; D.blitz = c.blitz !== false; D.kulisse = c.kulisse !== false; D.plus = !!c.plus && D.mode === 'multi'; D.plusRand = c.plusRand !== false; if (F.FORMEN[c.form]) D.form = c.form; for (const h in c.tausch || {}) if (hex(h) && hex(c.tausch[h])) D.tausch[h.toLowerCase()] = c.tausch[h].toLowerCase(); D.schaden = [1, 2].includes(c.schaden) ? c.schaden : 0; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && [3, 4].includes(c.mc.length) && c.mc.every(n16)) D.mc = c.mc.slice(0, 3);
   for (const k of F.COLOR_KEYS) if (c.mcMap && [0, 1, 2].includes(c.mcMap[k])) D.mcMap[k] = c.mcMap[k];
   const old = !(d.version >= 2);
   for (const k0 in d.edits || {}) { let k = k0; if (old) { if (/^(hires|multi)\//.test(k) || k.includes('/climbD/')) continue; k = k.replace('/climbU/', '/climb/'); } const e = {}; for (const i in d.edits[k0]) if (+i >= 0 && +i < 4096 && (n64(d.edits[k0][i]) || d.edits[k0][i] === -1)) e[i] = d.edits[k0][i]; o.edits[k] = e; }
@@ -315,7 +314,7 @@ function refresh() {
   $('gsform').replaceChildren(...Object.keys(F.FORMEN).map(k => el('option', { value: k, textContent: t(F.FORMEN[k]) }))); $('gsform').value = c.form || 'auto';
   $('fxcolor').replaceChildren(...Object.keys(F.FXCOLORS).map(k => el('option', { value: k, textContent: t(F.FXCOLORS[k]) }))); $('fxcolor').value = c.fxcolor;
   $('res').hidden = F.isC64(c); seg($('res'), { 8: '8', 16: '16', 32: '32', 48: '48', 64: '64' }, c.res, k => change(() => { c.res = +k; }));
-  $('spr').hidden = !F.isC64(c); seg($('spr'), { 1: '1 Sprite', 2: '2 Sprites', 4: 'bis 4 Sprites' }, c.spr, k => change(() => { c.spr = +k; })); $('mcdlab').hidden = !(c.mode === 'multi' && F.bigC64(c) && (!c.plus || c.sheet === 'fx')); $('mcdither').checked = c.mcDither;
+  $('spr').hidden = !F.isC64(c); seg($('spr'), { 1: '1 Sprite', 2: '2 Sprites', 4: 'bis 4 Sprites' }, c.spr, k => change(() => { c.spr = +k; })); $('mcdlab').hidden = !(c.mode === 'multi' && (F.bigC64(c) || c.plus && c.sheet === 'figur')); $('mcdither').checked = c.mcDither;
   seg($('phases'), { 2: 2, 3: '3 (1-2-3-2)', 4: 4, 8: 8 }, c.phases, k => change(() => { c.phases = +k; })); seg($('bgs'), BGS, view.bg, k => { view.bg = k; refresh(); });
   groupList(); playText(); $('seed').value = st.seed; $('group').value = st.group; $('name').value = st.name; $('speed').value = view.speed; $('undo').disabled = !hist.length; $('redo').disabled = !fut.length;
   const x = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('aria-label');

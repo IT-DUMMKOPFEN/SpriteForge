@@ -1,3 +1,9 @@
+**Neu in 1.6.2**
+
+- C64 Multicolor+: Alle Sprites einer Figur teilen sich jetzt dieselben drei Farben, auch bei 2 und 4 Sprites
+- Der Schalter „Multicolor mit Dithering“ steht bei Multicolor+ wieder oben neben den Phasen, für 1, 2 und 4 Sprites
+- Gesichter in C64 Multicolor und Multicolor+ neu gesetzt: klare Augen, Sonnenbrillen und Brillen statt schwarzer Balken, keine Striche neben dem Kopf, passendere Haarfarben, bei 2 Sprites wird die volle Breite genutzt
+
 **Neu in 1.6.1**
 
 - Gesichter neu gezeichnet: ein durchgehender Kopfumriss mit gleichmäßigem Licht statt der Schattenflecken auf der Wange, mandelförmige Augen mit Lid und Wimpern, Brauen, Nase, Lippen, Zähne, echtes Profil, natürliche Schultern
@@ -7,7 +13,7 @@
 
 **Neu in 1.6**
 
-- Neuer Farbmodus C64 Multicolor+: Figuren im Stil handgesetzter C64-Sprites mit dunklen Trennlinien, klarem Licht und Schatten und punktgenauen Gesichtern. Bei 2 und 4 Sprites haben die oberen und die unteren Sprites je eine eigene Farbe. Die bisherigen C64-Modi bleiben unverändert
+- Neuer Farbmodus C64 Multicolor+: Figuren im Stil handgesetzter C64-Sprites mit dunklen Trennlinien, klarem Licht und Schatten und punktgenauen Gesichtern. Die bisherigen C64-Modi bleiben unverändert
 - Gesichter jeder Figur für Dialoge: von vorn, vorn links, vorn rechts, links und rechts, mit sieben animierten Stimmungen, in allen Größen und C64-Auflösungen
 
 **Neu in 1.5.1**
