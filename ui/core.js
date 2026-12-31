@@ -1248,7 +1248,7 @@ const matHex = (c, m) => m === M.IRIS ? EYES[c.auge] || EYES.braun : m <= 8 ? c.
 // Liste der Ausgabefarben; Bildpunkte sind Nummern in dieser Liste, -1 = durchsichtig
 function outColors(c) {
   if (c.mode === 'bit' || c.mode === 'dither') return ['#000000', '#ffffff'];
-  if (c.mode === 'color') return colorsOf(c);
+  if (c.mode === 'color') { const l = colorsOf(c), z = c.tausch; return z && Object.keys(z).length ? l.map(h => z[h.toLowerCase()] || h) : l; } // im Editor geaenderte Farben: nur die Ausgabe, die Zeichnung bleibt
   if (c.mode === 'hires' || c.mode === 'hdither') return [c64[c.hiresColor]];
   return mcColors(c).map(i => c64[i]);
 }
@@ -1690,7 +1690,7 @@ function zip(files) { // unkomprimiert, reicht fuer die kleinen Dateien
 const DEF = {
   kind: 'mensch', sex: 'm', size: 'gross', build: 'normal', age: 'erwachsen', brust: 'normal', hair: 'kurz', face: 'normal', hat: 'keine', top: 'kurz', bottom: 'hose', weapon: 'pistole', wurf: 'stein', back: 'keiner', brille: 'keine', schuh: 'schuhe', hand: 'keine', auge: 'braun', ohr: 'normal', schweif: 'keiner', schmuck: 'keiner', bein: 'keine',
   colors: { skin: '#e8b08a', hair: '#5a3a1a', top: '#3a6ad8', bottom: '#3a3a6a', shoes: '#4a2f1c', hat: '#8a5a2a', accent: '#f0c840', weapon: '#8a8a96' },
-  mode: 'color', style: '16', outline: true, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', fall: 'ruecken', fix: false, fixed: { 16: 'sweetie-16', 32: 'endesga-32', 64: 'resurrect-64' }, spr: 1, mcDither: false, sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, aim: false, blitz: true, klettern: false, bewegen: false, luft: false, waffen: false, szenen: false, tode: false, endboss: false, kulisse: true, schaden: 0, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
+  mode: 'color', style: '16', outline: true, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', fall: 'ruecken', fix: false, fixed: { 16: 'sweetie-16', 32: 'endesga-32', 64: 'resurrect-64' }, spr: 1, mcDither: false, sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, aim: false, blitz: true, klettern: false, bewegen: false, luft: false, waffen: false, szenen: false, tode: false, endboss: false, kulisse: true, schaden: 0, tausch: {}, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
 };
 const P_ = (group, name, o, colors) => ({ group, name, o, colors });
 const PRESETS = [
@@ -1793,7 +1793,7 @@ DEF.kopf = DEF.unten = 'normal';
 const clone = o => JSON.parse(JSON.stringify(o));
 const FIG = ['kind', 'sex', 'size', 'build', 'age', 'brust', 'kopf', 'unten', 'hair', 'face', 'auge', 'ohr', 'brille', 'hat', 'schmuck', 'top', 'bottom', 'bein', 'schuh', 'hand', 'weapon', 'wurf', 'back', 'schweif'];
 function preset(p, cur) {
-  const c = clone(cur || DEF), d = clone(DEF); FIG.forEach(k => c[k] = d[k]); Object.assign(c, p.o); c.schaden = 0; if (!p.o.auge) c.auge = ['braun', 'blau', 'gruen', 'braun', 'grau', 'violett', 'blau', 'gold', 'tuerkis', 'gruen'][[...p.name].reduce((a, q) => a * 31 + q.charCodeAt(0) >>> 0, 7) % 10]; c.colors = Object.assign(d.colors, p.colors);
+  const c = clone(cur || DEF), d = clone(DEF); FIG.forEach(k => c[k] = d[k]); Object.assign(c, p.o); c.schaden = 0; c.tausch = {}; if (!p.o.auge) c.auge = ['braun', 'blau', 'gruen', 'braun', 'grau', 'violett', 'blau', 'gold', 'tuerkis', 'gruen'][[...p.name].reduce((a, q) => a * 31 + q.charCodeAt(0) >>> 0, 7) % 10]; c.colors = Object.assign(d.colors, p.colors);
   if (!facesOf(c.kind)[c.face]) c.face = Object.keys(facesOf(c.kind))[0]; c.mcAuto = true; c.mcMap = {}; return c;
 }
 
@@ -1807,7 +1807,7 @@ const RC = {
 };
 const RANDOM_GROUPS = { alle: 'Alle', menschen: 'Menschen', tiere: 'Tiere', roboter: 'Roboter', aliens: 'Aliens', goblins: 'Goblins', monster: 'Monster', klein: 'Kleine Wesen', misch: 'Mischwesen', boss: 'Endgegner', fallen: 'Geschütze und Fallen', reiter: 'Reiter und Fahrer', dorf: 'Dorfbewohner' };
 function randomize(cur, seed, locks, group) {
-  const r = rng(seed), c = clone(cur), pick = a => a[Math.floor(r() * a.length)], K = o => Object.keys(o); locks = locks || {};
+  const r = rng(seed), c = { ...clone(cur), tausch: {} }, pick = a => a[Math.floor(r() * a.length)], K = o => Object.keys(o); locks = locks || {};
   const set = (k, v) => { if (!locks[k]) c[k] = v; }; // v wird immer gewuerfelt, damit Schloesser den Rest nicht verschieben
   const kinds = { alle: ['mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'roboter', 'roboter', 'goblin', 'alien', 'monster', 'skelett', 'tier', 'affe', ...KLEINE], tiere: [...ANIMALS, 'affe'], menschen: ['mensch'], roboter: ['roboter', 'roboter', 'roboter', ...BOTS], aliens: ['alien', 'alien', 'alien', 'ufo', 'qualle', 'dreibein', 'flausch', 'stielauge', 'krake', 'raubpflanze', 'tausendfuss'], goblins: ['goblin'], monster: ['monster', 'monster', 'skelett', 'tier', 'auge', 'schleim', 'drache', 'dino', 'geist', ...MONSTER_NEU, ...MONSTER_NEU], boss: BOSSE, fallen: FALLEN, reiter: ['mensch', 'mensch', 'mensch', 'goblin', 'skelett'], dorf: ['mensch'], misch: ['mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'roboter', 'goblin'], klein: ['goblin', 'tier', 'roboter', ...KLEINE] }[group || 'alle'];
   set('kind', pick(kinds)); const k = c.kind, hum = k === 'mensch', cr = isCreature(k);

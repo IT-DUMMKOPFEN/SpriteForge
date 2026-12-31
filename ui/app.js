@@ -114,11 +114,11 @@ function colorsUI() {
     const g = el('div', { className: 'seg small' }); seg(g, { 8: '8-Bit', 16: '16-Bit' }, c.style, v => change(() => { c.style = v; }));
     const o = el('input', { type: 'checkbox', checked: c.outline, onchange: () => change(() => { c.outline = o.checked; }) });
     box.append(c.fix ? '' : el('div', { className: 'opt' }, el('span', { textContent: t('Palette') }), p, ''), el('div', { className: 'opt' }, el('span', { textContent: t('Stil') }), g, ''), el('div', { className: 'opt' }, el('span', { textContent: t('Umriss') }), el('label', { className: 'check' }, o, t('schwarz')), ''));
-    if (c.palette === 'own' && !c.fix) { const w = el('div', { className: 'pal' }); c.ownPalette.forEach((h, i) => { const q = el('input', { type: 'color', value: h, ariaLabel: t('Farbe') + ' ' + i }); q.onchange = () => change(() => { c.ownPalette[i] = q.value; }); w.append(q); }); box.append(w); }
+    if (c.palette === 'own' && !c.fix) { const w = el('div', { className: 'pal' }); c.ownPalette.forEach((h, i) => { const q = el('input', { type: 'color', value: (c.tausch || {})[h.toLowerCase()] || h, ariaLabel: t('Farbe') + ' ' + i }); q.onchange = () => change(() => { if (c.tausch) delete c.tausch[h.toLowerCase()]; c.ownPalette[i] = q.value; }); w.append(q); }); box.append(w); }
   } else box.append(el('p', { className: 'hint', textContent: t(fx ? 'Weiß auf schwarz, heiße Stellen sind heller.' : c.mode === 'bit' ? 'Weiß auf schwarz, die Farben der Figur spielen hier keine Rolle.' : 'Die Helligkeit der Farben bestimmt die Rasterung.') }));
   if (c.mode === 'bit' || fx) return;
-  const cols = F.isC64(c) ? c64 : F.colorsOf(c);
-  colorKeys().forEach(k => { const i = F.match(c.colors[k], cols, null, k === 'skin'); box.append(colorRow(k, t(CLABEL[k]), cols[i], lock('c_' + k, t('Farbe') + ' ' + t(CLABEL[k])))); if (view.open === k) box.append(swatches(cols, i, n => change(() => { c.colors[k] = cols[n]; }), c.palette === 'c64' && !c.fix && F.depthOf(c) === 16 || F.isC64(c) ? NAMES : null)); });
+  const cols = F.isC64(c) ? c64 : F.colorsOf(c), zeig = F.isC64(c) || c.mode !== 'color' ? cols : F.outColors(c);
+  colorKeys().forEach(k => { const i = F.match(c.colors[k], cols, null, k === 'skin'); box.append(colorRow(k, t(CLABEL[k]), zeig[i], lock('c_' + k, t('Farbe') + ' ' + t(CLABEL[k])))); if (view.open === k) box.append(swatches(zeig, i, n => change(() => { c.colors[k] = cols[n]; }), c.palette === 'c64' && !c.fix && F.depthOf(c) === 16 || F.isC64(c) ? NAMES : null)); });
 }
 // Feste Palette: bleibt bei Vorlagen, Zufall und Stilwechsel eingeschaltet
 function fixUI(box) {
@@ -166,6 +166,19 @@ function tick(t) {
 /* ---------- Pixel-Editor ---------- */
 const curRow = () => rows.find(r => r.id === view.row), rowIdx = () => rows.findIndex(r => r.id === view.row);
 const mono = () => F.isMono(st.c), blank = () => mono() ? 0 : -1;
+// Gewaehlte Zeichenfarbe aendern: gilt fuer alle Bilder. C64: eine der 16 Farben, sonst frei
+function inkEdit() {
+  const c = st.c, box = $('inkedit'), i = view.ink; box.replaceChildren(); if (mono() || i < 0) return; const cur = F.outColors(c)[i], c64 = F.PALETTES.c64.colors;
+  if (F.isC64(c)) {
+    const multi = c.mode === 'multi', NAMES = F.C64_NAMES.map(t), n = multi ? F.mcColors(c)[i] : c.hiresColor, b = el('button', { id: 'inkbtn', textContent: t(view.farbe ? 'Auswahl schließen' : 'Farbe ändern'), onclick: () => { view.farbe = !view.farbe; select(); } }), sw = el('span', { className: 'sw' }); sw.style.background = cur; b.setAttribute('aria-expanded', !!view.farbe);
+    box.append(el('div', { className: 'row' }, sw, el('span', { className: 'grow', textContent: (multi ? F.MC_ROLES[i] + ': ' : '') + NAMES[n] }), b));
+    if (view.farbe) box.append(swatches(c64, n, k => change(() => { if (multi) { st.c.mc = F.mcColors(st.c).slice(); st.c.mc[i] = k; st.c.mcAuto = false; } else st.c.hiresColor = k; }), NAMES));
+    if (multi && !c.mcAuto) box.append(el('p', { className: 'hint' }, el('button', { className: 'link', id: 'inkback', textContent: t('Farben wieder automatisch wählen'), onclick: () => change(() => { st.c.mcAuto = true; }) }))); return;
+  }
+  const alt = F.colorsOf(c)[i].toLowerCase(), q = el('input', { type: 'color', value: cur, id: 'inkcolor', ariaLabel: t('Farbe ändern') }); q.onchange = () => { const v = q.value.toLowerCase(); change(() => { const z = { ...st.c.tausch }; if (v === alt) delete z[alt]; else z[alt] = v; st.c.tausch = z; }); };
+  const row = el('div', { className: 'row' }, el('span', { textContent: t('Farbe ändern') }), q, el('span', { className: 'grow', textContent: cur.toUpperCase() })), z = c.tausch || {}, n = F.colorsOf(c).filter(h => z[h.toLowerCase()]).length; if (z[alt]) row.append(el('button', { id: 'inkback', textContent: t('Zurück'), title: t('Ursprüngliche Farbe wiederherstellen'), onclick: () => change(() => { const y = { ...st.c.tausch }; delete y[alt]; st.c.tausch = y; }) })); box.append(row);
+  if (n) box.append(el('p', { className: 'hint' }, el('button', { className: 'link', textContent: t('Alle geänderten Farben zurücksetzen'), onclick: () => change(() => { st.c.tausch = {}; }) }))); if (n && c.fix) box.append(el('p', { className: 'hint', textContent: t('Geänderte Farben weichen von der festen Palette ab.') }));
+}
 function select() {
   cards.forEach(c => c.b.setAttribute('aria-pressed', c.r.id === view.row)); const ri = rowIdx(), n = st.c.phases;
   $('edtitle').textContent = t('Pixel-Editor') + ': ' + t(curRow().name);
@@ -174,7 +187,8 @@ function select() {
   { const b = F.boxOf(st.c, curRow(), view.f), q = $('sprbox'); q.hidden = !b; if (b) { Object.assign(q.style, { left: b.x / FW * 100 + '%', top: b.y / FH * 100 + '%', width: b.n * 24 / FW * 100 + '%', height: b.r * 21 / FH * 100 + '%' }); q.className = 'n' + b.n + ' r' + b.r; } }
   const cols = F.outColors(st.c); if (view.ink >= cols.length) view.ink = cols.length - 1; if (mono() && view.ink < 0) view.ink = 1;
   const inks = []; if (!mono()) inks.push([-1, null, t('Durchsichtig')]); cols.forEach((h, i) => inks.push([i, h, st.c.mode === 'multi' ? F.MC_ROLES[i] : h]));
-  $('inks').replaceChildren(...inks.map(([i, h, n]) => { const b = el('button', { title: n, className: h ? '' : 'none', onclick: () => { view.ink = i; if (view.tool === 'erase' || view.tool === 'pick') view.tool = 'pen'; select(); } }); b.setAttribute('aria-label', n); if (h) b.style.background = h; b.setAttribute('aria-pressed', i === view.ink); return b; }));
+  $('inks').replaceChildren(...inks.map(([i, h, n]) => { const b = el('button', { title: n, className: h ? '' : 'none', onclick: e => { const zwei = e.detail > 1 && i >= 0; view.ink = i; if (view.tool === 'erase' || view.tool === 'pick') view.tool = 'pen'; if (zwei) view.farbe = true; select(); if (zwei) $('inkedit').querySelector('input[type=color]')?.click(); } }); b.setAttribute('aria-label', n); if (h) b.style.background = h; b.setAttribute('aria-pressed', i === view.ink); return b; }));
+  inkEdit();
   $('brush').hidden = FW < 32; seg($('brush'), { 1: '1', 2: '2', 3: '3', 4: '4' }, view.brush, k => { view.brush = +k; select(); });
   seg($('tools'), TOOLS, view.tool, k => { view.tool = k; select(); });
   $('paste').disabled = !clip || clip.mode !== st.c.mode || clip.fw !== FW; $('reset').disabled = !st.edits[F.editKey(st.c, view.row, view.f)]; $('resetall').disabled = !Object.keys(st.edits).length;
@@ -254,7 +268,7 @@ function clean(d) { // fremde oder alte Dateien auf gueltige Werte bringen
   for (const k of F.FIG) if (k !== 'face' && F.OPT[k][c[k]]) D[k] = c[k]; const OLD = { brille: 'brille', sonnenbrille: 'sonnen', augenklappe: 'klappe' }; if (OLD[c.face] && !(d.version >= 3)) D.brille = OLD[c.face]; D.face = F.facesOf(D.kind)[c.face] ? c.face : Object.keys(F.facesOf(D.kind))[0];
   for (const k of F.COLOR_KEYS) if (c.colors && hex(c.colors[k])) D.colors[k] = c.colors[k].toLowerCase();
   if (F.MODES[c.mode]) D.mode = c.mode; if (F.PALETTES[c.palette]) D.palette = c.palette; D.fixed = { ...D.fixed }; for (const n of F.DEPTHS) if (F.FIXPAL[n].some(p => p.id === c.fixed?.[n])) D.fixed[n] = c.fixed[n]; if (['8', '16'].includes(c.style)) D.style = c.style; if (F.PHASEN.includes(c.phases)) D.phases = c.phases; if (F.RES.includes(c.res)) D.res = c.res; if (F.DEPTHS.includes(c.depth)) D.depth = c.depth; if (['comic', 'real', 'manga'].includes(c.look)) D.look = c.look; if (['ruecken', 'boden'].includes(c.fall)) D.fall = c.fall; if (['figur', 'fx'].includes(c.sheet)) D.sheet = c.sheet; if (F.FXCOLORS[c.fxcolor]) D.fxcolor = c.fxcolor; if (c.fxseed > 0) D.fxseed = c.fxseed >>> 0;
-  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'aim', ...Object.keys(F.GRUPPEN), 'shadow', 'rim', 'fix']) D[k] = !!c[k]; D.blitz = c.blitz !== false; D.kulisse = c.kulisse !== false; D.schaden = [1, 2].includes(c.schaden) ? c.schaden : 0; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && c.mc.length === 3 && c.mc.every(n16)) D.mc = c.mc;
+  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'aim', ...Object.keys(F.GRUPPEN), 'shadow', 'rim', 'fix']) D[k] = !!c[k]; D.blitz = c.blitz !== false; D.kulisse = c.kulisse !== false; for (const h in c.tausch || {}) if (hex(h) && hex(c.tausch[h])) D.tausch[h.toLowerCase()] = c.tausch[h].toLowerCase(); D.schaden = [1, 2].includes(c.schaden) ? c.schaden : 0; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && c.mc.length === 3 && c.mc.every(n16)) D.mc = c.mc;
   for (const k of F.COLOR_KEYS) if (c.mcMap && [0, 1, 2].includes(c.mcMap[k])) D.mcMap[k] = c.mcMap[k];
   const old = !(d.version >= 2);
   for (const k0 in d.edits || {}) { let k = k0; if (old) { if (/^(hires|multi)\//.test(k) || k.includes('/climbD/')) continue; k = k.replace('/climbU/', '/climb/'); } const e = {}; for (const i in d.edits[k0]) if (+i >= 0 && +i < 4096 && (n64(d.edits[k0][i]) || d.edits[k0][i] === -1)) e[i] = d.edits[k0][i]; o.edits[k] = e; }

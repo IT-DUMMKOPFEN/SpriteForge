@@ -1,3 +1,7 @@
+**Neu in 1.5.1**
+
+- Farben direkt im Pixel-Editor ändern: gewählte Zeichenfarbe austauschen, alle Bilder der Figur ziehen mit (C64: eine der 16 Farben, sonst frei wählbar)
+
 **Neu in 1.5**
 
 - 41 neue Bewegungen in Gruppen: Klettern und Hängen, Rennen und Rutschen, Wasser und Luft, Angriffe je Waffe, kleine Szenen, besondere Tode

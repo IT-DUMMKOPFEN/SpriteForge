@@ -77,6 +77,7 @@
     <div class="seg" id="tools" role="group" aria-label="Werkzeug"></div>
     <div class="seg small" id="brush" role="group" aria-label="Pinselgröße"><span class="seg-label">Pinsel</span></div>
     <div id="inks" role="group" aria-label="Zeichenfarbe"></div>
+    <div id="inkedit"></div>
     <label class="check"><input type="checkbox" id="both" checked> Gegenrichtung mitzeichnen</label>
     <div class="btns">
       <button id="copy">Frame kopieren</button><button id="paste">Einfügen</button>
@@ -132,6 +133,7 @@
     <p>Auf dem C64 belegt eine Figur mit Schatten zwei Hardware-Sprites. Die Figur braucht die kleinere Nummer.</p>
     <h3>Pixel-Editor</h3>
     <p>Bewegung in der Mitte anklicken, Frame wählen, zeichnen. Die rechte Maustaste löscht. Handarbeit gilt je Farbmodus, Größe und Phasenzahl. Eine neue Vorlage oder neues Würfeln entfernt sie, Rückgängig holt sie zurück.</p>
+    <p><b>Farbe ändern:</b> Unter den Zeichenfarben steht die gewählte Farbe. Änderst du sie dort, wechselt sie in allen Bildern der Figur, auch im PNG und in den C64-Daten. Ein Doppelklick auf eine Zeichenfarbe öffnet die Auswahl direkt.</p>
     <p><kbd>B</kbd> Stift, <kbd>E</kbd> Radierer, <kbd>G</kbd> Füllen, <kbd>I</kbd> Pipette, <kbd>←</kbd> <kbd>→</kbd> Frame, <kbd>↑</kbd> <kbd>↓</kbd> Bewegung, <kbd>Leertaste</kbd> Pause, <kbd>Cmd/Strg</kbd> + <kbd>Z</kbd> Rückgängig, <kbd>S</kbd> Projekt sichern, <kbd>O</kbd> Öffnen</p>
     <h3>C64-Daten</h3>
     <p>Unter „Exportieren“ gibt es für 1-Bit (16x16) und C64 die Sprites als BIN (64 Byte je Sprite) und als ACME-Quelltext, deutsch und englisch kommentiert. Der Quelltext läuft direkt: Er zeigt alle Bewegungen, Joystick in Port 2 wechselt sie, Feuer hält an. Mit <code>DEMO = 0</code> bleiben nur Farben, Tabellen und Sprites für dein eigenes Programm. Byte 64 enthält die Spritefarbe, bei Multicolor ist zusätzlich Bit 7 gesetzt.</p>
@@ -188,6 +190,7 @@
     <p>On the C64 a character with a shadow takes two hardware sprites. The character needs the lower number.</p>
     <h3>Pixel editor</h3>
     <p>Click an animation in the middle, pick a frame, draw. The right mouse button erases. Manual edits belong to one color mode, size and phase count. A new template or a new roll removes them, undo brings them back.</p>
+    <p><b>Change a color:</b> The selected color is shown below the drawing colors. Change it there and it changes in every frame of the character, in the PNG and in the C64 data too. Double-click a drawing color to open the picker directly.</p>
     <p><kbd>B</kbd> pen, <kbd>E</kbd> eraser, <kbd>G</kbd> fill, <kbd>I</kbd> picker, <kbd>←</kbd> <kbd>→</kbd> frame, <kbd>↑</kbd> <kbd>↓</kbd> animation, <kbd>Space</kbd> pause, <kbd>Cmd/Ctrl</kbd> + <kbd>Z</kbd> undo, <kbd>S</kbd> save project, <kbd>O</kbd> open</p>
     <h3>C64 data</h3>
     <p>“Export” offers the sprites for 1-bit (16x16) and C64 modes as BIN (64 bytes per sprite) and as ACME source, commented in German and English. The source runs as it is: it shows every animation, a joystick in port 2 switches them, fire pauses. With <code>DEMO = 0</code> only colors, tables and sprites remain for your own program. Byte 64 holds the sprite color, multicolor also sets bit 7.</p>
