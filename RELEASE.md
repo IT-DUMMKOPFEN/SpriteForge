@@ -1,3 +1,10 @@
+**Neu in 1.6.1**
+
+- Gesichter neu gezeichnet: ein durchgehender Kopfumriss mit gleichmäßigem Licht statt der Schattenflecken auf der Wange, mandelförmige Augen mit Lid und Wimpern, Brauen, Nase, Lippen, Zähne, echtes Profil, natürliche Schultern
+- Gesichtsform automatisch oder wählbar: oval, rund, lang, eckig, Herz, Raute, Dreieck
+- Gesichter in 8x8, 16x16 und aus einem C64-Sprite mit einzeln gesetzten Augen und Mündern
+- Dithering für C64 Multicolor+, auch bei einem Sprite
+
 **Neu in 1.6**
 
 - Neuer Farbmodus C64 Multicolor+: Figuren im Stil handgesetzter C64-Sprites mit dunklen Trennlinien, klarem Licht und Schatten und punktgenauen Gesichtern. Bei 2 und 4 Sprites haben die oberen und die unteren Sprites je eine eigene Farbe. Die bisherigen C64-Modi bleiben unverändert

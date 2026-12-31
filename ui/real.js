@@ -632,7 +632,7 @@ function draw(c, base, i, N, map) { c = mischen(c);
   MAP = map || null; try { return paint(c, base, i, N); } finally { MAP = null; }
 }
 function paint(c, base, i, N) {
-  const wild = F.isCreature(c.kind), make = F.BASE[base].gs ? F.PORTRAIT : wild ? F.WESEN : figure, small = N < 30, big = make(c, base, i, N === 8 ? 64 : small ? N * 4 : N, small ? 3 : N < 40 ? 1.7 : 1); if (F.BASE[base].neu || c.schaden && !F.BASE[base].gs) F.BEW.nach(big, c, base, i); const o = small ? reduce(big, N) : big;
+  const wild = F.isCreature(c.kind), make = F.BASE[base].gs ? F.PORTRAIT : wild ? F.WESEN : figure, small = N < 30, big = make(c, base, i, N === 8 ? 64 : small ? N * 4 : N, small ? 3 : N < 40 ? 1.7 : 1); if (F.BASE[base].neu || c.schaden && !F.BASE[base].gs) F.BEW.nach(big, c, base, i); const o = small ? reduce(big, N) : big; if (small && F.BASE[base].gs) F.WINZIG(o, big, c);
   if (c.look !== 'real' && fett(c)) { cel(o, c); if (!wild) stampFett(o, big.eyes, c); }
   else if (c.look !== 'real') { cel(o, c); if (c.look === 'comic') { if (N > 28) contour(o); else plainTone(o); } if (!wild) stampEyes(o, big.eyes, c, N / V, small); } return o;
 }

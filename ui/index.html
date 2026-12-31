@@ -37,7 +37,8 @@
       <div class="opt" style="margin-top:9px"><span>Farbe</span><select id="fxcolor" aria-label="Farbe der Explosionen"></select></div>
       <p class="hint">22 Effekte mit 2, 3, 4 oder 8 Phasen. Jedes Würfeln verteilt Funken, Rauch und Trümmer neu.</p>
     </section>
-    <section id="gspanel"><h2>Gesichter</h2><p class="hint">Die aktuelle Figur aus fünf Blickrichtungen und in sieben Stimmungen, zum Beispiel für Dialoge.</p></section>
+    <section id="gspanel"><h2>Gesichter</h2><p class="hint">Die aktuelle Figur aus fünf Blickrichtungen und in sieben Stimmungen, zum Beispiel für Dialoge.</p>
+      <div class="opt"><span>Gesichtsform</span><select id="gsform" aria-label="Gesichtsform"></select></div></section>
     <div class="fold"><button class="link" id="foldall">Alle aufklappen</button><button class="link" id="foldnone">Alle zuklappen</button></div>
     <details class="sec" id="s_zufall"><summary><b>Zufall</b><em></em></summary>
       <div class="dice">
@@ -111,7 +112,7 @@
     <h3>Kampf und Explosionen</h3>
     <p>Mit „Kampf“ kommen 15 Bewegungen für Karate- und Prügelspiele dazu. Oben links wechselst du zu den Explosionen, sie nutzen dieselben Farbmodi, Größen und Exporte.</p>
     <h3>Gesichter</h3>
-    <p>Oben links wechselst du zu den Gesichtern der aktuellen Figur, zum Beispiel für Dialoge. Es gibt fünf Blickrichtungen (von vorn, vorn links, vorn rechts, links, rechts) und sieben Stimmungen: ruhig mit Blinzeln, reden, lachen, wütend, traurig, erschrocken und Schmerz. Frisur, Hut, Brille, Bart, Kleidung und Tierköpfe kommen von der Figur. Farbmodi, Größen, Phasen, Editor und Exporte sind dieselben. Arten ohne Kopf, etwa Ufos und Geschütze, zeigen sich ganz.</p>
+    <p>Oben links wechselst du zu den Gesichtern der aktuellen Figur, zum Beispiel für Dialoge. Es gibt fünf Blickrichtungen (von vorn, vorn links, vorn rechts, links, rechts) und sieben Stimmungen: ruhig mit Blinzeln, reden, lachen, wütend, traurig, erschrocken und Schmerz. Frisur, Hut, Brille, Bart, Kleidung und Tierköpfe kommen von der Figur. Die Gesichtsform (oval, rund, lang, eckig, Herz, Raute, Dreieck) wird automatisch gewählt oder von dir festgelegt. Farbmodi, Größen, Phasen, Editor und Exporte sind dieselben. Arten ohne Kopf, etwa Ufos und Geschütze, zeigen sich ganz.</p>
     <h3>Farbmodi</h3>
     <ul>
       <li><b>1-Bit</b> und <b>1-Bit Dithering</b>: weiß auf schwarz</li>
@@ -120,7 +121,7 @@
       <li><b>32 Farben</b> und <b>64 Farben</b>: feinere Schattierung mit bis zu 7 oder 13 Tönen je Teil. Paletten: passend zur Figur, Amiga (64 als Extra Halfbrite), NES (nur bei 64) oder eigene</li>
       <li><b>C64 Hires</b> und <b>C64 Hires Dithering</b>: eine Farbe, Figur 20x20 in einem Sprite oder 42 Pixel hoch aus mehreren</li>
       <li><b>C64 Multicolor</b>: drei Farben, jeder Bildpunkt ist zwei Pixel breit, Größen wie bei Hires</li>
-      <li><b>C64 Multicolor+</b>: wie von Hand gesetzt, mit dunklen Trennlinien und klaren Gesichtern. Aus 2 oder 4 Sprites haben die oberen und die unteren Sprites je eine eigene Spritefarbe, dazu die zwei gemeinsamen Farben. Den dunklen Umriss schaltest du unter „Farben“ ein und aus.</li>
+      <li><b>C64 Multicolor+</b>: wie von Hand gesetzt, mit dunklen Trennlinien und klaren Gesichtern. Aus 2 oder 4 Sprites haben die oberen und die unteren Sprites je eine eigene Spritefarbe, dazu die zwei gemeinsamen Farben. Den dunklen Umriss schaltest du unter „Farben“ ein und aus, ebenso Dithering für gerasterte Schatten und Lichter.</li>
     </ul>
     <h3>Größe</h3>
     <p>1-Bit, 1-Bit Dithering und 16, 32 oder 64 Farben gibt es in 8x8, 16x16, 32x32, 48x48 und 64x64 Pixel. Große Figuren haben mehr Details und eine feinere Schattierung. In den C64-Modi wählst du, aus wie vielen Sprites die Figur besteht:</p>
@@ -171,7 +172,7 @@
     <h3>Combat and explosions</h3>
     <p>“Combat” adds 15 animations for karate and brawler games. Switch to explosions at the top left, they use the same color modes, sizes and exports.</p>
     <h3>Faces</h3>
-    <p>Switch to the faces of the current character at the top left, for example for dialogs. There are five view directions (front, front left, front right, left, right) and seven moods: calm with blinking, talking, laughing, angry, sad, startled and pain. Hair, hat, glasses, beard, clothes and animal heads come from the character. Color modes, sizes, phases, editor and exports are the same. Kinds without a head, such as UFOs and turrets, are shown whole.</p>
+    <p>Switch to the faces of the current character at the top left, for example for dialogs. There are five view directions (front, front left, front right, left, right) and seven moods: calm with blinking, talking, laughing, angry, sad, startled and pain. Hair, hat, glasses, beard, clothes and animal heads come from the character. The face shape (oval, round, long, square, heart, diamond, triangle) is picked automatically or set by you. Color modes, sizes, phases, editor and exports are the same. Kinds without a head, such as UFOs and turrets, are shown whole.</p>
     <h3>Color modes</h3>
     <ul>
       <li><b>1-bit</b> and <b>1-bit dithering</b>: white on black</li>
@@ -180,7 +181,7 @@
       <li><b>32 colors</b> and <b>64 colors</b>: finer shading with up to 7 or 13 tones per part. Palettes: match character, Amiga (64 as Extra Halfbrite), NES (64 only) or your own</li>
       <li><b>C64 hires</b> and <b>C64 hires dithering</b>: one color, 20x20 character in one sprite or 42 pixels tall from several</li>
       <li><b>C64 multicolor</b>: three colors, every dot is two pixels wide, same sizes as hires</li>
-      <li><b>C64 Multicolor+</b>: drawn like by hand, with dark dividing lines and clear faces. With 2 or 4 sprites the upper and the lower sprites each have their own sprite color, plus the two shared colors. Turn the dark outline on and off under “Colors”.</li>
+      <li><b>C64 Multicolor+</b>: drawn like by hand, with dark dividing lines and clear faces. With 2 or 4 sprites the upper and the lower sprites each have their own sprite color, plus the two shared colors. Turn the dark outline on and off under “Colors”, and also dithering for patterned shadows and highlights.</li>
     </ul>
     <h3>Size</h3>
     <p>1-bit, 1-bit dithering and 16, 32 or 64 colors come in 8x8, 16x16, 32x32, 48x48 and 64x64 pixels. Large characters have more detail and finer shading. In the C64 modes you choose how many sprites make up the character:</p>
