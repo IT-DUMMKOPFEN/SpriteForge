@@ -8,10 +8,11 @@ const LABEL = { kind: 'Art', kopf: 'Kopf', unten: 'Unterkörper', sex: 'Geschlec
 const UIMODES = { bit: F.MODES.bit, dither: F.MODES.dither, color: F.MODES.color, color32: '32 Farben', color64: '64 Farben', hires: F.MODES.hires, hdither: F.MODES.hdither, multi: F.MODES.multi };
 const setMode = k => change(() => { const c = st.c, m = /^color/.test(k) ? 'color' : k, d = +k.slice(5) || 16; c.mode = m; view.open = null; if (m !== 'color') return; if (c.palette === 'own' && c.ownPalette.length < d) { const o = c.ownPalette.slice(); for (const h of F.colorsOf({ ...c, depth: d, palette: 'auto' })) if (o.length < d && !o.includes(h)) o.push(h); while (o.length < d) o.push('#000000'); c.ownPalette = o; } c.depth = d; if (!F.palFor(c.palette, d)) c.palette = d > 16 || c.look !== 'comic' ? 'auto' : 'c64'; });
 const CLABEL = { skin: 'Haut / Körper', hair: 'Haare', top: 'Oberteil', bottom: 'Unterteil', shoes: 'Schuhe', hat: 'Kopfbedeckung', accent: 'Akzent', weapon: 'Waffe' };
-const CREATURE_COLORS = { schleim: ['skin', 'accent'], pilz: ['skin', 'hat', 'shoes'], spinne: ['skin', 'accent', 'shoes'], flieger: ['skin', 'accent', 'shoes'], auge: ['skin', 'accent'], wurm: ['skin', 'accent', 'hat'], krake: ['skin', 'accent'], minibot: ['skin', 'accent', 'shoes', 'weapon'], drohne: ['skin', 'accent', 'shoes', 'weapon'], geist: ['skin', 'accent'], schlange: ['skin', 'accent'], huhn: ['skin', 'accent'], vogel: ['skin', 'accent'] };
+const CREATURE_COLORS = { schleim: ['skin', 'accent'], pilz: ['skin', 'hat', 'shoes'], spinne: ['skin', 'accent', 'shoes'], flieger: ['skin', 'accent', 'shoes'], auge: ['skin', 'accent'], wurm: ['skin', 'accent', 'hat'], krake: ['skin', 'accent'], minibot: ['skin', 'accent', 'shoes', 'weapon'], drohne: ['skin', 'accent', 'shoes', 'weapon'], geist: ['skin', 'accent'], schlange: ['skin', 'accent'], huhn: ['skin', 'accent'], vogel: ['skin', 'accent'], roehrenpflanze: ['skin', 'accent', 'hat', 'shoes'] };
 const BGS = { dunkel: 'Dunkel', hell: 'Hell', karo: 'Karo', level: 'Test-Level' }, TOOLS = { pen: 'Stift', erase: 'Radierer', fill: 'Füllen', pick: 'Pipette' };
-const fresh = () => ({ c: F.preset(F.PRESETS[0]), edits: {}, name: 'Weltraumsoldat', seed: 1987, locks: {}, group: 'alle' });
+const fresh = () => ({ c: F.preset(F.PRESETS.find(p => p.name === 'Weltraumsoldat')), edits: {}, name: 'Weltraumsoldat', seed: 1987, locks: {}, group: 'alle' });
 let st = fresh(), view = { row: 'walkR', f: 0, bg: 'dunkel', speed: 1, play: true, pg: 'SciFi', tool: 'pen', ink: 1, brush: 1, open: null };
+let sec = { s_zufall: 1, s_vorlagen: 1, s_bewegungen: 1 }; // aufgeklappte Abschnitte links
 let hist = [], fut = [], clip = null, sheetCv = document.createElement('canvas'), rows = [], lang = window.I18N.lang;
 const canvas = cls => el('canvas', { width: FW, height: FH, className: cls || '' });
 
@@ -19,7 +20,7 @@ const canvas = cls => el('canvas', { width: FW, height: FH, className: cls || ''
 const snap = () => JSON.stringify(st);
 function change(fn, quiet) { hist.push(snap()); if (hist.length > 120) hist.shift(); fut = []; fn(); if (!quiet) refresh(); }
 function step(from, to) { if (!from.length) return; to.push(snap()); st = JSON.parse(from.pop()); refresh(); }
-let saveT; const autosave = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('sprite-forge', JSON.stringify({ st: { version: 8, ...st }, bg: view.bg, speed: view.speed, lang: window.I18N.lang })); } catch (e) { /* ohne Zwischenspeicher weiter */ } }, 300); };
+let saveT; const autosave = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('sprite-forge', JSON.stringify({ st: { version: 9, ...st }, bg: view.bg, speed: view.speed, sec, lang: window.I18N.lang })); } catch (e) { /* ohne Zwischenspeicher weiter */ } }, 300); };
 let toastT; const toast = m => { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 3200); };
 
 /* ---------- Bilder ---------- */
@@ -48,21 +49,50 @@ function flashRow(box) {
   const can = F.fires(st.c), q = el('input', { type: 'checkbox', id: 'blitz', checked: F.hasFlash(st.c), disabled: !can, onchange: () => change(() => { st.c.blitz = q.checked; }) });
   box.append(el('div', { className: 'opt' }, el('span', { textContent: t('Mündungsfeuer') }), el('label', { className: 'check' }, q, t(can ? 'beim Schießen zeigen' : 'braucht diese Waffe nicht')), ''));
 }
+const TEILE = { koerper: ['kind', 'sex', 'size', 'build', 'brust', 'age', 'unten', 'schweif'], kopf: ['kopf', 'face', 'hair', 'auge', 'ohr', 'brille', 'hat', 'schmuck'], kleidung: ['top', 'bottom', 'bein', 'schuh', 'hand'], waffe: ['weapon', 'wurf', 'back'] };
+const info = (id, txt) => { const q = $('s_' + id).querySelector('em'); q.textContent = txt; q.title = txt; };
 function figure() {
-  const box = $('figure'); box.replaceChildren();
-  for (const k of F.FIG) {
-    if (!uses(k)) continue; const list = k === 'face' ? F.facesOf(st.c.kind) : F.OPT[k], s = el('select', { ariaLabel: t(LABEL[k]) });
-    for (const o in list) s.append(el('option', { value: o, textContent: t(list[o]) })); s.value = st.c[k];
-    s.onchange = () => change(() => {
-      st.c[k] = s.value;
-      if (k === 'kind') { if (dropEdits()) toast(t('Handarbeit entfernt. Rückgängig holt sie zurück.')); if (!F.facesOf(s.value)[st.c.face]) st.c.face = Object.keys(F.facesOf(s.value))[0]; }
-      if (k === 'age' && s.value === 'alt') st.c.colors.hair = '#b2b2b2';
-    });
-    box.append(el('div', { className: 'opt' }, el('span', { textContent: t(LABEL[k]) }), s, lock(k, t(LABEL[k])))); if (k === 'weapon') flashRow(box);
+  const c = st.c;
+  for (const teil in TEILE) {
+    const box = $('f_' + teil), kurz = []; box.replaceChildren();
+    for (const k of TEILE[teil]) {
+      if (!uses(k)) continue; const list = k === 'face' ? F.facesOf(c.kind) : F.OPT[k], name = t(k === 'face' && F.FALLEN.includes(c.kind) ? 'Bauart' : LABEL[k]), s = el('select', { ariaLabel: name });
+      for (const o in list) s.append(el('option', { value: o, textContent: t(list[o]) })); s.value = c[k]; if (!['keine', 'keiner', 'normal'].includes(c[k])) kurz.push(t(list[c[k]]));
+      s.onchange = () => change(() => {
+        st.c[k] = s.value;
+        if (k === 'kind') { if (dropEdits()) toast(t('Handarbeit entfernt. Rückgängig holt sie zurück.')); if (!F.facesOf(s.value)[st.c.face]) st.c.face = Object.keys(F.facesOf(s.value))[0]; }
+        if (k === 'age' && s.value === 'alt') st.c.colors.hair = '#b2b2b2';
+      });
+      box.append(el('div', { className: 'opt' }, el('span', { textContent: name }), s, lock(k, name))); if (k === 'weapon') flashRow(box);
+    }
+    if (teil === 'koerper' && (F.isCreature(c.kind) || c.kind === 'roboter')) { const Z = { 0: 'Heil', 1: 'Beschädigt', 2: 'Fast zerstört' }, s = el('select', { ariaLabel: t('Zustand'), id: 'zustand', onchange: () => change(() => { st.c.schaden = +s.value; }) }); for (const k in Z) s.append(el('option', { value: k, textContent: t(Z[k]) })); s.value = c.schaden || 0; box.append(el('div', { className: 'opt' }, el('span', { textContent: t('Zustand') }), s, '')); if (c.schaden) kurz.push(t(Z[c.schaden])); }
+    if (teil === 'waffe') {
+      if (!uses('weapon')) flashRow(box);
+      if (uses('hair') || uses('back')) { const g = el('div', { className: 'seg small' }); g.style.gridColumn = '2 / -1'; g.style.flexWrap = 'wrap'; seg(g, { ruecken: 'über den Rücken', boden: 'nach unten' }, c.fall, v => change(() => { st.c.fall = v; })); box.append(el('div', { className: 'opt' }, el('span', { textContent: t('Haare und Umhang beim Krabbeln') }), g)); }
+    }
+    if (teil === 'kleidung') { const d = F.dress(c); if (['top', 'bottom', 'bein'].some(k => d[k] !== c[k])) box.append(el('p', { className: 'hint', textContent: t('Knappe Kleidung gibt es nur an erwachsenen Figuren in Größe Mittel oder Groß, hier wird die geschlossene Variante gezeichnet.') })); }
+    $('s_' + teil).hidden = !box.children.length; info(teil, kurz.join(', '));
   }
-  if (!uses('weapon')) flashRow(box);
-  if (uses('hair') || uses('back')) { const g = el('div', { className: 'seg small' }); g.style.gridColumn = '2 / -1'; g.style.flexWrap = 'wrap'; seg(g, { ruecken: 'über den Rücken', boden: 'nach unten' }, st.c.fall, v => change(() => { st.c.fall = v; })); box.append(el('div', { className: 'opt' }, el('span', { textContent: t('Haare und Umhang beim Krabbeln') }), g)); }
-  const d = F.dress(st.c); if (['top', 'bottom', 'bein'].some(k => d[k] !== st.c[k])) box.append(el('p', { className: 'hint', textContent: t('Knappe Kleidung gibt es nur an erwachsenen Figuren in Größe Mittel oder Groß, hier wird die geschlossene Variante gezeichnet.') }));
+}
+// Bewegungen: ganze Gruppen an- und abschalten
+const GRUPPE = { extras: 'Gehen, Treffer, Fallen, Nahkampf, Werfen', aim: 'Zielen in alle Richtungen', fight: 'Kampf', ...F.GRUPPEN, objects: 'Geschoss, Wurfobjekt' }, KOPFZEILE = { extras: 'Gehen, Treffer, Nahkampf', aim: 'Zielen' };
+const gruppeVon = r => r.neu || (r.aim ? 'aim' : r.fight ? 'fight' : r.obj ? 'objects' : r.extra ? 'extras' : '');
+function moves() {
+  const c = st.c, box = $('moves'), n = g => F.ROWS.filter(r => !r.fx && gruppeVon(r) === g && F.passt(c, r.base)).length, an = Object.keys(GRUPPE).filter(g => c[g] && n(g)).length;
+  const zeile = (id, txt, z, on, fn) => { const q = el('input', { type: 'checkbox', id, checked: on, disabled: !fn || !z, onchange: () => change(() => fn(q.checked)) }); return el('label', { className: 'mv' + (z ? '' : ' off'), title: z ? '' : t('Passt nicht zu dieser Figur') }, q, el('span', { textContent: t(txt) }), el('small', { textContent: z })); };
+  const alle = v => change(() => { for (const g in GRUPPE) if (!v || n(g)) st.c[g] = v; });
+  box.replaceChildren(el('div', { className: 'mvb' }, el('button', { textContent: t('Alle an'), id: 'mvall', onclick: () => alle(true) }), el('button', { textContent: t('Nur Grundbewegungen'), id: 'mvnone', onclick: () => alle(false) })), zeile('mvgrund', 'Grundbewegungen', n(''), true, null), ...Object.keys(GRUPPE).map(g => zeile(g, GRUPPE[g], n(g), !!c[g] && !!n(g), v => { st.c[g] = v; })));
+  const k = el('input', { type: 'checkbox', id: 'kulisse', checked: c.kulisse !== false, onchange: () => change(() => { st.c.kulisse = k.checked; }) }); box.append(el('label', { className: 'mv', style: 'margin-top:6px' }, k, el('span', { textContent: t('Kulisse mitzeichnen (Wand, Seil, Kiste, Tür …)') })));
+  info('bewegungen', `${rows.length} ${t('Reihen')}`);
+}
+// Team: vier Gegner aus der aktuellen Figur
+let teamKey = '';
+function teamUI(jetzt) {
+  if (!$('s_team').open && !jetzt || st.c.sheet === 'fx') { teamKey = ''; return; } const key = JSON.stringify([st.c, window.I18N.lang]); if (key === teamKey) return; teamKey = key; const box = $('team'), row = F.ROWS.find(x => x.id === (F.passt(st.c, 'walk') ? 'walkR' : 'idleR'));
+  const four = el('div', { className: 'four' }, ...F.team(st.c).map(m => { const fd = F.field(m.c), cv = el('canvas', { width: fd.w, height: fd.h }); toImage(cv.getContext('2d'), fd.w, fd.h, [[F.frame(m.c, row, 1), F.outColors(m.c)]]); return el('button', { onclick: () => { let had; change(() => { had = dropEdits(); st.c = m.c; st.name = `${st.name} ${t(m.name)}`.slice(0, 40); }); toast(t(m.name) + ': ' + t('übernommen. Rückgängig holt die vorige Figur zurück.')); } }, cv, t(m.name)); }));
+  box.replaceChildren(four, el('button', { id: 'teamzip', className: 'hot', textContent: t('Alle 4 als ZIP'), onclick: guard(async () => {
+    const alt = st, l = []; try { for (const m of F.team(alt.c)) { st = { ...alt, c: m.c, edits: {}, name: `${alt.name} ${t(m.name)}` }; l.push(await make.png()); if (kinds().includes('asm')) l.push(await make.bin(), await make.asm()); l.push(await make.project()); } } finally { st = alt; } await saveFile(`${safe(alt.name)}_${t('team')}.zip`, F.zip(l), 'application/zip');
+  }) }), el('p', { className: 'hint', textContent: t(F.isCreature(st.c.kind) ? 'Tiere, Monster und Geschütze unterscheiden sich in Größe und Farbe. Handarbeit wird nicht übernommen.' : 'Späher ist schmal und klein, Schwergewicht breit mit Helm, der Anführer trägt Krone und Umhang. Handarbeit wird nicht übernommen.') }));
 }
 function swatches(colors, cur, pick, names) { const p = el('div', { className: 'pal' }); colors.forEach((h, i) => { const b = el('button', { title: names ? names[i] : h, onclick: () => pick(i) }); b.setAttribute('aria-label', names ? names[i] : h); b.style.background = h; b.setAttribute('aria-pressed', i === cur); p.append(b); }); return p; }
 function colorRow(key, label, hex, right) { const s = el('span', { className: 'sw' }); s.style.background = hex; const b = el('button', { className: 'swbtn', onclick: () => { view.open = view.open === key ? null : key; colorsUI(); } }, s, t('ändern')); b.setAttribute('aria-expanded', view.open === key); b.setAttribute('aria-label', label + ': ' + t('ändern')); return el('div', { className: 'opt' }, el('span', { textContent: label }), b, right || ''); }
@@ -108,9 +138,10 @@ const colorKeys = () => CREATURE_COLORS[st.c.kind] || (F.isCreature(st.c.kind) ?
 
 let thumbKey = '';
 function thumbs() {
+  if (!$('s_vorlagen').open) { info('vorlagen', t(view.pg)); return; }
   const gs = ['Alle', ...new Set(F.PRESETS.map(p => p.group))], c0 = st.c, q = $('find').value.trim().toLowerCase();
   const key = JSON.stringify([view.pg, q, window.I18N.lang, c0.mode, c0.depth, c0.look, c0.palette, c0.fix && F.colorsOf(c0), c0.style, c0.outline, c0.shadow, c0.rim, c0.shadowColor, c0.hiresColor, c0.palette === 'own' && c0.ownPalette]); if (key === thumbKey) return; thumbKey = key;
-  $('groups').replaceChildren(...gs.map(g => { const n = g === 'Alle' ? F.PRESETS.length : F.PRESETS.filter(p => p.group === g).length, b = el('button', { onclick: () => { view.pg = g; $('find').value = ''; thumbs(); $('thumbs').scrollTop = 0; } }, t(g) + ' ', el('small', { textContent: n })); b.setAttribute('aria-pressed', !q && g === view.pg); return b; }));
+  $('groups').replaceChildren(...gs.map(g => el('option', { value: g, textContent: `${t(g)} (${g === 'Alle' ? F.PRESETS.length : F.PRESETS.filter(p => p.group === g).length})` }))); $('groups').value = view.pg; info('vorlagen', t(view.pg));
   const list = F.PRESETS.filter(p => q ? [p.name, t(p.name), t(p.group)].some(x => x.toLowerCase().includes(q)) : view.pg === 'Alle' || p.group === view.pg), row = F.ROWS.find(x => x.id === 'idleR');
   $('thumbs').replaceChildren(...list.map(p => {
     const c = F.preset(p, { ...c0, phases: 8, sheet: 'figur', spr: 1, res: c0.look !== 'comic' && !F.isC64(c0) ? 48 : 16 }), fd = F.field(c), cv = el('canvas', { width: fd.w, height: fd.h }), l = [[F.frame(c, row, 2), F.outColors(c)]]; if (F.hasShadow(c)) l.unshift([F.shadow(c, row, 2), [F.shadowColor(c)]]); toImage(cv.getContext('2d'), fd.w, fd.h, l);
@@ -121,8 +152,8 @@ function thumbs() {
 /* ---------- Animationen ---------- */
 let cards = [];
 function grid() {
-  rows = F.rowsFor(st.c); if (!rows.some(r => r.id === view.row)) view.row = st.c.sheet === 'fx' ? rows[0].id : 'walkR'; if (view.f >= st.c.phases) view.f = 0;
-  if (cards.length !== rows.length || cards.some((q, i) => q.r.id !== rows[i].id) || lang !== window.I18N.lang) { lang = window.I18N.lang; cards = rows.map(r => { const cv = canvas(), b = el('button', { className: 'card', onclick: () => { view.row = r.id; select(); } }, el('span', {}, cv), t(r.name)); return { b, cv, r, last: -2 }; }); $('grid').replaceChildren(...cards.map(c => c.b)); }
+  rows = F.rowsFor(st.c); if (!rows.some(r => r.id === view.row)) view.row = (rows.find(r => r.id === 'walkR') || rows.find(r => r.id === 'idleR') || rows[0]).id; if (view.f >= st.c.phases) view.f = 0;
+  if (cards.length !== rows.length || cards.some((q, i) => q.r.id !== rows[i].id) || lang !== window.I18N.lang) { lang = window.I18N.lang; cards = rows.map(r => { const cv = canvas(), b = el('button', { className: 'card', onclick: () => { view.row = r.id; select(); } }, el('span', {}, cv), t(r.name)); return { b, cv, r, last: -2 }; }); const l = [], viele = new Set(rows.map(gruppeVon)).size > 1; let g0 = null; for (const q of cards) { const g = gruppeVon(q.r); if (viele && g !== g0) l.push(el('h3', { textContent: t(g ? KOPFZEILE[g] || GRUPPE[g] : 'Grundbewegungen') })); g0 = g; l.push(q.b); } $('grid').replaceChildren(...l); }
   cards.forEach(c => { c.last = -2; c.cv.parentNode.className = 'bg-' + view.bg; }); $('sheetinfo').textContent = `PNG: ${st.c.phases * FW} x ${rows.length * FH} ${t('Pixel')}, ${rows.length} ${t('Reihen mit je')} ${st.c.phases} ${lang === 'en' ? 'phases' : 'Phasen'}, ${t('je Bild')} ${FW} x ${FH}`; $('stage').dataset.res = F.isC64(st.c) && !F.bigC64(st.c) ? 'c64' : FW; document.querySelector('main').classList.toggle('big', FW >= 32);
 }
 let clock = 0, lastT = 0;
@@ -223,7 +254,7 @@ function clean(d) { // fremde oder alte Dateien auf gueltige Werte bringen
   for (const k of F.FIG) if (k !== 'face' && F.OPT[k][c[k]]) D[k] = c[k]; const OLD = { brille: 'brille', sonnenbrille: 'sonnen', augenklappe: 'klappe' }; if (OLD[c.face] && !(d.version >= 3)) D.brille = OLD[c.face]; D.face = F.facesOf(D.kind)[c.face] ? c.face : Object.keys(F.facesOf(D.kind))[0];
   for (const k of F.COLOR_KEYS) if (c.colors && hex(c.colors[k])) D.colors[k] = c.colors[k].toLowerCase();
   if (F.MODES[c.mode]) D.mode = c.mode; if (F.PALETTES[c.palette]) D.palette = c.palette; D.fixed = { ...D.fixed }; for (const n of F.DEPTHS) if (F.FIXPAL[n].some(p => p.id === c.fixed?.[n])) D.fixed[n] = c.fixed[n]; if (['8', '16'].includes(c.style)) D.style = c.style; if (F.PHASEN.includes(c.phases)) D.phases = c.phases; if (F.RES.includes(c.res)) D.res = c.res; if (F.DEPTHS.includes(c.depth)) D.depth = c.depth; if (['comic', 'real', 'manga'].includes(c.look)) D.look = c.look; if (['ruecken', 'boden'].includes(c.fall)) D.fall = c.fall; if (['figur', 'fx'].includes(c.sheet)) D.sheet = c.sheet; if (F.FXCOLORS[c.fxcolor]) D.fxcolor = c.fxcolor; if (c.fxseed > 0) D.fxseed = c.fxseed >>> 0;
-  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'aim', 'shadow', 'rim', 'fix']) D[k] = !!c[k]; D.blitz = c.blitz !== false; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && c.mc.length === 3 && c.mc.every(n16)) D.mc = c.mc;
+  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'aim', ...Object.keys(F.GRUPPEN), 'shadow', 'rim', 'fix']) D[k] = !!c[k]; D.blitz = c.blitz !== false; D.kulisse = c.kulisse !== false; D.schaden = [1, 2].includes(c.schaden) ? c.schaden : 0; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && c.mc.length === 3 && c.mc.every(n16)) D.mc = c.mc;
   for (const k of F.COLOR_KEYS) if (c.mcMap && [0, 1, 2].includes(c.mcMap[k])) D.mcMap[k] = c.mcMap[k];
   const old = !(d.version >= 2);
   for (const k0 in d.edits || {}) { let k = k0; if (old) { if (/^(hires|multi)\//.test(k) || k.includes('/climbD/')) continue; k = k.replace('/climbU/', '/climb/'); } const e = {}; for (const i in d.edits[k0]) if (+i >= 0 && +i < 4096 && (n64(d.edits[k0][i]) || d.edits[k0][i] === -1)) e[i] = d.edits[k0][i]; o.edits[k] = e; }
@@ -244,12 +275,11 @@ $('name').onchange = () => change(() => { st.name = $('name').value.trim() || t(
 $('speed').oninput = () => { view.speed = +$('speed').value; autosave(); };
 const togglePlay = () => { view.play = !view.play; playText(); };
 function playText() { $('play').textContent = t(view.play ? 'Pause' : 'Abspielen'); $('play').setAttribute('aria-pressed', view.play); } $('play').onclick = togglePlay;
-$('extras').onchange = () => change(() => { st.c.extras = $('extras').checked; });
+$('groups').onchange = () => { view.pg = $('groups').value; $('find').value = ''; thumbs(); $('thumbs').scrollTop = 0; };
 $('find').oninput = thumbs; $('mcdither').onchange = () => change(() => { st.c.mcDither = $('mcdither').checked; });
-$('aim').onchange = () => change(() => { st.c.aim = $('aim').checked; });
-$('fight').onchange = () => change(() => { st.c.fight = $('fight').checked; });
 $('fxroll').onclick = () => change(() => { st.c.fxseed = Math.floor(Math.random() * 99999) + 1; st.edits = {}; }); $('fxcolor').onchange = () => change(() => { st.c.fxcolor = $('fxcolor').value; });
-$('objects').onchange = () => change(() => { st.c.objects = $('objects').checked; });
+for (const d of document.querySelectorAll('.sec')) { d.ontoggle = () => { sec[d.id] = d.open ? 1 : 0; if (d.id === 's_team') teamUI(); if (d.id === 's_vorlagen') { thumbKey = ''; thumbs(); } autosave(); }; }
+$('foldall').onclick = () => document.querySelectorAll('.sec').forEach(d => { d.open = true; }); $('foldnone').onclick = () => document.querySelectorAll('.sec').forEach(d => { d.open = false; });
 $('undo').onclick = () => step(hist, fut); $('redo').onclick = () => step(fut, hist);
 $('help').onclick = () => { $('rowlist').replaceChildren(...rows.map(r => el('li', { textContent: t(r.name) }))); $('dlg').showModal(); $('dlg').scrollTop = 0; };
 addEventListener('keydown', e => {
@@ -262,15 +292,16 @@ addEventListener('keydown', e => {
   else if (k === 'arrowup' || k === 'arrowdown') { if (e.target.type === 'range') return; e.preventDefault(); const n = rows.length; view.row = rows[(rowIdx() + (k === 'arrowup' ? n - 1 : 1)) % n].id; select(); }
 });
 
+const TEAMNAMEN = () => F.TEAM.map(t).join(', ');
 function refresh() {
-  const c = st.c; seg($('modes'), UIMODES, c.mode + (F.depthOf(c) > 16 ? F.depthOf(c) : ''), setMode);   const fx = c.sheet === 'fx'; document.body.classList.toggle('fx', fx); seg($('sheets'), { figur: 'Figuren', fx: 'Explosionen' }, c.sheet, k => change(() => { st.c.sheet = k; view.open = null; $('stage').scrollTop = 0; $('left').scrollTop = 0; })); seg($('looks'), { comic: 'Comic', real: 'Real', manga: 'Manga' }, c.look, setLook); $('fight').checked = c.fight;
+  const c = st.c; seg($('modes'), UIMODES, c.mode + (F.depthOf(c) > 16 ? F.depthOf(c) : ''), setMode);   const fx = c.sheet === 'fx'; document.body.classList.toggle('fx', fx); seg($('sheets'), { figur: 'Figuren', fx: 'Explosionen' }, c.sheet, k => change(() => { st.c.sheet = k; view.open = null; $('stage').scrollTop = 0; $('left').scrollTop = 0; })); seg($('looks'), { comic: 'Comic', real: 'Real', manga: 'Manga' }, c.look, setLook);
   $('fxcolor').replaceChildren(...Object.keys(F.FXCOLORS).map(k => el('option', { value: k, textContent: t(F.FXCOLORS[k]) }))); $('fxcolor').value = c.fxcolor;
   $('res').hidden = F.isC64(c); seg($('res'), { 8: '8', 16: '16', 32: '32', 48: '48', 64: '64' }, c.res, k => change(() => { c.res = +k; }));
   $('spr').hidden = !F.isC64(c); seg($('spr'), { 1: '1 Sprite', 2: '2 Sprites', 4: 'bis 4 Sprites' }, c.spr, k => change(() => { c.spr = +k; })); $('mcdlab').hidden = !(c.mode === 'multi' && F.bigC64(c)); $('mcdither').checked = c.mcDither;
   seg($('phases'), { 2: 2, 3: '3 (1-2-3-2)', 4: 4, 8: 8 }, c.phases, k => change(() => { c.phases = +k; })); seg($('bgs'), BGS, view.bg, k => { view.bg = k; refresh(); });
-  groupList(); playText(); $('seed').value = st.seed; $('group').value = st.group; $('name').value = st.name; $('extras').checked = c.extras; $('aim').checked = !!c.aim; $('objects').checked = c.objects; $('speed').value = view.speed; $('undo').disabled = !hist.length; $('redo').disabled = !fut.length;
+  groupList(); playText(); $('seed').value = st.seed; $('group').value = st.group; $('name').value = st.name; $('speed').value = view.speed; $('undo').disabled = !hist.length; $('redo').disabled = !fut.length;
   const x = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('aria-label');
-  drawSheet(); grid(); figure(); colorsUI(); thumbs(); select(); autosave();
+  drawSheet(); grid(); figure(); moves(); colorsUI(); thumbs(); teamUI(); select(); autosave(); info('zufall', `Seed ${st.seed}`); info('farben', c.mode === 'color' ? c.fix ? F.fixedPal(c).name : t(F.PALETTES[c.palette].name) : t(F.MODES[c.mode])); info('team', TEAMNAMEN());
   if (x && !document.activeElement?.getAttribute('aria-label')) { const f = [...document.querySelectorAll('[aria-label]')].find(q => q.getAttribute('aria-label') === x); if (f) f.focus({ preventScroll: true }); }
 }
 
@@ -284,6 +315,7 @@ const setLang = l => { window.I18N.set(l); seg($('langs'), { de: 'DE', en: 'EN' 
 })();
 
 Object.assign(window.I18N.EN, F.PRESET_EN);
-try { const s = JSON.parse(localStorage.getItem('sprite-forge')); if (s) { st = clean(s.st); if (BGS[s.bg]) view.bg = s.bg; if (s.speed >= .25 && s.speed <= 2) view.speed = s.speed; if (['de', 'en'].includes(s.lang)) window.I18N.lang = s.lang; } } catch (e) { /* Neustart mit Vorlage */ }
+try { const s = JSON.parse(localStorage.getItem('sprite-forge')); if (s) { st = clean(s.st); if (BGS[s.bg]) view.bg = s.bg; if (s.sec && typeof s.sec === 'object') for (const d of document.querySelectorAll('.sec')) if (d.id in s.sec) sec[d.id] = s.sec[d.id] ? 1 : 0; if (s.speed >= .25 && s.speed <= 2) view.speed = s.speed; if (['de', 'en'].includes(s.lang)) window.I18N.lang = s.lang; } } catch (e) { /* Neustart mit Vorlage */ }
+for (const d of document.querySelectorAll('.sec')) d.open = !!sec[d.id];
 setLang(window.I18N.lang); refresh(); requestAnimationFrame(tick);
 })();

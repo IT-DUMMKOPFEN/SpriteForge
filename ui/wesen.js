@@ -29,6 +29,7 @@ const FUR = (t, u, x, y) => (noise(Math.floor(x), Math.floor(y / 1.6)) - .5) * .
 const ALIAS = { stance: 'idle', punch: 'melee', upper: 'melee', punchlow: 'melee', kick: 'melee', kickhigh: 'melee', kicklow: 'melee', knee: 'melee', jumpkick: 'jump', jumppunch: 'jump', block: 'kneel', blocklow: 'kneel', roll: 'jump', bow: 'kneel', win: 'jump' };
 const BR = [0, .3, .72, 1, .94, .62, .28, .06];
 function pose(c, base, i) {
+  const Z = F.BEW && F.BASE[base] && F.BASE[base].neu ? F.BEW.tier(c, base, i) : null; if (Z) return Object.assign(pose(c, Z.as, Z.j), { base: Z.as, rot: 0, zu: 0 }, Z);
   const el = F.BASE[base] && F.BASE[base].el || 0; base = el ? F.BASE[base].as : ALIAS[base] || base; const a = { el, lean: el ? -el * .16 : 0, base, i, u: i / 8, w: Math.sin(i / 8 * TAU), w2: Math.sin(i / 4 * TAU), br: 0, mv: 0, low: 0, y: 0, ext: 0, fx: 0, open: 0, hurt: 0, d: 0, at: 0, dx: 0, air: 0, item: 0, climb: 0, face: c.face, look: c.look, mg: c.look !== 'real' };
   const SHF = [0, 1, 2, 2, 0, 0, 0, 0], WS = [0, 1, 2, 0, 0, 1, 2, 0]; if (base === 'idle' || base === 'kneel') a.br = BR[i];
   if (base === 'walk' || base === 'walkshoot') a.mv = 1; if (base === 'gehen') a.mv = .62; if (base === 'crawl' || base === 'crawlshoot') { a.mv = .7; a.low = 2; } if (base === 'kneel' || base === 'kneelshoot') a.low = 1;
@@ -100,7 +101,7 @@ function quad(W, c, a, k) {
   const nr = s.r1 * .6; W.c(T, S, Sx - 1, Sy + 1, s.r1 * .74, hx - 1.4, hy - .6, Math.min(nr, 3.8 * hs), { tex }); if (s.three) W.c(T, WP, mix(Sx, hx, .62) - 1.6, mix(Sy, hy, .62) + 2.6, 1.1, mix(Sx, hx, .62) + 2, mix(Sy, hy, .62) - 2.6, 1.1);
   const hd = W.at(hx, hy, ang, hs), p = HEADS[s.head || k](hd, a, c, s.hopt); muzzle(W, c, a, hd.pt(...p));
 }
-function muzzle(W, c, a, p) { if (!W.g) return; if (a.fx && F.hasFlash(c)) K.burst(W.g, [p[0] + 1.6 - (1 - cos(a.el || 0)) * 3, Math.min(V - 5, p[1] - sin(a.el || 0) * 6)], a.fx === 2 ? 4.8 : 2.6); if (a.item > 1) K.item(W.g, c, [Math.min(V - 4, p[0] + (a.item > 2 ? 5 : 0)), p[1]]); }
+function muzzle(W, c, a, p) { W.box.mz = p; if (!W.g) return; if (a.fx && F.hasFlash(c)) K.burst(W.g, [p[0] + 1.6 - (1 - cos(a.el || 0)) * 3, Math.min(V - 5, p[1] - sin(a.el || 0) * 6)], a.fx === 2 ? 4.8 : 2.6); if (a.item > 1) K.item(W.g, c, [Math.min(V - 4, p[0] + (a.item > 2 ? 5 : 0)), p[1]]); }
 function tailQ(W, s, a, x, y, tex) {
   const w = Math.sin(a.u * TAU) * (a.br || a.mv || a.base === 'idle' ? 1 : .3), dead = a.d > .3, L = (n, l, a0, a1, r0, r1, m, o) => { let X = x - s.r0 * .7, Y = y + s.r0 * .3; const pts = [[X, Y]]; for (let i = 1; i <= n; i++) { const t = i / n, g = dead ? 184 : mix(a0, a1, t) + w * 14 * t; X += cos(g) * l / n; Y = Math.max(r1 + .2, Y + sin(g) * l / n); pts.push([X, Y]); } W.line(BK, m || S, pts, r0, r1, { tex, ...o }); return pts; };
   switch (s.tail) {
@@ -260,14 +261,16 @@ for (const k in QUADS) KINDS[k] = (W, c, a) => quad(W, c, a, k);
 /* ---------- Ins Feld setzen ---------- */
 const HOVER = ['geist', 'drohne', 'ufo', 'qualle', 'auge', 'stielauge', 'flieger', 'fledermaus', 'schatten', 'flammengeist', 'vogel'], UPRIGHT = [...HOVER, 'krabbe', 'dreibein', 'flausch', 'radbot', 'kugelbot', 'laufbot', 'minibot', 'golem', 'yeti', 'baumgeist', 'kaktus', 'pilz', 'schleim', 'mimik', 'raubpflanze', 'krake'], TOPPLE = ['golem', 'yeti', 'baumgeist', 'kaktus', 'pilz'];
 const fits = new Map();
-function run(g, c, base, i, k, o, box) { const a = pose(c, base, i); let r = 0; if (a.climb && !UPRIGHT.includes(c.kind)) r = -90; if (a.d && TOPPLE.includes(c.kind)) r = -88 * a.d; const W = new Wx(g, box, [o[0] + a.dx * k, o[1] - (HOVER.includes(c.kind) ? a.y * .35 : a.y) * k], k, r), z = { ...a }; if (TOPPLE.includes(c.kind)) z.d = 0; if (a.d && TOPPLE.includes(c.kind)) z.hurt = 1; KINDS[c.kind](W, c, z); return box; }
+function run(g, c, base, i, k, o, box) { const a = pose(c, base, i); let r = a.rot || 0; if (a.climb && !UPRIGHT.includes(c.kind)) r = -90; if (a.d && TOPPLE.includes(c.kind)) r = -88 * a.d; const W = new Wx(g, box, [o[0] + a.dx * k, o[1] - (HOVER.includes(c.kind) ? a.y * .35 : a.y) * k], k, r), z = { ...a }; if (TOPPLE.includes(c.kind)) z.d = 0; if (a.d && TOPPLE.includes(c.kind)) z.hurt = 1; KINDS[c.kind](W, c, z); return box; }
 const B0 = () => [1e9, 1e9, -1e9, -1e9];
 function fit(c) { const key = [c.kind, c.look, c.size, c.face].join(); let f = fits.get(key); if (f) return f; const b = B0(); for (const q of ['idle', 'walk', 'gehen']) for (let i = 0; i < 8; i++) run(null, c, q, i, 1, [0, 0], b); const s = { klein: .64, mittel: .82, gross: 1 }[c.size], w = b[2] - b[0], h = b[3] - b[1]; f = { k: Math.min(1.25, 60 / w, 61 / Math.max(h, -b[1])) * s, mid: (b[0] + b[2]) / 2 }; if (fits.size > 400) fits.clear(); fits.set(key, f); return f; }
 function creature(c, base, i, N) {
   const f = fit(c), g = new K.Pic(N), o = [32 - f.mid * f.k, V - .3], climb = base === 'climb', b = run(null, c, base, i, f.k, o, B0()); let k = f.k;
   if (b[2] - b[0] > V || b[3] - b[1] > V) { const q = Math.min(V / (b[2] - b[0]), V / (b[3] - b[1])) * .985; k *= q; o[0] = 32 - f.mid * k; b.splice(0, 4, ...run(null, c, base, i, k, o, B0())); }
-  let dx = 0, dy = 0; if (climb && !UPRIGHT.includes(c.kind)) { dx = 32 - (b[0] + b[2]) / 2; dy = V - .6 - b[3] - (i % 4 < 2 ? 1.4 : 0); } else { if (b[0] < .4) dx = .4 - b[0]; else if (b[2] > V - .4) dx = V - .4 - b[2]; if (base === 'die' && i > 1 || b[3] > V - .2) dy = V - .3 - b[3]; } if (b[1] + dy < .3) dy = .3 - b[1];
-  run(g, c, base, i, k, [o[0] + dx, o[1] + dy], B0()); return g;
+  const Z = F.BASE[base].neu ? F.BEW.tier(c, base, i) : null;
+  let dx = 0, dy = 0; if (Z && (Z.rot || Z.mitte || Z.oben != null)) { dx = (Z.cx || 32) - (b[0] + b[2]) / 2; dy = Z.oben != null ? Z.oben - b[1] : Z.mitte ? Z.mitte - (b[1] + b[3]) / 2 : V - .3 - b[3] - (Z.y || 0) * k; if (b[2] + dx > V - .4) dx = V - .4 - b[2]; if (b[0] + dx < .4) dx = .4 - b[0]; if (b[3] + dy > V - .2) dy = V - .3 - b[3]; } else if (climb && !UPRIGHT.includes(c.kind)) { dx = 32 - (b[0] + b[2]) / 2; dy = V - .6 - b[3] - (i % 4 < 2 ? 1.4 : 0); } else { if (b[0] < .4) dx = .4 - b[0]; else if (b[2] > V - .4) dx = V - .4 - b[2]; if (base === 'die' && i > 1 || b[3] > V - .2) dy = V - .3 - b[3]; } if (b[1] + dy < .3) dy = .3 - b[1];
+  const b2 = [b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy], an = { x: b2[2], y: mix(b2[1], b2[3], .45), b: b2, s: k }; if (Z) F.BEW.kulisse(g, c, base, i, an, false);
+  const e = B0(); run(g, c, base, i, k, [o[0] + dx, o[1] + dy], e); an.mz = e.mz; g.an = an; if (Z) F.BEW.kulisse(g, c, base, i, an, true); return g;
 }
 F.TIER = { Wx, eye, snout, HEADS, FUR, SCALE, limb, tri, muzzle, KINDS, HOVER, UPRIGHT, TOPPLE }; F.WESEN = creature; F.WESEN_KINDS = Object.keys(KINDS);
 if (typeof module !== 'undefined' && module.exports) module.exports = F;

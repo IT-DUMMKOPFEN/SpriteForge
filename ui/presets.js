@@ -8,6 +8,76 @@
 const C = { k: '#2a2a30', w: '#eeeeee', r: '#c03a34', d: '#813338', o: '#c46c2a', n: '#8e5029', b: '#553800', y: '#edf171', Y: '#edc83a', g: '#56ac4d', G: '#2f8a34', l: '#a9ff9f', c: '#75cec8', u: '#2e2c9b', U: '#706deb', v: '#8e3c97', p: '#d86a98', 1: '#4a4a4a', 2: '#7b7b7b', 3: '#b2b2b2', s: '#e8b08a', m: '#c88858', t: '#a0683c', T: '#6a4226', z: '#d8d8e0', h: '#c86428', e: '#d0a070', R: '#c46c71' };
 const KEY = { k: 'kind', x: 'sex', z: 'size', c: 'build', o: 'age', h: 'hair', f: 'face', g: 'brille', a: 'hat', t: 'top', b: 'bottom', s: 'schuh', l: 'hand', w: 'weapon', i: 'wurf', r: 'back', e: 'auge', q: 'ohr', y: 'schweif', m: 'schmuck', n: 'bein', v: 'kopf', u: 'unten' };
 const LIST = {
+'Dorfbewohner': `
+Händler = Merchant | c:maechtig h:halb f:schnurrbart a:fez t:mantel b:hose s:schuhe m:kette r:rucksack w:keine | snYnb-Y-
+Marktfrau = Market woman | x:w h:dutt f:freundlich t:schuerze b:langrock s:schuhe w:keine i:ball | sngnb-w-
+Wirt = Innkeeper | c:maechtig h:glatze f:vollbart t:schuerze b:hose s:schuhe w:keule | snwnb-wn
+Wirtin = Landlady | x:w h:tiefpferd f:freundlich a:haube t:bluse b:langrock w:keine | shwdb-w-
+Gütiger König = Kind king | c:maechtig o:alt h:lang f:vollbart a:krone t:mantel b:robe s:stiefel r:umhang w:stab | swdvkYdY
+Gütige Königin = Kind queen | x:w h:mega f:streng a:krone t:kimono b:robe s:absatz m:perlen r:umhang w:stab | sYvvYYdY
+Junger Prinz = Young prince | h:scheitel f:freundlich a:tiara t:jacke b:hose s:stiefel r:umhang w:schwert | sYuwbYrz
+Junge Prinzessin = Young princess | x:w h:wellen e:blau a:tiara t:bluse b:robe s:ballerina m:amulett w:keine | sYppwYY-
+Dorfjunge = Village boy | o:jung z:mittel h:wild f:sommer t:latz b:hose s:barfuss w:keine | shub--w-
+Dorfmädchen = Village girl | x:w o:jung z:mittel h:zoepfe f:sommer t:kurz b:rock s:schuhe w:keine | sorub-y-
+Oma mit Stock = Grandma with cane | x:w o:alt h:dutt g:rund f:freundlich t:pulli b:langrock s:schuhe m:schal w:stock | swvub-pn
+Opa mit Stock = Grandpa with cane | o:alt h:halb f:schnurrbart g:rund a:cap t:pulli b:hose s:schuhe w:stock | swnkb1wn
+Dorfschmied = Village blacksmith | c:maechtig h:glatze f:vollbart t:schuerze b:hose s:stiefel l:handschuh w:hammer | mk1kb-n2
+Bäckerin = Baker woman | x:w h:bob f:freundlich a:koch t:schuerze b:rock s:schuhe w:keine | shwnbww-
+Bauer mit Strohhut = Farmer with straw hat | c:muskel h:kurz f:dreitage a:stroh t:latz b:hose s:stiefel w:sense | tbgubYr2
+Landfrau = Country woman | x:w h:zopf a:bandana t:bluse b:langrock s:stiefel w:besen | tnwGbrwn
+Dorfwache = Village guard | c:muskel h:kurz a:helm t:ruestung b:hose s:stiefel r:schild w:speer | sb2db2d3
+Bürgermeister = Mayor | c:maechtig o:alt h:halb f:schnurrbart a:zylinder g:monokel t:anzug b:hose s:schuhe m:medaille w:stock | sw1kkkYn
+Bettelmönch = Mendicant monk | c:maechtig h:glatze f:freundlich t:kimono b:robe s:sandalen m:perlen w:stab | snbbn-Yn
+Dorffischer = Village fisherman | h:kurz f:vollbart a:muetze t:pulli b:cargo s:hoch w:stab | t2UnkUwn
+Wanderbardin = Travelling bard | x:w h:flechtpferd f:freundlich a:federhut t:korsett b:leggings s:stiefel r:gitarre w:keine | soGnbGr-
+Magd = Maid | x:w h:tiefpferd a:haube t:schuerze b:langrock s:schuhe w:besen | skuukwwn
+Müller = Miller | c:muskel h:stachel f:kinnbart a:muetze t:lang b:hose s:schuhe r:rucksack w:keine | swwebww-
+Kutscher = Coachman | h:mittel f:schnurrbart a:hut t:mantel b:hose s:stiefel w:peitsche | sbnkkkYb`,
+'Haustiere': `
+Hofhund = Farm dog | k:hund z:mittel | n---b-Y-
+Welpe = Puppy | k:hund z:klein | e---n-r-
+Dunkler Kater = Dark tomcat | k:katze z:klein f:boese | k---1-g-
+Rote Hauskatze = Ginger house cat | k:katze z:klein | o---w-Y-
+Zahmer Fuchs = Tame fox | k:fuchs z:klein | h---w-b-
+Zwergkaninchen = Dwarf rabbit | k:hase z:klein | w---p-p-
+Zahme Ratte = Tame rat | k:ratte z:klein | 3---p-p-
+Hausschwein = House pig | k:schwein z:mittel | p---d-d-
+Henne Berta = Bertha the hen | k:huhn z:klein | w---Y-r-
+Bunter Vogel = Colourful bird | k:vogel z:klein | r---u-Y-
+Landschildkröte = Tortoise | k:schildkroete z:klein | g---n-b-
+Glücksschlange = Lucky snake | k:schlange z:klein | Y---r-r-`,
+'Reiter und Fahrer': `
+Ritter zu Pferd = Mounted knight | u:reitpferd a:ritter t:ruestung b:hose s:stiefel r:umhang w:speer | sb3dk3r3
+Cowboy zu Pferd = Mounted cowboy | u:reitpferd h:kurz f:dreitage a:cowboy t:weste b:hose s:stiefel m:halstuch w:pistole | mbnubbr2
+Bogenreiterin = Mounted archer | x:w u:reitpferd h:langzopf t:weste b:leggings s:stiefel r:koecher w:bogen | tkGbb-Yn
+Postreiter = Mail rider | u:reitpferd h:kurz a:schirm t:jacke b:hose s:stiefel r:rucksack w:keine | sbukbuY-
+Skelettreiter = Skeleton rider | k:skelett u:reitpferd f:gluehend a:kapuze t:mantel b:hose r:umhang w:sense | w-kkkkd3
+Motorradfahrerin = Biker woman | x:w u:motorrad h:pferd a:keine g:sonnen t:leder b:leggings s:stiefel w:keine | shkkk-r-
+Altrocker = Old rocker | c:maechtig u:motorrad h:lang f:vollbart a:bandana g:sonnen t:leder b:hose s:stiefel w:keule | sbkkkrk2
+Motorradpolizist = Motorcycle cop | u:motorrad a:helm g:sonnen t:lang b:hose s:stiefel w:pistole | skUukwu1
+Rennfahrerin = Racing rider | x:w u:motorrad a:raumhelm t:raumanzug b:hose s:stiefel w:keine | skrrkwr-
+Drachenreiter = Dragon rider | u:reitdrache c:muskel h:lang t:ruestung b:hose s:stiefel w:speer | sb3bk-G3
+Reiterin auf Drachen = Woman on dragon | x:w u:reitdrache h:mega e:violett t:ruestung b:leggings s:hoch w:schwert | swvkv-rz
+Orkreiter = Orc rider | k:monster f:ork u:reitdrache c:maechtig t:fell b:hose s:stiefel w:axt | Gknbb-d2
+Mechpilotin = Mech pilot woman | x:w u:mech h:bob a:pilot t:raumanzug b:hose s:stiefel w:keine | shoob1Y2
+Mechpilot = Mech pilot | u:mech h:igel f:narbe a:keine g:schutz t:tarn b:hose s:stiefel w:keine | sbGbk-rG
+Goblin im Kampfroboter = Goblin in battle robot | k:goblin f:grinsen u:mech h:iro t:weste b:hose w:blaster | gnnkb-o3`,
+'Geschütze und Fallen': `
+Selbstschussanlage = Sentry gun | k:geschuetz f:normal z:mittel | 2---k-Y2
+Zwillingsgeschütz = Twin sentry gun | k:geschuetz f:zwei z:gross | G---b-Y2
+Raketenwerfer-Anlage = Rocket sentry | k:geschuetz f:rakete z:gross | 1---d-Y2
+Kleine Wachkanone = Small guard gun | k:geschuetz f:normal z:klein | r---k-w2
+Wandkanone = Wall cannon | k:wandkanone f:normal z:gross | 1---k-Y2
+Bronzekanone = Bronze cannon | k:wandkanone f:normal z:mittel | n---k-Y2
+Drachenkopf-Kanone = Dragon head cannon | k:wandkanone f:drache z:gross | G---k-Y2
+Stachelkugel = Spiked ball | k:stachelkugel f:normal z:mittel | 1---k-r2
+Kugel an der Kette = Ball on a chain | k:stachelkugel f:kette z:gross | 2---k-n2
+Röhrenpflanze = Pipe plant | k:roehrenpflanze f:normal z:mittel | v---nGp2
+Böse Röhrenpflanze = Evil pipe plant | k:roehrenpflanze f:boese z:gross | d---2GY2
+Flammendüse = Flame jet | k:flammenduese f:normal z:gross | 1---k-Y2
+Seitliche Flammendüse = Side flame jet | k:flammenduese f:seite z:gross | 2---k-r2
+Bodensäge = Floor saw | k:saegeblatt f:normal z:gross | r---k-Y2
+Säge am Arm = Saw arm | k:saegeblatt f:arm z:gross | Y---k-r2`,
 'Mischwesen': `
 Minotaurus mit Hufen = Hoofed minotaur | v:stier u:huf c:maechtig f:streng t:frei b:schurz l:bandage w:axt | n-nbb-Y3
 Stierkrieger = Bull warrior | v:stier c:maechtig t:ruestung b:hose s:stiefel w:hammer | k-31b-Y3
@@ -623,7 +693,7 @@ function add(F) {
     F.PRESETS.push({ group, name, o, colors }); EN[name] = en;
   }
   // Reihenfolge der Gruppen festlegen
-  const order = ['Mischwesen', 'Anime-Helden', 'Tierohren und Elfen', 'Alltag und Mode', 'Strand und Sport', 'Kämpfer', 'Amazonen', 'Dschungelkämpfer', 'Endgegner', 'SciFi', 'Abenteuer', 'Fantasy', 'Berufe', 'Roboter', 'Kleine Roboter', 'Aliens', 'Kleine Aliens', 'Goblins', 'Monster', 'Kleine Monster', 'Tiere'];
+  const order = ['Mischwesen', 'Anime-Helden', 'Tierohren und Elfen', 'Alltag und Mode', 'Strand und Sport', 'Kämpfer', 'Amazonen', 'Dschungelkämpfer', 'Endgegner', 'Geschütze und Fallen', 'Reiter und Fahrer', 'Dorfbewohner', 'Haustiere', 'SciFi', 'Abenteuer', 'Fantasy', 'Berufe', 'Roboter', 'Kleine Roboter', 'Aliens', 'Kleine Aliens', 'Goblins', 'Monster', 'Kleine Monster', 'Tiere'];
   F.PRESETS.forEach((p, i) => { p.n = i; if (p.name === 'Krake') p.group = 'Kleine Aliens'; }); F.PRESETS.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.n - b.n); F.PRESET_EN = EN; return F;
 }
 if (typeof module !== 'undefined' && module.exports) module.exports = add(require('./core.js')); else add(root.Forge);

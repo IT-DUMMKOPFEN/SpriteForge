@@ -1,3 +1,12 @@
+**Neu in 1.5**
+
+- 41 neue Bewegungen in Gruppen: Klettern und Hängen, Rennen und Rutschen, Wasser und Luft, Angriffe je Waffe, kleine Szenen, besondere Tode
+- Endgegner mit eigenem Spezialangriff und großer Endexplosion; Tiere, Monster, Roboter und Endgegner auch beschädigt
+- Reiter und Fahrer: Pferd, Motorrad, Drache und Kampfroboter für jede menschenähnliche Figur
+- Sechs Geschütze und Fallen, Dorfbewohner und Haustiere, 66 neue Vorlagen, neue Waffen Peitsche und Gehstock
+- Team aus 4 Gegnern: Späher, Kämpfer, Schwergewicht und Anführer aus einer Figur, auch als ZIP
+- Linke Seite mit neun aufklappbaren Abschnitten, Bewegungen in der Mitte mit Überschriften
+
 **Neu in 1.3.1**
 
 - Mündungsfeuer lässt sich ein- und ausschalten (bei der Figur, direkt unter der Waffe)

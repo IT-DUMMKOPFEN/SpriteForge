@@ -156,16 +156,38 @@ ROWS.push({ id: 'climb', base: 'climb', dir: '', name: 'Leiter' });
 const FIGHTS = Object.keys(BASE).filter(k => BASE[k].fight);
 for (const w of ['aim', 'run']) for (const k of ['du', 'up', 'dd', 'dn']) for (const d of ['L', 'R']) { const side = d === 'L' ? 'links' : 'rechts', v = k[1] === 'u' || k === 'up' ? 'oben' : 'unten'; ROWS.push({ id: w + k + d, base: w + k, dir: d, aim: true, name: (w === 'run' ? 'Laufen + ' : '') + 'Zielen ' + (k === 'up' || k === 'dn' ? v + ', Blick ' + side : side + ' ' + v) }); }
 for (const k of ['hurt', 'fall', 'melee', 'throw', 'gehen', ...FIGHTS, 'shot', 'item']) for (const d of ['L', 'R']) ROWS.push({ id: k + d, base: k, dir: d, extra: BASE[k].extra, obj: BASE[k].obj, fight: BASE[k].fight, name: BASE[k].name + (d === 'L' ? ' links' : ' rechts') });
+/* ---------- Neue Bewegungen ab 1.5, gezeichnet in bewegung.js ----------
+ * neu = Gruppe, v = nur vorwaerts, o = einmal mit Pause, flip = Phasen mit Blick in die Gegenrichtung,
+ * tier/boss: gibt es auch fuer Tiere und Monster bzw. Endgegner, waffe: nur mit diesen Waffen */
+const GRUPPEN = { klettern: 'Klettern und Hängen', bewegen: 'Rennen, Rutschen, Schieben', luft: 'Wasser und Luft', waffen: 'Angriffe je Waffe', szenen: 'Kleine Szenen', tode: 'Besondere Tode', endboss: 'Endgegner-Angriffe' };
+const LOOP = { 2: [0, 4], 3: [0, 2, 4], 4: [0, 2, 4, 6] }, PENDEL = { 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 4, 6] }, WEG = { 2: [2, 6], 3: [1, 4, 7], 4: [0, 2, 4, 7] }, HIEB = { 2: [1, 3], 3: [1, 3, 5], 4: [0, 2, 3, 5] };
+const NEUE = {
+  klettern: { hang: ['An der Kante hängen', PENDEL, .5, { tier: 1 }], pullup: ['Hochziehen', WEG, .7, { tier: 1, v: 1, o: 1 }], rope: ['Seil klettern', LOOP, .8, { tier: 1 }], swing: ['Am Seil schwingen', PENDEL, .6], monkey: ['Hangeln', LOOP, .8, { tier: 1 }], wallslide: ['An der Wand rutschen', PENDEL, .8, { tier: 1 }], walljump: ['Wandsprung', { 2: [1, 4], 3: [1, 3, 5], 4: [0, 1, 3, 5] }, .8, { tier: 1, v: 1, o: 1, flip: [2, 3, 4, 5, 6, 7] }] },
+  bewegen: { run: ['Rennen', { 2: [0, 2], 3: [0, 2, 4], 4: [0, 2, 4, 6] }, 1.4, { tier: 1, boss: 1 }], brake: ['Abbremsen', { 2: [1, 6], 3: [0, 2, 6], 4: [0, 2, 4, 7] }, .9, { tier: 1, boss: 1, v: 1, o: 1 }], turn: ['Umdrehen', { 2: [1, 5], 3: [0, 3, 6], 4: [0, 2, 4, 7] }, .9, { tier: 1, boss: 1, v: 1, o: 1, flip: [4, 5, 6, 7] }], slide: ['Rutschen', { 2: [2, 4], 3: [1, 3, 6], 4: [0, 2, 4, 7] }, .8, { tier: 1, v: 1, o: 1 }], doublejump: ['Doppelsprung', { 2: [1, 4], 3: [1, 3, 5], 4: [0, 2, 4, 6] }, 1, { tier: 1, v: 1, o: 1 }], land: ['Landen', { 2: [2, 6], 3: [0, 2, 6], 4: [0, 2, 4, 6] }, .9, { tier: 1, boss: 1, v: 1, o: 1 }], push: ['Schieben', LOOP, .7, { tier: 1 }], pull: ['Ziehen', LOOP, .7, { tier: 1 }] },
+  luft: { swim: ['Schwimmen', LOOP, .7, { tier: 1 }], dive: ['Tauchen', LOOP, .6, { tier: 1 }], drown: ['Ertrinken', { 2: [1, 6], 3: [1, 4, 7], 4: [0, 3, 5, 7] }, .6, { tier: 1, v: 1, o: 1 }], jetfly: ['Mit Jetpack fliegen', PENDEL, 1], chute: ['Am Fallschirm', PENDEL, .5] },
+  waffen: { bowshot: ['Bogen spannen', { 2: [3, 5], 3: [1, 4, 5], 4: [1, 3, 5, 6] }, .8, { v: 1, o: 1, waffe: ['bogen'] }], stich: ['Zustechen', HIEB, 1.1, { v: 1, o: 1, waffe: ['speer', 'dolch', 'schwert', 'energie', 'katana', 'stab', 'besen', 'stock'] }], combo: ['Dreier-Kombo', { 2: [1, 6], 3: [1, 3, 6], 4: [0, 1, 3, 6] }, .8, { v: 1, o: 1, waffe: ['schwert', 'energie', 'katana', 'axt', 'hammer', 'keule', 'dolch', 'sense', 'stab', 'speer'] }], whip: ['Peitschenhieb', { 2: [1, 4], 3: [1, 4, 5], 4: [1, 2, 4, 5] }, .9, { v: 1, o: 1, waffe: ['peitsche'] }], reload: ['Nachladen', { 2: [1, 4], 3: [1, 3, 5], 4: [0, 2, 4, 6] }, .6, { v: 1, o: 1, waffe: ['pistole', 'gewehr', 'blaster', 'armkanone', 'strahler', 'werfer', 'minigun', 'saege'] }], zauber: ['Energieball laden', { 2: [2, 5], 3: [1, 3, 5], 4: [0, 2, 4, 5] }, .7, { v: 1, o: 1, waffe: ['keine', 'stab'] }] },
+  szenen: { lever: ['Hebel ziehen', { 2: [1, 5], 3: [1, 3, 5], 4: [0, 2, 4, 6] }, .7, { v: 1, o: 1 }], door: ['Tür öffnen', { 2: [1, 6], 3: [1, 4, 7], 4: [0, 2, 4, 7] }, .6, { v: 1, o: 1 }], pickup: ['Aufheben', { 2: [2, 6], 3: [1, 3, 6], 4: [0, 2, 4, 6] }, .7, { tier: 1, v: 1, o: 1 }], drink: ['Trinken', { 2: [0, 4], 3: [0, 2, 4], 4: [0, 2, 4, 6] }, .5], talk: ['Reden', PENDEL, .6], wave: ['Winken', { 2: [1, 2], 3: [0, 1, 2], 4: [1, 2, 3, 4] }, .8], sit: ['Sitzen', LOOP, .4, { tier: 1 }], sleep: ['Schlafen', LOOP, .35, { tier: 1, boss: 1 }], bored: ['Langeweile', { 2: [1, 5], 3: [1, 3, 5], 4: [0, 2, 4, 6] }, .35, { tier: 1 }] },
+  tode: { burn: ['Verbrennen', { 2: [2, 6], 3: [1, 4, 7], 4: [1, 3, 5, 7] }, .7, { tier: 1, boss: 1, v: 1, o: 1 }], shock: ['Stromschlag', { 2: [1, 2], 3: [1, 2, 7], 4: [0, 1, 2, 7] }, .8, { tier: 1, boss: 1, v: 1, o: 1 }], freeze: ['Einfrieren', { 2: [2, 7], 3: [1, 4, 7], 4: [1, 3, 5, 7] }, .6, { tier: 1, boss: 1, v: 1, o: 1 }], dust: ['Zu Staub zerfallen', { 2: [2, 6], 3: [1, 4, 7], 4: [1, 3, 5, 7] }, .7, { tier: 1, boss: 1, v: 1, o: 1 }] },
+  endboss: { special: ['Spezialangriff', { 2: [1, 4], 3: [1, 3, 5], 4: [1, 3, 4, 6] }, .7, { nur: 'boss', v: 1, o: 1 }], bossend: ['Große Endexplosion', { 2: [2, 5], 3: [1, 4, 7], 4: [1, 3, 5, 7] }, .6, { nur: 'boss', v: 1, o: 1 }] }
+};
+for (const g in NEUE) for (const k in NEUE[g]) { const [name, p, fps, x = {}] = NEUE[g][k]; BASE[k] = { name, p, fps, neu: g, vor: !!x.v, once: !!x.o, flip: x.flip, tier: x.tier, boss: x.boss, nur: x.nur, waffe: x.waffe }; for (const d of ['L', 'R']) ROWS.push({ id: k + d, base: k, dir: d, neu: g, name: name + (d === 'L' ? ' links' : ' rechts') }); }
+// Welche Bewegung passt zu welcher Figur? Reiter klettern nicht, Geschuetze laufen nicht, Boegen laden nicht nach
+const OHNE_REITER = ['kneel', 'kneelshoot', 'crawl', 'crawlshoot', 'climb', 'slide', 'doublejump', 'push', 'pull', 'dive', 'drown', 'swim', 'jetfly', 'chute', 'lever', 'door', 'pickup', 'sit', 'sleep', 'land'];
+function passt(c, base) {
+  const b = BASE[base], k = c.kind; if (FALLEN.includes(k)) return ['idle', 'shoot', 'hurt', 'die', 'melee', 'shot', 'burn', 'shock', 'freeze', 'dust'].includes(base) || !!b.el && b.as === 'shoot' && k === 'geschuetz' || k === 'stachelkugel' && ['walk', 'gehen', 'run', 'jump', 'fall'].includes(base);
+  if (!isCreature(k) && REITER.includes(c.unten) && (b.fight || b.neu === 'klettern' || OHNE_REITER.includes(base))) return false;
+  if (!b.neu) return true; const boss = BOSSE.includes(k); if (b.nur === 'boss') return boss; if (boss) return !!b.boss; if (isCreature(k)) return !!b.tier; return !b.waffe || b.waffe.includes(c.weapon);
+}
 const FX = { feuerball: 'Feuerball', gross: 'Große Explosion', boden: 'Boden-Explosion', pilz: 'Pilzwolke', kette: 'Kettenexplosion', flamme: 'Flammensäule', muendung: 'Mündungsfeuer', funken: 'Funkenregen', treffer: 'Treffer-Stern', truemmer: 'Trümmer', rauch: 'Rauchwolke', staub: 'Staubwolke', welle: 'Druckwelle', plasma: 'Plasma-Explosion', blitz: 'Blitzschlag', eis: 'Eis-Splitter', gift: 'Giftwolke', wasser: 'Wasserfontäne', magie: 'Magie-Funkeln', sog: 'Schwarzes Loch', konfetti: 'Konfetti', pixel: 'Pixel-Zerfall' };
 const FXROWS = Object.keys(FX).map(k => ({ id: 'fx_' + k, base: 'fx_' + k, dir: '', fx: k, name: FX[k] })); for (const k in FX) BASE['fx_' + k] = { name: FX[k], p: { 2: [1, 4], 3: [1, 3, 6], 4: [0, 2, 4, 6] }, fps: 1, once: true, vor: true };
-const rowsFor = c => c.sheet === 'fx' ? FXROWS : ROWS.filter(r => (!r.extra || c.extras) && (!r.obj || c.objects) && (!r.fight || c.fight) && (!r.aim || c.aim));
+const rowsFor = c => c.sheet === 'fx' ? FXROWS : ROWS.filter(r => (!r.extra || c.extras) && (!r.obj || c.objects) && (!r.fight || c.fight) && (!r.aim || c.aim) && (!r.neu || c[r.neu]) && passt(c, r.base));
 const phasesOf = (base, n) => n === 8 ? PICK[8] : BASE[base].p[n];
 // Reihenfolge beim Abspielen, bei drei Phasen wird Bild 2 zweimal gezeigt
 const PHASEN = [2, 3, 4, 8], playOf = (base, n) => n === 3 && !BASE[base].vor ? [0, 1, 2, 1] : Array.from({ length: n }, (_, i) => i);
 
 /* ---------- Auswahllisten ---------- */
 const OPT = {
-  kind: { mensch: 'Mensch', roboter: 'Roboter', goblin: 'Goblin / Ork', alien: 'Alien', monster: 'Monster', skelett: 'Skelett', tier: 'Tiermensch', affe: 'Affe', katze: 'Katze', hund: 'Hund', fuchs: 'Fuchs', baer: 'Bär', ratte: 'Ratte', hase: 'Hase', schwein: 'Schwein', krokodil: 'Krokodil', huhn: 'Huhn', vogel: 'Vogel', frosch: 'Frosch', schlange: 'Schlange', schildkroete: 'Schildkröte', krabbe: 'Krabbe', skorpion: 'Skorpion', dino: 'Dino', drache: 'Drache', geist: 'Geist', drohne: 'Drohne', ufo: 'Ufo', qualle: 'Weltraumqualle', dreibein: 'Dreibein', flausch: 'Flauschball', stielauge: 'Stielaugen-Schnecke', radbot: 'Rad-Roboter', kugelbot: 'Kugel-Roboter', laufbot: 'Lauf-Roboter', minibot: 'Mini-Roboter', schleim: 'Schleim', spinne: 'Spinne', flieger: 'Fledermaus', auge: 'Augenmonster', pilz: 'Pilzwesen', wurm: 'Wurm', krake: 'Krake', zerberus: 'Zerberus', mantikor: 'Mantikor', hydra: 'Hydra', golem: 'Golem', yeti: 'Yeti', baumgeist: 'Baumgeist', kaktus: 'Kaktusmonster', schatten: 'Schattenwesen', flammengeist: 'Flammengeist', mimik: 'Mimik (Truhe)', raubpflanze: 'Raubpflanze', kaefer: 'Riesenkäfer', tausendfuss: 'Tausendfüßler', schnecke: 'Riesenschnecke', fledermaus: 'Riesenfledermaus', titan: 'Kampfkoloss (Endgegner)', riesenschaedel: 'Riesenschädel (Endgegner)', leviathan: 'Leviathan (Endgegner)', spinnenkoenigin: 'Spinnenkönigin (Endgegner)', lavakoloss: 'Lavakoloss (Endgegner)', festung: 'Panzerfestung (Endgegner)', mutterhirn: 'Mutterhirn (Endgegner)', seeschlange: 'Seeschlange (Endgegner)', daemonenfuerst: 'Dämonenfürst (Endgegner)', augenkoloss: 'Augenkoloss (Endgegner)', riesenmantis: 'Riesenmantis (Endgegner)', mutterschiff: 'Mutterschiff (Endgegner)' },
+  kind: { mensch: 'Mensch', roboter: 'Roboter', goblin: 'Goblin / Ork', alien: 'Alien', monster: 'Monster', skelett: 'Skelett', tier: 'Tiermensch', affe: 'Affe', katze: 'Katze', hund: 'Hund', fuchs: 'Fuchs', baer: 'Bär', ratte: 'Ratte', hase: 'Hase', schwein: 'Schwein', krokodil: 'Krokodil', huhn: 'Huhn', vogel: 'Vogel', frosch: 'Frosch', schlange: 'Schlange', schildkroete: 'Schildkröte', krabbe: 'Krabbe', skorpion: 'Skorpion', dino: 'Dino', drache: 'Drache', geist: 'Geist', drohne: 'Drohne', ufo: 'Ufo', qualle: 'Weltraumqualle', dreibein: 'Dreibein', flausch: 'Flauschball', stielauge: 'Stielaugen-Schnecke', radbot: 'Rad-Roboter', kugelbot: 'Kugel-Roboter', laufbot: 'Lauf-Roboter', minibot: 'Mini-Roboter', schleim: 'Schleim', spinne: 'Spinne', flieger: 'Fledermaus', auge: 'Augenmonster', pilz: 'Pilzwesen', wurm: 'Wurm', krake: 'Krake', zerberus: 'Zerberus', mantikor: 'Mantikor', hydra: 'Hydra', golem: 'Golem', yeti: 'Yeti', baumgeist: 'Baumgeist', kaktus: 'Kaktusmonster', schatten: 'Schattenwesen', flammengeist: 'Flammengeist', mimik: 'Mimik (Truhe)', raubpflanze: 'Raubpflanze', kaefer: 'Riesenkäfer', tausendfuss: 'Tausendfüßler', schnecke: 'Riesenschnecke', fledermaus: 'Riesenfledermaus', titan: 'Kampfkoloss (Endgegner)', riesenschaedel: 'Riesenschädel (Endgegner)', leviathan: 'Leviathan (Endgegner)', spinnenkoenigin: 'Spinnenkönigin (Endgegner)', lavakoloss: 'Lavakoloss (Endgegner)', festung: 'Panzerfestung (Endgegner)', mutterhirn: 'Mutterhirn (Endgegner)', seeschlange: 'Seeschlange (Endgegner)', daemonenfuerst: 'Dämonenfürst (Endgegner)', augenkoloss: 'Augenkoloss (Endgegner)', riesenmantis: 'Riesenmantis (Endgegner)', mutterschiff: 'Mutterschiff (Endgegner)', geschuetz: 'Selbstschussanlage', wandkanone: 'Wandkanone', stachelkugel: 'Stachelkugel', roehrenpflanze: 'Röhrenpflanze', flammenduese: 'Flammendüse', saegeblatt: 'Sägeblatt' },
   sex: { m: 'Mann', w: 'Frau' },
   size: { klein: 'Klein', mittel: 'Mittel', gross: 'Groß' },
   brust: { klein: 'Klein', normal: 'Normal', gross: 'Groß' },
@@ -178,7 +200,7 @@ const OPT = {
   bottom: { hose: 'Hose', kurzhose: 'Kurze Hose', rock: 'Rock', kleid: 'Kleid', robe: 'Robe / langes Kleid', schurz: 'Lendenschurz', minirock: 'Minirock', falten: 'Faltenrock', langrock: 'Langer Rock', tutu: 'Tutu', hotpants: 'Hotpants', slip: 'Bikinihose', badehose: 'Badehose', leggings: 'Leggings', schlag: 'Schlaghose', cargo: 'Cargohose', sport: 'Jogginghose' },
   schuh: { schuhe: 'Schuhe', turn: 'Turnschuhe', stiefel: 'Stiefel', hoch: 'Hohe Stiefel', sandalen: 'Sandalen', absatz: 'Absatzschuhe', raketen: 'Raketenstiefel', barfuss: 'Barfuß', flip: 'Flip-Flops', ballerina: 'Ballerinas', plateau: 'Plateaustiefel', roll: 'Rollschuhe' },
   hand: { keine: 'Bloße Hände', handschuh: 'Handschuhe', box: 'Boxhandschuhe', bandage: 'Bandagen', lang: 'Lange Handschuhe', krallen: 'Krallen' },
-  weapon: { keine: 'Keine (Energieball)', pistole: 'Pistole', gewehr: 'Gewehr', blaster: 'Blaster', armkanone: 'Armkanone', bogen: 'Bogen', stab: 'Zauberstab', schwert: 'Schwert', energie: 'Energieschwert', axt: 'Axt', hammer: 'Hammer', speer: 'Speer', strahler: 'Strahlenpistole', werfer: 'Raketenwerfer', katana: 'Katana', dolch: 'Dolch', keule: 'Keule', sense: 'Sense', besen: 'Hexenbesen', minigun: 'Minigun', saege: 'Kettensäge' },
+  weapon: { keine: 'Keine (Energieball)', pistole: 'Pistole', gewehr: 'Gewehr', blaster: 'Blaster', armkanone: 'Armkanone', bogen: 'Bogen', stab: 'Zauberstab', schwert: 'Schwert', energie: 'Energieschwert', axt: 'Axt', hammer: 'Hammer', speer: 'Speer', strahler: 'Strahlenpistole', werfer: 'Raketenwerfer', katana: 'Katana', dolch: 'Dolch', keule: 'Keule', sense: 'Sense', besen: 'Hexenbesen', minigun: 'Minigun', saege: 'Kettensäge', peitsche: 'Peitsche', stock: 'Gehstock' },
   wurf: { stein: 'Stein', messer: 'Messer', granate: 'Granate', bombe: 'Bombe', ball: 'Ball', knochen: 'Knochen' },
   back: { keiner: 'Nichts', rucksack: 'Rucksack', jetpack: 'Jetpack', umhang: 'Umhang', fluegel: 'Engelsflügel', schwingen: 'Fledermausflügel', koecher: 'Köcher', klinge: 'Schwert auf dem Rücken', schild: 'Schild', gitarre: 'Gitarre' },
   auge: { braun: 'Braun', blau: 'Blau', gruen: 'Grün', grau: 'Grau', gold: 'Gold', rot: 'Rot', violett: 'Violett', tuerkis: 'Türkis' },
@@ -209,6 +231,7 @@ const FACES = {
   tier: { wolf: 'Wolf', katze: 'Katze', echse: 'Echse' },
   affe: { normal: 'Normal', boese: 'Böse', frech: 'Frech' },
   viech: { normal: 'Normal', boese: 'Böse', muede: 'Müde' },
+  geschuetz: { normal: 'Ein Rohr', zwei: 'Zwei Rohre', rakete: 'Raketen' }, wandkanone: { normal: 'Rund', drache: 'Drachenkopf' }, stachelkugel: { normal: 'Stahl', kette: 'An der Kette' }, roehrenpflanze: { normal: 'Normal', boese: 'Böse' }, flammenduese: { normal: 'Aus dem Boden', seite: 'Zur Seite' }, saegeblatt: { normal: 'Auf Schiene', arm: 'Am Arm' },
   wesen: { normal: 'Normal', boese: 'Böse', muede: 'Müde', zyklop: 'Ein Auge' }
 };
 const ANIMALS = ['katze', 'hund', 'fuchs', 'baer', 'ratte', 'hase', 'schwein', 'krokodil', 'huhn', 'vogel', 'frosch', 'schlange', 'schildkroete', 'krabbe', 'skorpion'];
@@ -217,7 +240,9 @@ const FANTASTIC = ['dino', 'drache', 'geist', 'drohne', 'ufo', 'qualle', 'dreibe
 const NEU = ['zerberus', 'mantikor', 'hydra', 'golem', 'yeti', 'baumgeist', 'kaktus', 'schatten', 'flammengeist', 'mimik', 'raubpflanze', 'kaefer', 'tausendfuss', 'schnecke', 'fledermaus'];
 // Endgegner aus bosse.js
 const BOSSE = ['titan', 'riesenschaedel', 'leviathan', 'spinnenkoenigin', 'lavakoloss', 'festung', 'mutterhirn', 'seeschlange', 'daemonenfuerst', 'augenkoloss', 'riesenmantis', 'mutterschiff'];
-const KLEINE = [...ANIMALS, ...FANTASTIC, ...NEU, 'minibot', 'schleim', 'spinne', 'flieger', 'auge', 'pilz', 'wurm', 'krake'], CREATURES = [...KLEINE, ...BOSSE]; NEU.push(...BOSSE);
+// Geschuetze und Fallen aus fallen.js, Reittiere und Fahrzeuge aus reiter.js
+const FALLEN = ['geschuetz', 'wandkanone', 'stachelkugel', 'roehrenpflanze', 'flammenduese', 'saegeblatt'], REITER = ['reitpferd', 'motorrad', 'reitdrache', 'mech'];
+const KLEINE = [...ANIMALS, ...FANTASTIC, ...NEU, 'minibot', 'schleim', 'spinne', 'flieger', 'auge', 'pilz', 'wurm', 'krake'], CREATURES = [...KLEINE, ...BOSSE, ...FALLEN]; const MONSTER_NEU = [...NEU, ...BOSSE]; NEU.push(...BOSSE, ...FALLEN);
 const isCreature = k => CREATURES.includes(k);
 const facesOf = k => FACES[k] || (ANIMALS.includes(k) || k === 'dino' || k === 'drache' ? FACES.viech : FACES.wesen);
 
@@ -599,10 +624,10 @@ function objectBuf(c, base, i) {
   else draw([['.yy.', 'ywwy', 'ywwy', '.yy.'], ['.yyy.', 'ywwwy', 'ywwwy', 'ywwwy', '.yyy.'], ['.yy.', 'ywwy', 'ywwy', '.yy.'], ['yy', 'yy']][f]);
   return b;
 }
-const BLADES = ['schwert', 'energie', 'axt', 'hammer', 'speer', 'katana', 'dolch', 'keule', 'sense', 'besen'];
+const BLADES = ['schwert', 'energie', 'axt', 'hammer', 'speer', 'katana', 'dolch', 'keule', 'sense', 'besen', 'peitsche', 'stock'];
 function drawWeapon(b, c, x, y, o) {
   const E = BIG ? 1 : 0;
-  const w = c.weapon, W_ = M.WEAPON, up = o.w === 1; let tip = x + 1;
+  const w = c.weapon === 'stock' ? 'stab' : c.weapon === 'peitsche' ? 'dolch' : c.weapon, W_ = M.WEAPON, up = o.w === 1; let tip = x + 1;
   if (o.w === 3 && w !== 'stab' && !BLADES.includes(w)) { if (o.slash) { b.set(x + 1, y, M.FX, P.FX); if (o.slash === 1) { b.set(x + 2, y - 1, M.FX, P.FX); b.set(x + 2, y + 1, M.FX, P.FX); } } return; }
   const put = (dx, dy, m) => b.set(x + dx, y + dy, m || W_, P.WEAPON);
   switch (w) {
@@ -1178,7 +1203,7 @@ function beast(b, c, k, a, e) {
 const mirrorPx = px => { const n = Math.sqrt(px.length), o = new Int8Array(px.length); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) o[y * n + x] = px[y * n + n - 1 - x]; return o; };
 function drawRight(c, base, i) { return isCreature(c.kind) ? creature(c, base, i) : humanoid(c, base, i); }
 function frameBuf(c, row, f) {
-  const seq = phasesOf(row.base, c.phases);
+  const seq = phasesOf(row.base, c.phases); if (BASE[row.base].neu && api.BEW) return api.BEW.klein(c, row.base, seq[f], S, (as, j) => drawRight(c, as, j), new Buf());
   return BASE[row.base].obj ? objectBuf(c, row.base, seq[f]) : drawRight(c, row.base, seq[f]);
 }
 
@@ -1205,7 +1230,7 @@ function autoPal(c) {
   const dp = depthOf(c); if (c.sheet === 'fx') return dp > 16 ? FXBIG[dp] : FXPAL; const key = [dp, c.auge, c.look, c.kind, c.top, c.bottom, c.hat, c.hair, c.weapon, c.back, c.schuh, ...Object.values(c.colors)].join(); if (autoMemo.has(key)) return autoMemo.get(key); if (dp > 16) { const q = bigPal(c, dp); autoMemo.set(key, q); return q; }
   const o = c.colors, out = ['#0c0a12', '#ffffff'], far = h => out.every(q => { const a = lab(q), b = lab(h); return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 > .0022; }), add = (h, k) => { const q = mul(h, k); if (out.length < 16 && far(q)) out.push(q); };
   const hairy = c.kind === 'mensch' && c.hair !== 'glatze', topOn = c.top !== 'frei' || ['kleid', 'robe'].includes(c.bottom), low = !['kleid', 'robe', 'keine'].includes(c.bottom) && c.top !== 'raumanzug';
-  add(o.skin, 1); add(o.skin, .7); if (topOn) { add(o.top, 1); add(o.top, .62); } if (low) { add(o.bottom, 1); add(o.bottom, .6); } if (hairy) { add(o.hair, 1); add(o.hair, .58); add(o.hair, 1.22); } add(o.skin, 1.35); if (c.look !== 'real' || NEU.includes(c.kind)) add(EYES[c.auge] || EYES.braun, 1); add('#ffd84a', 1); add(o.accent, 1); if (c.schuh !== 'barfuss') add(o.shoes, 1); if (c.hat !== 'keine') { add(o.hat, 1); add(o.hat, .62); } if (c.weapon !== 'keine') add(o.weapon, 1);
+  add(o.skin, 1); add(o.skin, .7); if (topOn) { add(o.top, 1); add(o.top, .62); } if (low) { add(o.bottom, 1); add(o.bottom, .6); } if (hairy) { add(o.hair, 1); add(o.hair, .58); add(o.hair, 1.22); } add(o.skin, 1.35); if (c.look !== 'real' || NEU.includes(c.kind)) add(EYES[c.auge] || EYES.braun, 1); add('#ffd84a', 1); add(o.accent, 1); if (c.schuh !== 'barfuss') add(o.shoes, 1); if (c.hat !== 'keine' || c.kind === 'roehrenpflanze') { add(o.hat, 1); add(o.hat, .62); } if (c.weapon !== 'keine') add(o.weapon, 1);
   add(o.skin, .46); if (topOn) { add(o.top, 1.4); add(o.top, .36); } if (hairy) add(o.hair, 1.4); if (low) { add(o.bottom, 1.35); add(o.bottom, .34); } add('#c03030', 1); add(o.accent, .6); add(o.shoes, .55); add(o.weapon, .6); add(o.weapon, 1.4); for (const h of ['#5a5a66', '#a0a0ac', '#6a4226']) add(h, 1); while (out.length < 16) out.push('#000000'); autoMemo.set(key, out); return out;
 }
 const ownPal = c => { const n = depthOf(c), o = c.ownPalette.slice(0, n); while (o.length < n) o.push('#000000'); return o; };
@@ -1427,21 +1452,25 @@ function finish(o, c) {
 /* ---------- Handarbeit aus dem Pixel-Editor ---------- */
 const editClass = c => c.mode;
 // Kleine Tiere und Monster im Comic-Stil: Punkt fuer Punkt gesetzt, in 16 x 16 besser lesbar als verkleinert
-const byHand = c => c.look === 'comic' && isCreature(c.kind) && !NEU.includes(c.kind) && (isC64(c) && !bigC64(c) || !isC64(c) && resOf(c) === 16);
+const byHand = c => c.look === 'comic' && !c.schaden && isCreature(c.kind) && !NEU.includes(c.kind) && (isC64(c) && !bigC64(c) || !isC64(c) && resOf(c) === 16);
 const editKey = (c, rowId, f) => [(c.sheet !== 'fx' && !byHand(c) ? c.look + (c.look === 'comic' ? '2-' : '-') : '') + c.mode + (depthOf(c) > 16 ? depthOf(c) : '') + (resOf(c) !== 16 ? '@' + resOf(c) : bigC64(c) ? '@' + c.spr + 's' : ''), c.phases, rowId, f].join('/');
 // Bild im Ausgabefeld (16 x 16 oder 24 x 21), Handarbeit liegt in Feldkoordinaten
 let REAL = null, FXD = null; // realer Stil und Explosionen haengen sich hier ein
 let memo = new Map(), memoKey = ''; // gezeichnete Frames der aktuellen Figur, damit Malen und Vorschau fluessig bleiben
+const flipped = (row, i8) => !!(BASE[row.base].flip && BASE[row.base].flip.includes(i8));
 function plain(c, row, f) {
   c = dress(c); if (resOf(c) === 8 && c.outline && !isC64(c)) c = { ...c, outline: false }; // in 8x8 waere der Rand halb so gross wie die Figur
   const k = JSON.stringify(c); if (k !== memoKey) { memoKey = k; memo = new Map(); } const id = row.id + f; if (memo.has(id)) return memo.get(id);
+  if (row.dir === 'L') { // Blick nach links ist das gespiegelte Bild der rechten Reihe
+    const q = plain(c, { ...row, id: row.base + 'R', dir: 'R' }, f), { w, h } = q.F, out = q.out.slice(), mask = q.mask.slice(); for (const z of [out, mask]) for (let y = 0; y < h; y++) z.subarray(y * w, y * w + w).reverse(); const r = { out, mask, F: q.F }; if (q.box) r.box = { ...q.box, x: w - q.box.x - q.box.n * 24 }; memo.set(id, r); return r;
+  }
   setSize(c); const N = resOf(c), F = field(c), n = F.w * F.h, i8 = phasesOf(row.base, c.phases)[f], real = REAL && !byHand(c) && !row.fx && !BASE[row.base].obj; let px, mk, W = S, b = null;
   if (bigC64(c)) { const r = plainBig(c, row, i8, real); memo.set(id, r); return r; }
   if (row.fx) { W = isC64(c) ? 20 : N; ({ px, mk } = FXD(c, row.fx, i8, W)); }
   else if (real) { W = isC64(c) ? 20 : N; const o = REAL(c, row.base, i8, W); o.real = true; if (isC64(c) || c.mode !== 'color' && N === 16) { S = W; b = new Buf(); b.m.set(o.m); b.p.set(o.p); b.f.set(o.f); px = render(c, b); mk = new Int8Array(W * W); for (let i = 0; i < W * W; i++) mk[i] = b.m[i] ? 1 : 0; } else ({ px, mk } = finish(o, c)); }
   else if ((b = frameBuf(c, row, f)) && N > 16) { ({ px, mk } = renderHi(c, b, row, N, i8)); W = N; } else { px = render(c, b); mk = new Int8Array(S * S); for (let i = 0; i < S * S; i++) mk[i] = b.m[i] ? 1 : 0; }
   if (W > N && !isC64(c)) { const q = new Int8Array(N * N).fill(isMono(c) ? 0 : -1), k = W / N, g = new Int8Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const z = {}; let on = 0; for (let a = 0; a < k; a++) for (let b_ = 0; b_ < k; b_++) { const j = (y * k + a) * W + x * k + b_; if (mk[j]) on++; const v = px[j]; if (v > (isMono(c) ? 0 : -1)) z[v] = (z[v] || 0) + 1; } if (on * 2 >= k * k) { g[y * N + x] = 1; const l = Object.keys(z).sort((a, b_) => z[b_] - z[a]); if (l.length) q[y * N + x] = +l[0]; } } px = q; mk = g; W = N; } // Wurfobjekte in 8x8
-  if (row.dir === 'L') { px = mirrorPx(px); mk = mirrorPx(mk); }
+  if (row.dir === 'L' !== flipped(row, i8)) { px = mirrorPx(px); mk = mirrorPx(mk); }
   const out = new Int8Array(n).fill(isMono(c) ? 0 : -1), mask = new Uint8Array(n);
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const i = (y + F.oy) * F.w + x + F.ox; out[i] = px[y * W + x]; mask[i] = mk[y * W + x]; }
   const r = { out, mask, F }; memo.set(id, r); return r;
@@ -1488,7 +1517,7 @@ function plainBig(c, row, i8, real) {
   else { const o = label(c, row, i8, real, box.xm || box.ym || box.e ? box : null); if (c.mode === 'multi') px = multiBig(o, c); else { px = finish(o, { ...c, mode: c.mode === 'hires' ? 'bit' : 'dither' }).px.map(v => v ? 0 : -1); } mk = o.m; }
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const X = x + dx, Y = y + dy; if (X < box.x || X >= box.x + box.n * 24 || Y < box.y || Y >= box.y + box.r * 21) continue; const i = Y * F.w + X, j = y * W + x; out[i] = px[j]; mask[i] = mk[j] ? 1 : 0; }
   if (c.mode === 'multi') for (let i = 0; i < n; i += 2) if (out[i] !== out[i + 1]) { const v = Math.max(out[i], out[i + 1]); out[i] = out[i + 1] = v; }
-  let b = { x: box.x, y: box.y, n: box.n, r: box.r }; if (row.dir === 'L') { b.x = F.w - box.x - box.n * 24; for (const q of [out, mask]) for (let y = 0; y < F.h; y++) q.subarray(y * F.w, y * F.w + F.w).reverse(); }
+  let b = { x: box.x, y: box.y, n: box.n, r: box.r }; if (row.dir === 'L' !== flipped(row, i8)) { b.x = F.w - box.x - box.n * 24; for (const q of [out, mask]) for (let y = 0; y < F.h; y++) q.subarray(y * F.w, y * F.w + F.w).reverse(); }
   return { out, mask, F, box: b };
 }
 const huesNear = (a, b) => { const p = lab(a), q = lab(b), k = Math.hypot(p[1], p[2]), l = Math.hypot(q[1], q[2]); return k < .035 && l < .035 || k > .03 && l > .03 && (p[1] * q[1] + p[2] * q[2]) / (k * l) > .72; };
@@ -1661,7 +1690,7 @@ function zip(files) { // unkomprimiert, reicht fuer die kleinen Dateien
 const DEF = {
   kind: 'mensch', sex: 'm', size: 'gross', build: 'normal', age: 'erwachsen', brust: 'normal', hair: 'kurz', face: 'normal', hat: 'keine', top: 'kurz', bottom: 'hose', weapon: 'pistole', wurf: 'stein', back: 'keiner', brille: 'keine', schuh: 'schuhe', hand: 'keine', auge: 'braun', ohr: 'normal', schweif: 'keiner', schmuck: 'keiner', bein: 'keine',
   colors: { skin: '#e8b08a', hair: '#5a3a1a', top: '#3a6ad8', bottom: '#3a3a6a', shoes: '#4a2f1c', hat: '#8a5a2a', accent: '#f0c840', weapon: '#8a8a96' },
-  mode: 'color', style: '16', outline: true, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', fall: 'ruecken', fix: false, fixed: { 16: 'sweetie-16', 32: 'endesga-32', 64: 'resurrect-64' }, spr: 1, mcDither: false, sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, aim: false, blitz: true, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
+  mode: 'color', style: '16', outline: true, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', fall: 'ruecken', fix: false, fixed: { 16: 'sweetie-16', 32: 'endesga-32', 64: 'resurrect-64' }, spr: 1, mcDither: false, sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, aim: false, blitz: true, klettern: false, bewegen: false, luft: false, waffen: false, szenen: false, tode: false, endboss: false, kulisse: true, schaden: 0, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
 };
 const P_ = (group, name, o, colors) => ({ group, name, o, colors });
 const PRESETS = [
@@ -1759,12 +1788,12 @@ const PRESETS = [
 OPT.bottom.keine = 'Fell / Haut';
 // Mischwesen, gezeichnet in misch.js
 OPT.kopf = { normal: 'Passend zur Art', katze: 'Katze', tiger: 'Tiger', loewe: 'Löwe', hund: 'Hund', wolf: 'Wolf', fuchs: 'Fuchs', baer: 'Bär', panda: 'Panda', hase: 'Hase', ratte: 'Ratte', schwein: 'Schwein', stier: 'Stier', pferd: 'Pferd', einhorn: 'Einhorn', ziege: 'Ziege', widder: 'Widder', hirsch: 'Hirsch', elefant: 'Elefant', adler: 'Adler', eule: 'Eule', hai: 'Hai', fisch: 'Fisch', frosch: 'Frosch', schildkroete: 'Schildkröte', krokodil: 'Krokodil', echse: 'Echse', drache: 'Drache', fliege: 'Fliege', biene: 'Biene', tintenfisch: 'Tintenfisch', kuerbis: 'Kürbis', totenkopf: 'Totenkopf', zyklop: 'Zyklop', augapfel: 'Augapfel', pilz: 'Pilz', flamme: 'Flamme', monitor: 'Bildschirm', gasmaske: 'Gasmaske', puppe: 'Stoffpuppe' };
-OPT.unten = { normal: 'Beine', huf: 'Hufbeine (Faun)', kralle: 'Vogelbeine', pferd: 'Pferd (Zentaur)', schlange: 'Schlange (Naga)', fisch: 'Fischschwanz (Meerwesen)', spinne: 'Spinne (Arachne)', skorpion: 'Skorpion', krake: 'Tentakel', geist: 'Geisterschweif', ketten: 'Kettenfahrwerk', rad: 'Einrad' };
+OPT.unten = { normal: 'Beine', huf: 'Hufbeine (Faun)', kralle: 'Vogelbeine', pferd: 'Pferd (Zentaur)', schlange: 'Schlange (Naga)', fisch: 'Fischschwanz (Meerwesen)', spinne: 'Spinne (Arachne)', skorpion: 'Skorpion', krake: 'Tentakel', geist: 'Geisterschweif', ketten: 'Kettenfahrwerk', rad: 'Einrad', reitpferd: 'Reitet auf Pferd', motorrad: 'Fährt Motorrad', reitdrache: 'Reitet auf Drache', mech: 'Sitzt im Kampfroboter' };
 DEF.kopf = DEF.unten = 'normal';
 const clone = o => JSON.parse(JSON.stringify(o));
 const FIG = ['kind', 'sex', 'size', 'build', 'age', 'brust', 'kopf', 'unten', 'hair', 'face', 'auge', 'ohr', 'brille', 'hat', 'schmuck', 'top', 'bottom', 'bein', 'schuh', 'hand', 'weapon', 'wurf', 'back', 'schweif'];
 function preset(p, cur) {
-  const c = clone(cur || DEF), d = clone(DEF); FIG.forEach(k => c[k] = d[k]); Object.assign(c, p.o); if (!p.o.auge) c.auge = ['braun', 'blau', 'gruen', 'braun', 'grau', 'violett', 'blau', 'gold', 'tuerkis', 'gruen'][[...p.name].reduce((a, q) => a * 31 + q.charCodeAt(0) >>> 0, 7) % 10]; c.colors = Object.assign(d.colors, p.colors);
+  const c = clone(cur || DEF), d = clone(DEF); FIG.forEach(k => c[k] = d[k]); Object.assign(c, p.o); c.schaden = 0; if (!p.o.auge) c.auge = ['braun', 'blau', 'gruen', 'braun', 'grau', 'violett', 'blau', 'gold', 'tuerkis', 'gruen'][[...p.name].reduce((a, q) => a * 31 + q.charCodeAt(0) >>> 0, 7) % 10]; c.colors = Object.assign(d.colors, p.colors);
   if (!facesOf(c.kind)[c.face]) c.face = Object.keys(facesOf(c.kind))[0]; c.mcAuto = true; c.mcMap = {}; return c;
 }
 
@@ -1776,11 +1805,11 @@ const RC = {
   cloth: ['#813338', '#c03a34', '#c46c2a', '#8e5029', '#edf171', '#56ac4d', '#2f5a34', '#75cec8', '#3a6ad8', '#2e2c9b', '#706deb', '#8e3c97', '#d86a98', '#eeeeee', '#b2b2b2', '#7b7b7b', '#4a4a4a'],
   monster: ['#56ac4d', '#6cc05c', '#a9ff9f', '#8e3c97', '#706deb', '#c03a34', '#c46c71', '#c46c2a', '#75cec8', '#edf171', '#8e5029', '#b2b2b2'], metal: ['#b2b2b2', '#9a9aa6', '#75cec8', '#706deb', '#c46c2a', '#edf171', '#56ac4d', '#c03a34'], weapon: ['#7b7b7b', '#a0a0a8', '#8e5029', '#4a4a4a']
 };
-const RANDOM_GROUPS = { alle: 'Alle', menschen: 'Menschen', tiere: 'Tiere', roboter: 'Roboter', aliens: 'Aliens', goblins: 'Goblins', monster: 'Monster', klein: 'Kleine Wesen', misch: 'Mischwesen', boss: 'Endgegner' };
+const RANDOM_GROUPS = { alle: 'Alle', menschen: 'Menschen', tiere: 'Tiere', roboter: 'Roboter', aliens: 'Aliens', goblins: 'Goblins', monster: 'Monster', klein: 'Kleine Wesen', misch: 'Mischwesen', boss: 'Endgegner', fallen: 'Geschütze und Fallen', reiter: 'Reiter und Fahrer', dorf: 'Dorfbewohner' };
 function randomize(cur, seed, locks, group) {
   const r = rng(seed), c = clone(cur), pick = a => a[Math.floor(r() * a.length)], K = o => Object.keys(o); locks = locks || {};
   const set = (k, v) => { if (!locks[k]) c[k] = v; }; // v wird immer gewuerfelt, damit Schloesser den Rest nicht verschieben
-  const kinds = { alle: ['mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'roboter', 'roboter', 'goblin', 'alien', 'monster', 'skelett', 'tier', 'affe', ...KLEINE], tiere: [...ANIMALS, 'affe'], menschen: ['mensch'], roboter: ['roboter', 'roboter', 'roboter', ...BOTS], aliens: ['alien', 'alien', 'alien', 'ufo', 'qualle', 'dreibein', 'flausch', 'stielauge', 'krake', 'raubpflanze', 'tausendfuss'], goblins: ['goblin'], monster: ['monster', 'monster', 'skelett', 'tier', 'auge', 'schleim', 'drache', 'dino', 'geist', ...NEU, ...NEU], boss: BOSSE, misch: ['mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'roboter', 'goblin'], klein: ['goblin', 'tier', 'roboter', ...KLEINE] }[group || 'alle'];
+  const kinds = { alle: ['mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'roboter', 'roboter', 'goblin', 'alien', 'monster', 'skelett', 'tier', 'affe', ...KLEINE], tiere: [...ANIMALS, 'affe'], menschen: ['mensch'], roboter: ['roboter', 'roboter', 'roboter', ...BOTS], aliens: ['alien', 'alien', 'alien', 'ufo', 'qualle', 'dreibein', 'flausch', 'stielauge', 'krake', 'raubpflanze', 'tausendfuss'], goblins: ['goblin'], monster: ['monster', 'monster', 'skelett', 'tier', 'auge', 'schleim', 'drache', 'dino', 'geist', ...MONSTER_NEU, ...MONSTER_NEU], boss: BOSSE, fallen: FALLEN, reiter: ['mensch', 'mensch', 'mensch', 'goblin', 'skelett'], dorf: ['mensch'], misch: ['mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'mensch', 'roboter', 'goblin'], klein: ['goblin', 'tier', 'roboter', ...KLEINE] }[group || 'alle'];
   set('kind', pick(kinds)); const k = c.kind, hum = k === 'mensch', cr = isCreature(k);
   set('sex', pick(['m', 'w'])); set('size', group === 'klein' ? pick(['klein', 'klein', 'mittel']) : cr ? pick(['klein', 'mittel', 'mittel', 'gross']) : pick(['gross', 'gross', 'gross', 'gross', 'mittel', 'klein']));
   set('build', pick(['schlank', 'normal', 'normal', 'normal', 'muskel', 'maechtig'])); set('age', pick(['jung', 'erwachsen', 'erwachsen', 'erwachsen', 'alt']));
@@ -1789,7 +1818,7 @@ function randomize(cur, seed, locks, group) {
   set('hat', r() < (hum ? .55 : .15) ? pick(K(OPT.hat).slice(1)) : (r(), 'keine'));
   set('top', k === 'roboter' ? 'kurz' : pick(k === 'affe' ? ['frei', 'frei', 'frei', 'kurz'] : k === 'monster' || k === 'tier' || k === 'skelett' ? ['frei', 'frei', 'muskelshirt', 'ruestung'] : c.sex === 'w' ? K(OPT.top).filter(t => t !== 'frei') : K(OPT.top).filter(t => !['bikini', 'badeanzug', 'korsett', 'mini', 'traeger', 'bluse'].includes(t))));
   set('bottom', k === 'roboter' ? 'hose' : pick(c.sex === 'w' && hum ? ['hose', 'hose', 'kurzhose', 'rock', 'kleid', 'robe', 'minirock', 'falten', 'langrock', 'tutu', 'hotpants', 'leggings', 'leggings', 'schlag', 'cargo', 'sport', 'slip'] : hum ? ['hose', 'hose', 'hose', 'hose', 'kurzhose', 'robe', 'cargo', 'sport', 'schlag', 'badehose'] : ['hose', 'kurzhose', 'rock', 'robe'].concat(k === 'monster' || k === 'affe' ? ['keine', 'keine'] : [])));
-  set('brille', r() < .22 ? pick(K(OPT.brille).slice(1)) : (r(), 'keine')); set('hand', r() < .15 ? pick(['handschuh', 'box', 'bandage', 'lang', 'krallen']) : (r(), 'keine')); set('schuh', c.sex === 'w' ? pick(K(OPT.schuh)) : pick(K(OPT.schuh).filter(q => !['absatz', 'ballerina'].includes(q)))); set('weapon', pick(K(OPT.weapon))); set('wurf', pick(K(OPT.wurf))); set('back', r() < .3 ? pick(K(OPT.back).slice(1)) : (r(), 'keiner'));
+  set('brille', r() < .22 ? pick(K(OPT.brille).slice(1)) : (r(), 'keine')); set('hand', r() < .15 ? pick(['handschuh', 'box', 'bandage', 'lang', 'krallen']) : (r(), 'keine')); set('schuh', c.sex === 'w' ? pick(K(OPT.schuh)) : pick(K(OPT.schuh).filter(q => !['absatz', 'ballerina'].includes(q)))); set('weapon', pick(K(OPT.weapon).filter(w => w !== 'peitsche' && w !== 'stock'))); set('wurf', pick(K(OPT.wurf))); set('back', r() < .3 ? pick(K(OPT.back).slice(1)) : (r(), 'keiner'));
   if (!locks.brust) c.brust = ['normal', 'klein', 'gross', 'normal'][(c.colors.hair.charCodeAt(2) + c.hair.length) % 4]; // ohne eigene Zufallszahl, alte Seeds bleiben gleich
   set('auge', pick(K(OPT.auge))); set('ohr', !cr && k !== 'roboter' && r() < .18 ? pick(K(OPT.ohr).slice(1)) : (r(), 'normal')); set('schweif', cr || k === 'roboter' || k === 'affe' || k === 'tier' ? 'keiner' : c.ohr === 'normal' ? r() < .05 ? 'echse' : 'keiner' : { katze: 'katze', hase: 'hase', fuchs: 'fuchs', hoerner: 'teufel' }[c.ohr] || 'keiner'); set('schmuck', r() < .3 ? pick(K(OPT.schmuck).slice(1)) : (r(), 'keiner')); set('bein', r() < (c.sex === 'w' ? .35 : .08) ? pick(c.sex === 'w' ? K(OPT.bein).slice(1) : ['knie', 'ringel', 'schoner']) : (r(), 'keine'));
   if (c.top === 'badeanzug' && !locks.bottom && r() < .7) c.bottom = 'slip'; if (c.top === 'bikini' && !locks.bottom && r() < .6) c.bottom = 'slip';
@@ -1799,14 +1828,27 @@ function randomize(cur, seed, locks, group) {
   if (k === 'roboter') { col.top = r() < .5 ? col.skin : col.top; }
   COLOR_KEYS.forEach(q => { if (!locks['c_' + q]) c.colors[q] = col[q]; });
   { // eigener Zufall, damit alte Seeds in den anderen Gruppen gleich bleiben
-    const q = rng(seed ^ 0x5f3759df), one = o => { const l = K(o).slice(1); return l[Math.floor(q() * l.length)]; }, w = q(), a = one(OPT.kopf), b = one(OPT.unten), mix = group === 'misch';
-    set('kopf', mix && w < .72 ? a : 'normal'); set('unten', mix && w > .4 ? b : 'normal');
+    const q = rng(seed ^ 0x5f3759df), one = o => { const l = K(o).slice(1); return l[Math.floor(q() * l.length)]; }, w = q(), a = one(OPT.kopf), qb = q(), mix = group === 'misch';
+    const alt = K(OPT.unten).filter(k => k !== 'normal' && !REITER.includes(k)), b = alt[Math.floor(qb * alt.length)];
+    set('kopf', mix && w < .72 ? a : 'normal'); set('unten', group === 'reiter' ? REITER[Math.floor(q() * REITER.length)] : mix && w > .4 ? b : 'normal');
+    if (group === 'dorf') { const f = c.sex === 'w', one = l => l[Math.floor(q() * l.length)]; set('top', one(f ? ['bluse', 'schuerze', 'lang', 'korsett', 'weste'] : ['weste', 'schuerze', 'lang', 'jacke', 'latz', 'mantel'])); set('bottom', f ? one(['langrock', 'langrock', 'rock', 'robe']) : one(['hose', 'cargo', 'hose'])); set('schuh', one(['schuhe', 'stiefel', 'sandalen'])); set('hat', one(f ? ['keine', 'haube', 'bandana', 'stroh'] : ['keine', 'hut', 'stroh', 'muetze', 'federhut'])); set('weapon', c.age === 'alt' ? 'stock' : one(['keine', 'keine', 'keine', 'stab', 'besen'])); set('brille', q() < .12 ? 'rund' : 'keine'); set('back', q() < .2 ? 'rucksack' : 'keiner'); set('hand', 'keine'); set('ohr', 'normal'); set('schweif', 'keiner'); }
     if (mix) { const fur = RC.monster.concat(RC.fur.sonst), f1 = fur[Math.floor(q() * fur.length)], f2 = fur[Math.floor(q() * fur.length)]; if (c.kopf !== 'normal' && !locks.c_skin) c.colors.skin = f1; if (c.unten !== 'normal' && !locks.c_bottom) c.colors.bottom = f2; if (c.kopf !== 'normal' && q() < .75) set('hat', 'keine'); }
   }
   c.mcAuto = true; c.mcMap = {}; return c;
 }
 
 const hasBust = c => c.sex === 'w' && c.age !== 'jung' && c.size !== 'klein' && !isCreature(c.kind) && !['roboter', 'skelett'].includes(c.kind);
-const api = { fires, hasFlash, FIXPAL, FIXGROUPS, fixedPal, setFixed: (l, g) => { Object.assign(FIXPAL, l); Object.assign(FIXGROUPS, g); memoKey = ''; }, hasBust, BOSSE, NEU, TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, PHASEN, playOf, resOf, field, isC64, bigC64, SPR, boxOf: (c, row, f) => plain(c, row, f).box || null, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, ROWS: ROWS.concat(FXROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
+/* ---------- Team: vier Gegner aus einer Figur ---------- */
+const TEAM = ['Späher', 'Kämpfer', 'Schwergewicht', 'Anführer'];
+function tint(hex, hue) { const [r, g, b] = hex2rgb(hex).map(v => v / 255), x = Math.max(r, g, b), n = Math.min(r, g, b); let l = (x + n) / 2, s = x === n ? 0 : (x - n) / (1 - Math.abs(2 * l - 1)); s = Math.max(.42, s); l = Math.max(.26, Math.min(.72, l)); const w = [0, 8, 4].map(k => { const q = (k + hue / 30) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(q - 3, 9 - q, 1)); }); return '#' + w.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join(''); }
+function team(c0) {
+  return TEAM.map((name, i) => {
+    const c = clone(c0), tier = isCreature(c.kind), teile = tier ? ['skin'] : c.top === 'frei' ? ['bottom', 'accent'] : ['top', 'hat'], hue = [110, null, 8, 275][i]; if (hue != null) for (const k of teile) c.colors[k] = tint(c.colors[k], hue);
+    if (tier) { c.size = ['klein', 'mittel', 'gross', 'gross'][i]; if (i === 3) { c.colors.accent = '#edc83a'; if (facesOf(c.kind).boese) c.face = 'boese'; } }
+    else { if (i === 0) { c.build = 'schlank'; if (c.size === 'gross') c.size = 'mittel'; } if (i === 2) { c.build = 'maechtig'; if (c.hat === 'keine' && c.kopf === 'normal') c.hat = 'helm'; } if (i === 3) { if (c.build !== 'maechtig') c.build = 'muskel'; if (c.back === 'keiner') c.back = 'umhang'; if (c.kopf === 'normal') c.hat = 'krone'; c.colors.hat = c.colors.accent = '#edc83a'; } }
+    return { name, c };
+  });
+}
+const api = { TEAM, team, GRUPPEN, FALLEN, REITER, passt, fires, hasFlash, FIXPAL, FIXGROUPS, fixedPal, setFixed: (l, g) => { Object.assign(FIXPAL, l); Object.assign(FIXGROUPS, g); memoKey = ''; }, hasBust, BOSSE, NEU, TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, PHASEN, playOf, resOf, field, isC64, bigC64, SPR, boxOf: (c, row, f) => plain(c, row, f).box || null, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, ROWS: ROWS.concat(FXROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Forge = api;
 })(typeof window !== 'undefined' ? window : globalThis);

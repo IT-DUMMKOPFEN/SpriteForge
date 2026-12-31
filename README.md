@@ -23,11 +23,13 @@ Die Apps sind nicht signiert, deshalb fragt das System beim ersten Start nach:
 
 ## Funktionen
 
-- 674 Vorlagen, 70 Arten (davon 12 Endgegner), 39 Köpfe und 11 Unterkörper zum Mischen, Randomizer mit Schlössern und Seed
+- 740 Vorlagen, 76 Arten (davon 12 Endgegner, 6 Geschütze und Fallen), 39 Köpfe, 11 Unterkörper und 4 Reittiere oder Fahrzeuge zum Mischen, Randomizer mit Schlössern und Seed
 - Drei Stile für alle Arten: Comic, Real mit natürlichen Proportionen und Manga mit großen Augen und gezackten Haaren
 - Kleidung und Zubehör frei kombinierbar: 31 Oberteile, 18 Unterteile, 41 Frisuren, Schmuck, Strümpfe, Ohren, Hörner, Schweife, Flügel, Augenfarben
 - Laufen, Schießen, Knien, Krabbeln, Springen, Sterben, Leiter, dazu Gehen, Treffer, Fallen, Nahkampf, Werfen
 - 15 Kampfbewegungen für Karate- und Prügelspiele
+- 41 weitere Bewegungen in Gruppen: Klettern, Seil, Hangeln, Wandsprung, Rennen, Rutschen, Schieben, Schwimmen, Tauchen, Jetpack, Fallschirm, Angriffe je Waffe, kleine Szenen, besondere Tode und Endgegner-Angriffe
+- Team aus 4 Gegnern: aus einer Figur entstehen Späher, Kämpfer, Schwergewicht und Anführer
 - 22 Explosionen und Effekte
 - 8x8, 16x16, 32x32, 48x48, 64x64 und C64-Figuren aus 1, 2 oder bis zu 4 Sprites, je 2, 3 (abgespielt als 1-2-3-2), 4 oder 8 Phasen
 - 1-Bit, 1-Bit Dithering, 16, 32 und 64 Farben (auch Amiga-, Extra-Halfbrite- und NES-Palette), C64 Hires, C64 Hires Dithering, C64 Multicolor
@@ -43,7 +45,7 @@ Node, Rust und die [Tauri-Voraussetzungen](https://v2.tauri.app/start/prerequisi
 
 Nur die HTML-Datei: `npm run html`. Tests: `npm test`, gründlich mit `npm run test:alles` (einige Minuten).
 
-GitHub Actions baut bei jedem Push auf `main` alle drei Systeme. Ein Tag wie `v1.3.1` legt zusätzlich ein Release an.
+GitHub Actions baut bei jedem Push auf `main` alle drei Systeme. Ein Tag wie `v1.5.0` legt zusätzlich ein Release an.
 
 ## Aufbau
 
@@ -51,6 +53,9 @@ GitHub Actions baut bei jedem Push auf `main` alle drei Systeme. Ein Tag wie `v1
 - `ui/real.js` realer Stil und Manga: Skelett, Posen, Köpfe, Kleidung
 - `ui/misch.js` Köpfe und Unterkörper für Mischwesen
 - `ui/bosse.js` Endgegner
+- `ui/bewegung.js` neue Bewegungen, Kulisse, Spezialangriffe, Schaden
+- `ui/reiter.js` Reittiere und Fahrzeuge
+- `ui/fallen.js` Geschütze und Fallen
 - `ui/fx.js` Explosionen
 - `ui/wesen.js` Tiere, Monster und kleine Roboter
 - `ui/palettes.js` 84 feste Paletten, Urheber siehe [PALETTEN.md](PALETTEN.md)
