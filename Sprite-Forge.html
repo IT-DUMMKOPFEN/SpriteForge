@@ -266,6 +266,8 @@ body.fx #left>section:not(#fxpanel):not(:last-child),body.fx #looks,body.fx #set
     <p>Zwölf große Boss-Monster füllen das ganze Bild, vom Kampfkoloss bis zum Mutterschiff. Es gibt sie in 8x8, 16x16, 32x32, 48x48 und 64x64 und für den C64 aus bis zu 4 Sprites (48x42). Du findest sie bei den Vorlagen unter „Endgegner“ und beim Würfeln in der gleichnamigen Gruppe. In 8x8 wird der schwarze Rand weggelassen, damit die Figur erkennbar bleibt.</p>
     <h3>Zielen</h3>
     <p>„Zielen in alle Richtungen“ ergänzt 16 Reihen: im Stehen und im Laufen schräg nach oben, gerade nach oben, schräg nach unten und gerade nach unten, jeweils für beide Blickrichtungen.</p>
+    <h3>Mündungsfeuer</h3>
+    <p>Der Schalter steht bei der Figur direkt unter der Waffe und blendet den Lichtblitz beim Schießen ein oder aus. Bogen, Klingen, Speer, Axt, Hammer, Keule, Sense, Besen und Kettensäge zeigen nie Mündungsfeuer.</p>
     <h3>Zwei PNG-Dateien</h3>
     <p>„PNG speichern“ enthält nur die Bilder ohne Ränder, zum Importieren in dein Spiel. „PNG mit Namen“ ist zum Ansehen: vergrößert, mit dem Namen jeder Bewegung und nummerierten Phasen.</p>
     <h3>Aufbau von PNG und BIN</h3>
@@ -312,6 +314,8 @@ body.fx #left>section:not(#fxpanel):not(:last-child),body.fx #looks,body.fx #set
     <p>Twelve large boss monsters fill the whole frame, from the war colossus to the mothership. They come in 8x8, 16x16, 32x32, 48x48 and 64x64 and, for the C64, from up to 4 sprites (48x42). Find them under “Bosses” in the templates and in the random group of the same name. At 8x8 the black outline is dropped so the character stays readable.</p>
     <h3>Aiming</h3>
     <p>“Aim in all directions” adds 16 rows: diagonally up, straight up, diagonally down and straight down, both standing and running, each for both facing directions.</p>
+    <h3>Muzzle flash</h3>
+    <p>The switch sits right below the weapon in the character panel and shows or hides the flash when shooting. Bow, blades, spear, axe, hammer, club, scythe, broom and chainsaw never show a muzzle flash.</p>
     <h3>Two PNG files</h3>
     <p>“Save PNG” contains only the frames without borders, ready to import into your game. “PNG with names” is for viewing: enlarged, with the name of every animation and numbered phases.</p>
     <h3>PNG and BIN layout</h3>
@@ -1025,6 +1029,8 @@ Laufen + Zielen oben, Blick rechts=Run + aim up, facing right
 Laufen + Zielen unten, Blick links=Run + aim down, facing left
 Laufen + Zielen unten, Blick rechts=Run + aim down, facing right
 Zielen in alle Richtungen=Aim in all directions
+beim Schießen zeigen=show when shooting
+braucht diese Waffe nicht=not needed for this weapon
 PNG mit Namen=PNG with names
 Nur die Bilder, zum Importieren=Frames only, for importing
 Figur als PNG mit Namen=Character as PNG with names
@@ -1779,7 +1785,10 @@ function drawWeapon(b, c, x, y, o) {
   }
   if (o.fx) flash(b, c, Math.min(tip, o.fx === 1 ? S - 2 : S - 3), y, o.fx);
 }
+// Muendungsfeuer: abschaltbar, und nie bei Waffen, die nicht feuern (Bogen, Klingen, Stiele, Kettensaege)
+const fires = c => isCreature(c.kind) || !(c.weapon === 'bogen' || c.weapon === 'saege' || BLADES.includes(c.weapon)), hasFlash = c => c.blitz !== false && fires(c);
 function flash(b, c, x, y, f) {
+  if (!hasFlash(c)) return;
   const m = M.FX;
   if (f === 1) { b.set(x, y, M.WHITE, P.FX); b.set(x + 1, y, m, P.FX); }
   else { b.set(x, y, M.WHITE, P.FX); b.set(x + 1, y, M.WHITE, P.FX); b.set(x + 2, y, m, P.FX); b.set(x + 1, y - 1, m, P.FX); b.set(x + 1, y + 1, m, P.FX); b.set(x, y - 1, 0); }
@@ -2803,7 +2812,7 @@ function zip(files) { // unkomprimiert, reicht fuer die kleinen Dateien
 const DEF = {
   kind: 'mensch', sex: 'm', size: 'gross', build: 'normal', age: 'erwachsen', brust: 'normal', hair: 'kurz', face: 'normal', hat: 'keine', top: 'kurz', bottom: 'hose', weapon: 'pistole', wurf: 'stein', back: 'keiner', brille: 'keine', schuh: 'schuhe', hand: 'keine', auge: 'braun', ohr: 'normal', schweif: 'keiner', schmuck: 'keiner', bein: 'keine',
   colors: { skin: '#e8b08a', hair: '#5a3a1a', top: '#3a6ad8', bottom: '#3a3a6a', shoes: '#4a2f1c', hat: '#8a5a2a', accent: '#f0c840', weapon: '#8a8a96' },
-  mode: 'color', style: '16', outline: true, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', fall: 'ruecken', fix: false, fixed: { 16: 'sweetie-16', 32: 'endesga-32', 64: 'resurrect-64' }, spr: 1, mcDither: false, sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, aim: false, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
+  mode: 'color', style: '16', outline: true, palette: 'c64', ownPalette: PALETTES.amiga.colors.slice(), hiresColor: 1, mc: [11, 6, 10], mcAuto: true, mcMap: {}, phases: 8, res: 16, depth: 16, look: 'comic', fall: 'ruecken', fix: false, fixed: { 16: 'sweetie-16', 32: 'endesga-32', 64: 'resurrect-64' }, spr: 1, mcDither: false, sheet: 'figur', fxcolor: 'original', fxseed: 7, fight: false, aim: false, blitz: true, extras: false, objects: false, shadow: false, rim: false, shadowColor: 0
 };
 const P_ = (group, name, o, colors) => ({ group, name, o, colors });
 const PRESETS = [
@@ -2949,7 +2958,7 @@ function randomize(cur, seed, locks, group) {
 }
 
 const hasBust = c => c.sex === 'w' && c.age !== 'jung' && c.size !== 'klein' && !isCreature(c.kind) && !['roboter', 'skelett'].includes(c.kind);
-const api = { FIXPAL, FIXGROUPS, fixedPal, setFixed: (l, g) => { Object.assign(FIXPAL, l); Object.assign(FIXGROUPS, g); memoKey = ''; }, hasBust, BOSSE, NEU, TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, PHASEN, playOf, resOf, field, isC64, bigC64, SPR, boxOf: (c, row, f) => plain(c, row, f).box || null, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, ROWS: ROWS.concat(FXROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
+const api = { fires, hasFlash, FIXPAL, FIXGROUPS, fixedPal, setFixed: (l, g) => { Object.assign(FIXPAL, l); Object.assign(FIXGROUPS, g); memoKey = ''; }, hasBust, BOSSE, NEU, TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, PHASEN, playOf, resOf, field, isC64, bigC64, SPR, boxOf: (c, row, f) => plain(c, row, f).box || null, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, ROWS: ROWS.concat(FXROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Forge = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -4120,7 +4129,7 @@ function weapon(g, c, B, J, q) {
     case 'axt': C(M.WOOD, -3, 0, .7, 13, 0, .7); g.poly(Q, W, [at(9, 0), at(13, 0), at(14.6, 5.4), at(11, 6.4), at(7.4, 5.2)]); C(M.WHITE, 7.8, 5.6, .5, 14.4, 5.6, .5); tip = 13; break;
     case 'hammer': C(M.WOOD, -3, 0, .7, 12, 0, .7); g.poly(Q, W, [at(9.4, -4), at(13.6, -4), at(13.6, 4.4), at(9.4, 4.4)]); tip = 13; break;
   }
-  if (q.fx) burst(g, at(tip + (q.fx === 2 ? 3 : 1.6), w === 'gewehr' || w === 'werfer' ? -1.6 : -1), q.fx === 2 ? 4.6 : 2.4);
+  if (q.fx && F.hasFlash(c)) burst(g, at(tip + (q.fx === 2 ? 3 : 1.6), w === 'gewehr' || w === 'werfer' ? -1.6 : -1), q.fx === 2 ? 4.6 : 2.4);
   if (q.slash) for (let i = 0; i < 16; i++) { const b = (q.slash === 1 ? 118 : 60) - i * 6, rr = 20 * B.s + 7, m = [J.nS[0] + cos(b) * rr, J.nS[1] - sin(b) * rr]; g.ell(P.FX, i > 9 ? M.WHITE : M.FX, m, .5 + i * .08, .5 + i * .08, 0, { add: .6 }); }
 }
 function burst(g, c, r) { c = [Math.min(c[0], V - r - .5), c[1]]; for (let i = 0; i < 8; i++) { const a = i * 45, l = r * (i % 2 ? .75 : 1.15); g.cap(P.FX, M.FX, c, r * .42, [c[0] + cos(a) * l, c[1] + sin(a) * l], .15, { add: .5 }); } g.ell(P.FX, M.WHITE, c, r * .5, r * .5, 0, { add: 1 }); }
@@ -4287,7 +4296,7 @@ function figure(c, base, i, N, amp) {
   g.cap(P.HEAD, rob ? M.WEAPON : M.SKIN, J.C, B.rNe * B.thin * (c.kind === 'skelett' ? 1.2 : 1), J.head, B.rNe * .95 * B.thin, { add: -.35 }); torso(g, c, B, J, q);
   const sk = SKIRT_LEN[c.bottom]; if (c.top === 'mantel') skirt(g, c, B, J, q, 1.05, M.TOP); if (sk) skirt(g, c, B, J, q, sk, skirtMat(c)); tutu(g, c, B, J); apron(g, c, B, J); if (c.bottom === 'schurz') { const m = [(J.nK[0] + J.fK[0]) / 2, (J.nK[1] + J.fK[1]) / 2]; g.cap(P.SKIRT, M.BOTTOM, [J.P[0] - B.hip * .8, J.P[1] - 1.4], 1.4, [J.P[0] + B.hip * .8, J.P[1] - 1.4], 1.4); g.cap(P.SKIRT, M.BOTTOM, J.P, 3 * B.s, [mix(J.P[0], m[0], .72), mix(J.P[1], m[1], .72)], 2.2 * B.s, { tex: (t, s, x, y) => Math.sin(x * 4 + y * 2) * .4 }); }
   crawlCape(g, c, B, J, q);
-  if (B.mg) { longHair(g, c, B, J, q); neck(g, c, B, J, q); } else { neck(g, c, B, J, q); longHair(g, c, B, J, q); } const early = B.cm && q.weapon && !q.aim && !q.swing && c.weapon !== 'armkanone'; if (early) weapon(g, c, B, J, q); head(g, c, B, J, q); if (early); else if (q.weapon) weapon(g, c, B, J, q); else if (q.fx) burst(g, [J.nh[0] + 4 * cos(q.el || 0), J.nh[1] - 4 * sin(q.el || 0)], q.fx === 2 ? 4.6 : 2.4);
+  if (B.mg) { longHair(g, c, B, J, q); neck(g, c, B, J, q); } else { neck(g, c, B, J, q); longHair(g, c, B, J, q); } const early = B.cm && q.weapon && !q.aim && !q.swing && c.weapon !== 'armkanone'; if (early) weapon(g, c, B, J, q); head(g, c, B, J, q); if (early); else if (q.weapon) weapon(g, c, B, J, q); else if (q.fx && F.hasFlash(c)) burst(g, [J.nh[0] + 4 * cos(q.el || 0), J.nh[1] - 4 * sin(q.el || 0)], q.fx === 2 ? 4.6 : 2.4);
   arm(g, c, B, J, q, true); if (g.late) g.late(); if (q.weapon && c.weapon === 'armkanone') { const f = q.fx; q.fx = 0; weapon(g, c, B, J, q); q.fx = f; }
   if (q.hit) { const kick = ['kick', 'kickhigh', 'kicklow', 'jumpkick'].includes(base), p = kick ? J.nTo : base === 'knee' ? J.nK : J.nh, d = kick ? [J.nA[0] - J.nK[0], J.nA[1] - J.nK[1]] : [1, base === 'upper' ? -1 : 0], l = Math.hypot(...d) || 1; if (base === 'upper' && i === 4) return g; for (const a of [-34, 0, 34]) { const v = [d[0] / l * cos(a) - d[1] / l * sin(a), d[0] / l * sin(a) + d[1] / l * cos(a)], s = [p[0] + v[0] * 3.4, p[1] + v[1] * 3.4]; g.cap(P.FX, a ? M.FX : M.WHITE, s, .5, [s[0] + v[0] * 2.6, s[1] + v[1] * 2.6], .2, { add: 1 }); } }
   if (q.spark) burst(g, [J.nW[0] + 3.4, J.nW[1] - 1], 2.8);
@@ -4420,7 +4429,7 @@ function quad(W, c, a, k) {
   const nr = s.r1 * .6; W.c(T, S, Sx - 1, Sy + 1, s.r1 * .74, hx - 1.4, hy - .6, Math.min(nr, 3.8 * hs), { tex }); if (s.three) W.c(T, WP, mix(Sx, hx, .62) - 1.6, mix(Sy, hy, .62) + 2.6, 1.1, mix(Sx, hx, .62) + 2, mix(Sy, hy, .62) - 2.6, 1.1);
   const hd = W.at(hx, hy, ang, hs), p = HEADS[s.head || k](hd, a, c, s.hopt); muzzle(W, c, a, hd.pt(...p));
 }
-function muzzle(W, c, a, p) { if (!W.g) return; if (a.fx) K.burst(W.g, [p[0] + 1.6 - (1 - cos(a.el || 0)) * 3, Math.min(V - 5, p[1] - sin(a.el || 0) * 6)], a.fx === 2 ? 4.8 : 2.6); if (a.item > 1) K.item(W.g, c, [Math.min(V - 4, p[0] + (a.item > 2 ? 5 : 0)), p[1]]); }
+function muzzle(W, c, a, p) { if (!W.g) return; if (a.fx && F.hasFlash(c)) K.burst(W.g, [p[0] + 1.6 - (1 - cos(a.el || 0)) * 3, Math.min(V - 5, p[1] - sin(a.el || 0) * 6)], a.fx === 2 ? 4.8 : 2.6); if (a.item > 1) K.item(W.g, c, [Math.min(V - 4, p[0] + (a.item > 2 ? 5 : 0)), p[1]]); }
 function tailQ(W, s, a, x, y, tex) {
   const w = Math.sin(a.u * TAU) * (a.br || a.mv || a.base === 'idle' ? 1 : .3), dead = a.d > .3, L = (n, l, a0, a1, r0, r1, m, o) => { let X = x - s.r0 * .7, Y = y + s.r0 * .3; const pts = [[X, Y]]; for (let i = 1; i <= n; i++) { const t = i / n, g = dead ? 184 : mix(a0, a1, t) + w * 14 * t; X += cos(g) * l / n; Y = Math.max(r1 + .2, Y + sin(g) * l / n); pts.push([X, Y]); } W.line(BK, m || S, pts, r0, r1, { tex, ...o }); return pts; };
   switch (s.tail) {
@@ -4445,7 +4454,7 @@ function brute(W, c, a, s) {
   const arm = far => { const [x, y] = sh(far ? s.w * .55 : -s.w * .35, up * .8), l = s.arm, sw = a.w * (far ? 1 : -1); let t = a.base === 'climb' ? [x + 6, y + (far ? 8 : 4)] : a.low === 2 ? [x + 5 + pace(a.u + (far ? .56 : .06))[0] * 4, s.ra + pace(a.u + (far ? .56 : .06))[1] * 3] : a.mv ? [x + sw * l * .55 + 2, y - l * .82] : a.air ? [x + (far ? 5 : -7), y + l * .5] : [x + (far ? 4 : -1.5), y - l * .9 + a.br * .4]; if (a.at) t = a.at < 0 ? [x - 4 + (far ? 5 : 0), y + l * .86] : a.at > .6 ? [x + l * .92, y - (far ? 1 : 4)] : [x + l * .5, y - l * .66]; if (a.fx && (!far || s.both)) t = [x + l * .95, y - .5]; if (a.item && !far) t = a.item < 2 ? [x - 6, y + l * .6] : [x + l * .9, y - 1]; if (a.hurt && !a.d) t = [x + 6, y + (far ? 6 : 2)];
     const q = limb(W, far ? FA : NA, s.am || m, x, y, t[0], t[1], l * .52, l * .5, a.at > .6 || a.fx ? -1 : -1, s.ra * 1.15, s.ra, s.ra * (s.fist || 1), far, { tex, joint: s.joint }); if (s.claw) for (const z of [-1, 0, 1]) W.c(far ? FA : NA, WH, q[0] + s.ra * .6, q[1] + z * s.ra * .55 - .6, .6, q[0] + s.ra * 1.5 + 1, q[1] + z * s.ra * .7 - 1.6, .1, { far }); if (s.hand) s.hand(W, q, far); if (!far) { a.hnd = q; } };
   arm(true); legd(true); if (s.behind) s.behind(B, a, W); legd(false); s.torso(B, a, up); const hd = B.at(s.hx || 2, up + (s.hy || 2), -lean * .85, (s.hs || 1) * (mg ? 1.25 : 1)); s.head(hd, a, c); arm(false);
-  if (a.fx) W.burst(a.hnd[0] + 4 * cos(a.el || 0), a.hnd[1] + 7 * sin(a.el || 0), a.fx); if (a.item > 0 && W.g) { const q = W.pt(a.hnd[0] + (a.item > 2 ? 6 : 1), a.hnd[1] + 1); K.item(W.g, c, [Math.min(V - 4, q[0]), q[1]]); }
+  if (a.fx) W.burst(a.hnd[0] + 4 * cos(a.el || 0), a.hnd[1] + 7 * sin(a.el || 0), F.hasFlash(c) && a.fx); if (a.item > 0 && W.g) { const q = W.pt(a.hnd[0] + (a.item > 2 ? 6 : 1), a.hnd[1] + 1); K.item(W.g, c, [Math.min(V - 4, q[0]), q[1]]); }
 }
 const grim = (W, a, x, y, w, teeth) => { const o = a.open || a.hurt ? 1.5 : .55; W.c(H, a.open ? M.RED : D, x - w, y, o, x + w, y + .2, o); if (teeth) for (let i = 0; i < teeth; i++) W.d(H, WH, x - w + i * 2 * w / (teeth - 1), y + o * .6, .9, 1.2); };
 const cracks = (B, l) => l.forEach(([x, y, X, Y]) => B.c(T, A, x, y, .5, X, Y, .35, { over: [T], add: .7 }));
@@ -4914,6 +4923,11 @@ const uses = k => {
 };
 
 const setLook = k => change(() => { st.c.look = k; if (k !== 'comic' && st.c.palette === 'c64') st.c.palette = 'auto'; if (k === 'comic' && st.c.palette === 'auto' && F.depthOf(st.c) === 16) st.c.palette = 'c64'; if (k !== 'real') st.c.outline = true; });
+// Muendungsfeuer: steht direkt unter der Waffe, gesperrt bei Waffen, die nicht feuern
+function flashRow(box) {
+  const can = F.fires(st.c), q = el('input', { type: 'checkbox', id: 'blitz', checked: F.hasFlash(st.c), disabled: !can, onchange: () => change(() => { st.c.blitz = q.checked; }) });
+  box.append(el('div', { className: 'opt' }, el('span', { textContent: t('Mündungsfeuer') }), el('label', { className: 'check' }, q, t(can ? 'beim Schießen zeigen' : 'braucht diese Waffe nicht')), ''));
+}
 function figure() {
   const box = $('figure'); box.replaceChildren();
   for (const k of F.FIG) {
@@ -4924,9 +4938,10 @@ function figure() {
       if (k === 'kind') { if (dropEdits()) toast(t('Handarbeit entfernt. Rückgängig holt sie zurück.')); if (!F.facesOf(s.value)[st.c.face]) st.c.face = Object.keys(F.facesOf(s.value))[0]; }
       if (k === 'age' && s.value === 'alt') st.c.colors.hair = '#b2b2b2';
     });
-    box.append(el('div', { className: 'opt' }, el('span', { textContent: t(LABEL[k]) }), s, lock(k, t(LABEL[k]))));
+    box.append(el('div', { className: 'opt' }, el('span', { textContent: t(LABEL[k]) }), s, lock(k, t(LABEL[k])))); if (k === 'weapon') flashRow(box);
   }
-  if (uses('hair') || uses('back')) { const g = el('div', { className: 'seg small' }); seg(g, { ruecken: 'über den Rücken', boden: 'nach unten' }, st.c.fall, v => change(() => { st.c.fall = v; })); box.append(el('div', { className: 'opt' }, el('span', { textContent: t('Haare und Umhang beim Krabbeln') }), g, '')); }
+  if (!uses('weapon')) flashRow(box);
+  if (uses('hair') || uses('back')) { const g = el('div', { className: 'seg small' }); g.style.gridColumn = '2 / -1'; g.style.flexWrap = 'wrap'; seg(g, { ruecken: 'über den Rücken', boden: 'nach unten' }, st.c.fall, v => change(() => { st.c.fall = v; })); box.append(el('div', { className: 'opt' }, el('span', { textContent: t('Haare und Umhang beim Krabbeln') }), g)); }
   const d = F.dress(st.c); if (['top', 'bottom', 'bein'].some(k => d[k] !== st.c[k])) box.append(el('p', { className: 'hint', textContent: t('Knappe Kleidung gibt es nur an erwachsenen Figuren in Größe Mittel oder Groß, hier wird die geschlossene Variante gezeichnet.') }));
 }
 function swatches(colors, cur, pick, names) { const p = el('div', { className: 'pal' }); colors.forEach((h, i) => { const b = el('button', { title: names ? names[i] : h, onclick: () => pick(i) }); b.setAttribute('aria-label', names ? names[i] : h); b.style.background = h; b.setAttribute('aria-pressed', i === cur); p.append(b); }); return p; }
@@ -5088,7 +5103,7 @@ function clean(d) { // fremde oder alte Dateien auf gueltige Werte bringen
   for (const k of F.FIG) if (k !== 'face' && F.OPT[k][c[k]]) D[k] = c[k]; const OLD = { brille: 'brille', sonnenbrille: 'sonnen', augenklappe: 'klappe' }; if (OLD[c.face] && !(d.version >= 3)) D.brille = OLD[c.face]; D.face = F.facesOf(D.kind)[c.face] ? c.face : Object.keys(F.facesOf(D.kind))[0];
   for (const k of F.COLOR_KEYS) if (c.colors && hex(c.colors[k])) D.colors[k] = c.colors[k].toLowerCase();
   if (F.MODES[c.mode]) D.mode = c.mode; if (F.PALETTES[c.palette]) D.palette = c.palette; D.fixed = { ...D.fixed }; for (const n of F.DEPTHS) if (F.FIXPAL[n].some(p => p.id === c.fixed?.[n])) D.fixed[n] = c.fixed[n]; if (['8', '16'].includes(c.style)) D.style = c.style; if (F.PHASEN.includes(c.phases)) D.phases = c.phases; if (F.RES.includes(c.res)) D.res = c.res; if (F.DEPTHS.includes(c.depth)) D.depth = c.depth; if (['comic', 'real', 'manga'].includes(c.look)) D.look = c.look; if (['ruecken', 'boden'].includes(c.fall)) D.fall = c.fall; if (['figur', 'fx'].includes(c.sheet)) D.sheet = c.sheet; if (F.FXCOLORS[c.fxcolor]) D.fxcolor = c.fxcolor; if (c.fxseed > 0) D.fxseed = c.fxseed >>> 0;
-  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'aim', 'shadow', 'rim', 'fix']) D[k] = !!c[k]; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && c.mc.length === 3 && c.mc.every(n16)) D.mc = c.mc;
+  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'aim', 'shadow', 'rim', 'fix']) D[k] = !!c[k]; D.blitz = c.blitz !== false; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && c.mc.length === 3 && c.mc.every(n16)) D.mc = c.mc;
   for (const k of F.COLOR_KEYS) if (c.mcMap && [0, 1, 2].includes(c.mcMap[k])) D.mcMap[k] = c.mcMap[k];
   const old = !(d.version >= 2);
   for (const k0 in d.edits || {}) { let k = k0; if (old) { if (/^(hires|multi)\//.test(k) || k.includes('/climbD/')) continue; k = k.replace('/climbU/', '/climb/'); } const e = {}; for (const i in d.edits[k0]) if (+i >= 0 && +i < 4096 && (n64(d.edits[k0][i]) || d.edits[k0][i] === -1)) e[i] = d.edits[k0][i]; o.edits[k] = e; }

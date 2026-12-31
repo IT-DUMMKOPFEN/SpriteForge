@@ -43,7 +43,7 @@ Node, Rust und die [Tauri-Voraussetzungen](https://v2.tauri.app/start/prerequisi
 
 Nur die HTML-Datei: `npm run html`. Tests: `npm test`, gründlich mit `npm run test:alles` (einige Minuten).
 
-GitHub Actions baut bei jedem Push auf `main` alle drei Systeme. Ein Tag wie `v1.3.0` legt zusätzlich ein Release an.
+GitHub Actions baut bei jedem Push auf `main` alle drei Systeme. Ein Tag wie `v1.3.1` legt zusätzlich ein Release an.
 
 ## Aufbau
 

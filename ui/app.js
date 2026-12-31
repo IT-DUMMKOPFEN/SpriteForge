@@ -43,6 +43,11 @@ const uses = k => {
 };
 
 const setLook = k => change(() => { st.c.look = k; if (k !== 'comic' && st.c.palette === 'c64') st.c.palette = 'auto'; if (k === 'comic' && st.c.palette === 'auto' && F.depthOf(st.c) === 16) st.c.palette = 'c64'; if (k !== 'real') st.c.outline = true; });
+// Muendungsfeuer: steht direkt unter der Waffe, gesperrt bei Waffen, die nicht feuern
+function flashRow(box) {
+  const can = F.fires(st.c), q = el('input', { type: 'checkbox', id: 'blitz', checked: F.hasFlash(st.c), disabled: !can, onchange: () => change(() => { st.c.blitz = q.checked; }) });
+  box.append(el('div', { className: 'opt' }, el('span', { textContent: t('Mündungsfeuer') }), el('label', { className: 'check' }, q, t(can ? 'beim Schießen zeigen' : 'braucht diese Waffe nicht')), ''));
+}
 function figure() {
   const box = $('figure'); box.replaceChildren();
   for (const k of F.FIG) {
@@ -53,9 +58,10 @@ function figure() {
       if (k === 'kind') { if (dropEdits()) toast(t('Handarbeit entfernt. Rückgängig holt sie zurück.')); if (!F.facesOf(s.value)[st.c.face]) st.c.face = Object.keys(F.facesOf(s.value))[0]; }
       if (k === 'age' && s.value === 'alt') st.c.colors.hair = '#b2b2b2';
     });
-    box.append(el('div', { className: 'opt' }, el('span', { textContent: t(LABEL[k]) }), s, lock(k, t(LABEL[k]))));
+    box.append(el('div', { className: 'opt' }, el('span', { textContent: t(LABEL[k]) }), s, lock(k, t(LABEL[k])))); if (k === 'weapon') flashRow(box);
   }
-  if (uses('hair') || uses('back')) { const g = el('div', { className: 'seg small' }); seg(g, { ruecken: 'über den Rücken', boden: 'nach unten' }, st.c.fall, v => change(() => { st.c.fall = v; })); box.append(el('div', { className: 'opt' }, el('span', { textContent: t('Haare und Umhang beim Krabbeln') }), g, '')); }
+  if (!uses('weapon')) flashRow(box);
+  if (uses('hair') || uses('back')) { const g = el('div', { className: 'seg small' }); g.style.gridColumn = '2 / -1'; g.style.flexWrap = 'wrap'; seg(g, { ruecken: 'über den Rücken', boden: 'nach unten' }, st.c.fall, v => change(() => { st.c.fall = v; })); box.append(el('div', { className: 'opt' }, el('span', { textContent: t('Haare und Umhang beim Krabbeln') }), g)); }
   const d = F.dress(st.c); if (['top', 'bottom', 'bein'].some(k => d[k] !== st.c[k])) box.append(el('p', { className: 'hint', textContent: t('Knappe Kleidung gibt es nur an erwachsenen Figuren in Größe Mittel oder Groß, hier wird die geschlossene Variante gezeichnet.') }));
 }
 function swatches(colors, cur, pick, names) { const p = el('div', { className: 'pal' }); colors.forEach((h, i) => { const b = el('button', { title: names ? names[i] : h, onclick: () => pick(i) }); b.setAttribute('aria-label', names ? names[i] : h); b.style.background = h; b.setAttribute('aria-pressed', i === cur); p.append(b); }); return p; }
@@ -217,7 +223,7 @@ function clean(d) { // fremde oder alte Dateien auf gueltige Werte bringen
   for (const k of F.FIG) if (k !== 'face' && F.OPT[k][c[k]]) D[k] = c[k]; const OLD = { brille: 'brille', sonnenbrille: 'sonnen', augenklappe: 'klappe' }; if (OLD[c.face] && !(d.version >= 3)) D.brille = OLD[c.face]; D.face = F.facesOf(D.kind)[c.face] ? c.face : Object.keys(F.facesOf(D.kind))[0];
   for (const k of F.COLOR_KEYS) if (c.colors && hex(c.colors[k])) D.colors[k] = c.colors[k].toLowerCase();
   if (F.MODES[c.mode]) D.mode = c.mode; if (F.PALETTES[c.palette]) D.palette = c.palette; D.fixed = { ...D.fixed }; for (const n of F.DEPTHS) if (F.FIXPAL[n].some(p => p.id === c.fixed?.[n])) D.fixed[n] = c.fixed[n]; if (['8', '16'].includes(c.style)) D.style = c.style; if (F.PHASEN.includes(c.phases)) D.phases = c.phases; if (F.RES.includes(c.res)) D.res = c.res; if (F.DEPTHS.includes(c.depth)) D.depth = c.depth; if (['comic', 'real', 'manga'].includes(c.look)) D.look = c.look; if (['ruecken', 'boden'].includes(c.fall)) D.fall = c.fall; if (['figur', 'fx'].includes(c.sheet)) D.sheet = c.sheet; if (F.FXCOLORS[c.fxcolor]) D.fxcolor = c.fxcolor; if (c.fxseed > 0) D.fxseed = c.fxseed >>> 0;
-  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'aim', 'shadow', 'rim', 'fix']) D[k] = !!c[k]; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && c.mc.length === 3 && c.mc.every(n16)) D.mc = c.mc;
+  if (F.SPR.includes(c.spr)) D.spr = c.spr; D.mcDither = !!c.mcDither; for (const k of ['outline', 'extras', 'objects', 'fight', 'aim', 'shadow', 'rim', 'fix']) D[k] = !!c[k]; D.blitz = c.blitz !== false; if (n16(c.shadowColor)) D.shadowColor = c.shadowColor; D.mcAuto = c.mcAuto !== false; if (Array.isArray(c.ownPalette) && F.DEPTHS.includes(c.ownPalette.length) && c.ownPalette.every(hex)) D.ownPalette = c.ownPalette; if (n16(c.hiresColor)) D.hiresColor = c.hiresColor; if (Array.isArray(c.mc) && c.mc.length === 3 && c.mc.every(n16)) D.mc = c.mc;
   for (const k of F.COLOR_KEYS) if (c.mcMap && [0, 1, 2].includes(c.mcMap[k])) D.mcMap[k] = c.mcMap[k];
   const old = !(d.version >= 2);
   for (const k0 in d.edits || {}) { let k = k0; if (old) { if (/^(hires|multi)\//.test(k) || k.includes('/climbD/')) continue; k = k.replace('/climbU/', '/climb/'); } const e = {}; for (const i in d.edits[k0]) if (+i >= 0 && +i < 4096 && (n64(d.edits[k0][i]) || d.edits[k0][i] === -1)) e[i] = d.edits[k0][i]; o.edits[k] = e; }

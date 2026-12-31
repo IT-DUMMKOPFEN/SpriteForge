@@ -1,3 +1,8 @@
+**Neu in 1.3.1**
+
+- Mündungsfeuer lässt sich ein- und ausschalten (bei der Figur, direkt unter der Waffe)
+- Bogen, Klingen, Speer, Axt, Hammer, Keule, Sense, Besen und Kettensäge zeigen nie mehr Mündungsfeuer
+
 **Neu in 1.3**
 
 - Zwölf Endgegner: Kampfkoloss, Riesenschädel, Leviathan, Spinnenkönigin, Lavakoloss, Panzerfestung, Mutterhirn, Seeschlange, Dämonenfürst, Augenkoloss, Riesenmantis und Mutterschiff, mit 24 Vorlagen, eigener Zufallsgruppe und allen Bewegungen
