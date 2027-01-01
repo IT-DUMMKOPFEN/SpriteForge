@@ -33,7 +33,7 @@ Die Apps sind nicht signiert, deshalb fragt das System beim ersten Start nach:
 - Gesichter jeder Figur für Dialoge: 5 Blickrichtungen, 7 Stimmungen, 7 Gesichtsformen, animiert
 - 22 Explosionen und Effekte
 - 8x8, 16x16, 32x32, 48x48, 64x64 und C64-Figuren aus 1, 2 oder bis zu 4 Sprites, je 2, 3 (abgespielt als 1-2-3-2), 4 oder 8 Phasen
-- 1-Bit, 1-Bit Dithering, 16, 32 und 64 Farben (auch Amiga-, Extra-Halfbrite- und NES-Palette), C64 Hires, C64 Hires Dithering, C64 Multicolor, C64 Multicolor+ im Stil handgesetzter Sprites, auch mit Dithering
+- 1-Bit, 1-Bit Dithering, 16, 32 und 64 Farben (auch Amiga-, Extra-Halfbrite- und NES-Palette), C64 Hires, C64 Hires Dithering, C64 Multicolor, C64 Multicolor+ im Stil handgesetzter Sprites, auch mit Dithering, C64 Multicolor B/W für Hires-Spiele (weiße Figuren, schwarz gefüllt und gerahmt)
 - Pixel-Editor, gefüllter Schatten, Export als PNG, BIN, ACME-Quelltext und ZIP
 - Deutsch und Englisch
 
@@ -46,7 +46,7 @@ Node, Rust und die [Tauri-Voraussetzungen](https://v2.tauri.app/start/prerequisi
 
 Nur die HTML-Datei: `npm run html`. Tests: `npm test`, gründlich mit `npm run test:alles` (einige Minuten).
 
-GitHub Actions baut bei jedem Push auf `main` alle drei Systeme. Ein Tag wie `v1.6.2` legt zusätzlich ein Release an.
+GitHub Actions baut bei jedem Push auf `main` alle drei Systeme. Ein Tag wie `v1.7.0` legt zusätzlich ein Release an.
 
 ## Aufbau
 

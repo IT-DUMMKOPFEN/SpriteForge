@@ -20,6 +20,7 @@ const haarton = (h, no) => { const p = lab(h); let b = 0, d = 9; LAB.forEach((q,
 const glanz = c => c.kind === 'roboter' || VOLL.includes(c.top) && ['raumhelm', 'ritter'].includes(c.hat);
 const VOLL = ['ruestung', 'raumanzug'], memo = new Map();
 function palette(c) { // [MC1, Spritefarbe, MC2]
+  if (F.istBw(c)) return [0, 1, 1]; // gezeichnet wird in Schwarz und Weiss, Farbnummer 2 faellt am Ende mit 1 zusammen
   if (!c.mcAuto) return c.mc.slice(0, 3); const key = JSON.stringify([c.kind, c.top, c.bottom, c.hair, c.schuh, c.unten, c.kopf, c.face, c.colors, c.sheet, c.bein, c.hat]); if (memo.has(key)) return memo.get(key);
   const N = (hex, no = [], skin) => match(hex, C64, (q, j) => !no.includes(j), skin), tier = F.isCreature(c.kind), voll = glanz(c); let d = 0, a, l;
   if (tier) { a = N(c.colors.skin, [0]); const z = N(c.colors.accent, [0, a]); l = hell(z) > hell(a) + .03 ? z : LICHT[a] === a ? DUNKEL[a] : LICHT[a]; if (hell(l) < hell(a)) [a, l] = [l, a]; d = hell(a) > .62 && c.colors.shoes && hell(N(c.colors.shoes)) < .5 ? N(c.colors.shoes) : 0; if (d === a || d === l) d = 0; }
@@ -43,6 +44,7 @@ function palette(c) { // [MC1, Spritefarbe, MC2]
 }
 const BEIN = [P.NLEG, P.FLEG, P.SKIRT];
 function rollen(c, pal) { // Material -> Farbnummer
+  if (F.istBw(c)) { const t = {}; for (let m = 1; m <= 17; m++) { const own = m <= 8 && c.bwMap ? c.bwMap[F.COLOR_KEYS[m - 1]] : null; t[m] = own != null ? own : m === M.DARK || m === M.IRIS || m === M.IRON || m === M.ACCENT && !F.isCreature(c.kind) ? 0 : 1; } return t; }
   const tier = F.isCreature(c.kind), voll = glanz(c), t = {}, s = 1; const near = hex => { const z = [0, 1, 2]; return z.reduce((x, y) => { const p = lab(hex), e = i => { const q = LAB[pal[i]]; return Math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.5, (p[2] - q[2]) * 1.5); }; return e(y) < e(x) ? y : x; }); };
   for (let m = 1; m <= 17; m++) {
     let v = near(hexOf(c, m)); if (m === M.DARK || m === M.IRIS) v = 0; if (m === M.WHITE || m === M.GREY || m === M.FX) v = hell(pal[s]) > hell(pal[2]) + .02 ? s : 2; if (m === M.IRON) v = 0; if (m === M.WOOD && v === 2 && !voll && !tier) v = s;
@@ -57,28 +59,35 @@ function rollen(c, pal) { // Material -> Farbnummer
 const ras = (q, a, b, x, y) => q > b ? (x + y) % 2 === 0 : q > a && y % 2 === 0 && (x + (y >> 1)) % 2 === 0;
 const fein = l => { if (!l) return null; const n = l.length, o = new Float64Array(NS), k = n / NS; for (let i = 0; i < NS; i++) { const x = (i + .5) * k - .5, a = Math.max(0, Math.min(n - 2, Math.floor(x))), t = x - a; o[i] = l[a] + (l[a + 1] - l[a]) * t; } return o; };
 function zeichne(c, base, i8, box, big) {
-  const breit = Float64Array.from({ length: NS }, (_, i) => 28 + ((i + .5) * V / NS - 28) / 1.2), map = !big ? F.isCreature(c.kind) || c.sheet === 'gesicht' ? null : { xm: breit } : box && (box.xm || box.ym || box.e) ? { xm: fein(box.xm), ym: fein(box.ym), e: box.e || 0 } : null, g = F.roh(c, base, i8, NS, map), W = big ? 24 : 12, H = big ? 42 : 21, cw = big ? 8 : 16, ch = big ? 4 : 8, ox = big ? -12 : -12, n = W * H;
+  const bwRand = F.istBw(c) && c.plusRand !== false, hoch = k => Float64Array.from({ length: NS }, (_, i) => V - (V - (i + .5) * V / NS) / k); // Platz fuer den Rahmen ueber dem Kopf
+  const breit = Float64Array.from({ length: NS }, (_, i) => 28 + ((i + .5) * V / NS - 28) / (bwRand ? 1.1 : 1.2)), map = !big ? F.isCreature(c.kind) || c.sheet === 'gesicht' ? bwRand ? { ym: hoch(.94) } : null : bwRand ? { xm: breit, ym: hoch(.94) } : { xm: breit } : bwRand ? { xm: box && box.xm ? fein(box.xm) : null, ym: box && box.ym ? fein(box.ym) : hoch(.965), e: box && box.e || 0 } : box && (box.xm || box.ym || box.e) ? { xm: fein(box.xm), ym: fein(box.ym), e: box.e || 0 } : null, g = F.roh(c, base, i8, NS, map), W = big ? 24 : 12, H = big ? 42 : 21, cw = big ? 8 : 16, ch = big ? 4 : 8, ox = big ? -12 : -12, n = W * H;
   const mt = new Uint8Array(n), pt = new Uint8Array(n), fr = new Uint8Array(n), vv = new Float32Array(n), out = new Int8Array(n).fill(-1), pal = palette(c), rol = rollen(c, pal), z = new Map();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     z.clear(); let on = 0, tot = 0; for (let b = 0; b < ch; b++) for (let a = 0; a < cw; a++) { const X = x * cw + ox + a, Y = y * ch + b; tot++; if (X < 0 || X >= NS) continue; const q = Y * NS + X, m = g.m[q]; if (!m) continue; on++; const k = m * 32 + g.p[q]; let e = z.get(k); if (!e) z.set(k, e = [0, 0, 0]); e[0]++; e[1] += g.v[q]; e[2] += g.f[q]; }
     if (!on) continue; let best = null, bw = 0, duenn = 0; for (const [k, e] of z) { const m = k >> 5, p = k & 31, w = e[0] * (m === M.DARK || m === M.IRIS ? F.isCreature(c.kind) ? 1.25 : 1.9 : p === P.WEAPON || p === P.FX ? 1.5 : p === P.NARM ? 1.15 : m === M.WHITE && p === P.HEAD ? 1.5 : 1); if (p === P.WEAPON || p === P.FX) duenn += e[0]; if (w > bw) { bw = w; best = [k, e]; } }
     if (on < tot * .46 && duenn < tot * .24) continue; const i = y * W + x, [k, e] = best; mt[i] = k >> 5; pt[i] = k & 31; vv[i] = e[1] / e[0]; fr[i] = e[2] * 2 > e[0] ? 1 : 0;
   }
-  const at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? -1 : y * W + x, basis = i => rol[mt[i]], rel = verwandt(pal[2], pal[1]), rel0 = verwandt(pal[1], pal[0]), dit = c.mcDither;
+  const at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? -1 : y * W + x, basis = i => rol[mt[i]], rel = verwandt(pal[2], pal[1]), rel0 = verwandt(pal[1], pal[0]), dit = c.mcDither, bw = F.istBw(c), ton = {};
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x; if (!mt[i]) continue; let t = basis(i), q = vv[i]; const fest = mt[i] >= 9 && mt[i] <= 12 || mt[i] === M.IRIS, s = 1; if (c.look !== 'real') q *= .9;
+    if (bw) { // wie 1-Bit: weiss mit schwarzen Schatten, gerastert richtet sich die Dichte nach der Helligkeit des Stoffs
+      const mm = mt[i], kopfhaut = pt[i] === P.HEAD && mm === M.SKIN; if (!fest && !kopfhaut) { const L = ton[mm] ?? (ton[mm] = lab(hexOf(c, mm))[0]); if (t && dit) { const h = L + q * .16; if (h < .1) t = (x + y) % 2 && y % 2 ? 1 : 0; else if (h < .34) t = (x + y) % 2 ? 1 : 0; else if (h < .58) t = ras(.3, .2, .6, x, y) ? 0 : 1; } else if (t) { if (q < (mm === M.HAIR ? -.45 : -1.15)) t = 0; } else if (q > .8) t = 1; } out[i] = t; continue; }
     if (c.sheet === 'gesicht' && !big) { out[i] = !fest && t === 0 && mt[i] !== M.HAIR && mt[i] !== M.HAT ? basis(i) : t; if (mt[i] === M.SKIN) out[i] = 2; continue; }
     if (!fest) { if (t === 2) { if (rel ? q < -1 || fr[i] && q < -.35 : q < -1.75) t = rel ? s : 0; else if (dit && rel && ras(-q, .3, .75, x, y) && (big || pt[i] !== P.HEAD)) t = s; } else if (t) { if (q < -1.3) t = 0; else if (dit && ras(-q, .2, .62, x, y)) t = 0; else if (rel && q > .95) t = 2; else if (dit && rel && ras(q, .22, .6, x, y)) t = 2; } else if (rel0 && (mt[i] === M.HAIR && q > 1 || dit && [M.HAIR, M.BOTTOM, M.TOP, M.HAT, M.SHOES].includes(mt[i]) && ras(q, .35, .8, x, y))) t = 1; } out[i] = t;
   }
   // Trennlinien: das hintere Teil wird an der Kante dunkel, wenn beide gleich gefaerbt sind; duenne Teile bleiben heil
   // sind beide Beine dunkel, bleibt zwischen ihnen eine schmale Luecke
   const vorher = out.slice(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x; if (vorher[i] === 0 && pt[i] === P.FLEG && big && [1, -1].some(d => { const j = at(x + d, y); return j >= 0 && pt[j] === P.NLEG && vorher[j] === 0; })) { out[i] = -1; mt[i] = 0; continue; } if (vorher[i] <= 0 || pt[i] === P.FX) continue; let cut = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) { const j = at(x + dx, y + dy), k = at(x - dx, y - dy); if (j < 0 || !mt[j] || pt[j] === P.FX) continue; const vor = pt[j] > pt[i] || pt[j] === P.NARM && pt[i] < P.NARM, stoff = pt[j] === pt[i] && mt[j] !== mt[i] && mt[j] < mt[i] && dy; if (c.sheet === 'gesicht' && !big) continue; if ((vor || stoff) && vorher[j] === vorher[i] && k >= 0 && pt[k] === pt[i]) cut = 1; } if (cut) out[i] = 0;
+    const i = y * W + x; if (!bw && vorher[i] === 0 && pt[i] === P.FLEG && big && [1, -1].some(d => { const j = at(x + d, y); return j >= 0 && pt[j] === P.NLEG && vorher[j] === 0; })) { out[i] = -1; mt[i] = 0; continue; } if (vorher[i] <= 0 || pt[i] === P.FX) continue; let cut = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) { const j = at(x + dx, y + dy), k = at(x - dx, y - dy); if (j < 0 || !mt[j] || pt[j] === P.FX) continue; const vor = pt[j] > pt[i] || pt[j] === P.NARM && pt[i] < P.NARM, stoff = pt[j] === pt[i] && mt[j] !== mt[i] && mt[j] < mt[i] && (dy || bw); if (c.sheet === 'gesicht' && !big) continue; if ((vor || stoff) && vorher[j] === vorher[i] && k >= 0 && pt[k] === pt[i]) cut = 1; } if (cut) out[i] = 0;
   }
   if (c.sheet === 'gesicht') zuege(c, g, out, mt, pt, W, H, cw, ch, ox, big, pal); else gesicht(c, g, out, mt, pt, W, H, cw, ch, ox, big);
   // Einzelne Punkte an die Umgebung angleichen, Augen bleiben
   if (!dit) { const q = out.slice(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (q[i] < 0 || pt[i] === P.HEAD || pt[i] === P.WEAPON || pt[i] === P.FX) continue; const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => { const j = at(x + a, y + b); return j < 0 ? -1 : q[j]; }); if (nb.includes(q[i])) continue; const cnt = [0, 1, 2].map(v => nb.filter(n_ => n_ === v).length), k = cnt.indexOf(Math.max(...cnt)); if (cnt[k] > 2) out[i] = k; } }
-  if (c.plus && c.plusRand !== false && big) { const q = out.slice(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (q[i] >= 0) continue; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const j = at(x + a, y + b); if (j >= 0 && q[j] > 0 && pt[j] !== P.FX && pt[j] !== P.WEAPON) { out[i] = 0; break; } } } }
+  if (c.plus && c.plusRand !== false && (big || bw)) { const q = out.slice(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (q[i] >= 0) continue; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const j = at(x + a, y + b); if (j >= 0 && q[j] > 0 && (bw || pt[j] !== P.FX && pt[j] !== P.WEAPON)) { out[i] = 0; break; } } } }
+  if (bw) { // Luecken zwischen Armen und Koerper schwarz fuellen, nichts schimmert durch
+    const g = new Uint8Array(n), l = [], go = (x, y) => { const i = at(x, y); if (i < 0 || g[i] || out[i] >= 0) return; g[i] = 1; l.push([x, y]); }; for (let x = 0; x < W; x++) { go(x, 0); go(x, H - 1); } for (let y = 0; y < H; y++) { go(0, y); go(W - 1, y); } while (l.length) { const [x, y] = l.pop(); go(x + 1, y); go(x - 1, y); go(x, y + 1); go(x, y - 1); }
+    for (let i = 0; i < n; i++) if (out[i] > 0) out[i] = 1; else if (out[i] < 0 && !g[i]) out[i] = 0;
+  }
   return { out, W, H };
 }
 function gesicht(c, g, out, mt, pt, W, H, cw, ch, ox, big) {

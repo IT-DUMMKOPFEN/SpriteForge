@@ -1,6 +1,6 @@
 [package]
 name = "sprite-forge"
-version = "1.6.2"
+version = "1.7.0"
 description = "2D-Character-Editor für Pixel-Figuren und Explosionen"
 authors = ["IT-DUMMKOPFEN"]
 edition = "2021"

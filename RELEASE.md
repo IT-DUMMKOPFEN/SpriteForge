@@ -1,3 +1,7 @@
+**Neu in 1.7**
+
+- Neuer Farbmodus C64 Multicolor B/W für Spiele in Hires: weiße Figuren wie in 1-Bit als Multicolor-Sprites, schwarz gefüllt und schwarz gerahmt, damit der Hintergrund nicht durchschimmert. Mit Dithering, für 1, 2 und 4 Sprites, Figuren, Gesichter und Explosionen
+
 **Neu in 1.6.2**
 
 - C64 Multicolor+: Alle Sprites einer Figur teilen sich jetzt dieselben drei Farben, auch bei 2 und 4 Sprites
