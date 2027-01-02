@@ -184,9 +184,18 @@ const rowsFor = c => c.sheet === 'fx' ? FXROWS : c.sheet === 'gesicht' ? GSROWS 
 // Gesichter: fuenf Blickrichtungen mal sieben Stimmungen, gezeichnet in gesicht.js
 const STIMMUNG = { ruhe: ['Ruhig', { 2: [0, 5], 3: [0, 3, 5], 4: [0, 2, 4, 5] }, .35], reden: ['Reden', { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] }, .8], lachen: ['Lachen', { 2: [0, 1], 3: [0, 1, 3], 4: [0, 1, 2, 3] }, .7], wut: ['Wütend', { 2: [0, 3], 3: [0, 1, 3], 4: [0, 1, 2, 3] }, .8], trauer: ['Traurig', { 2: [0, 5], 3: [0, 3, 5], 4: [0, 2, 4, 6] }, .4], schreck: ['Erschrocken', { 2: [0, 3], 3: [0, 2, 3], 4: [0, 2, 3, 4] }, .7], schmerz: ['Schmerz', { 2: [0, 2], 3: [0, 2, 5], 4: [0, 2, 4, 5] }, .7] };
 const GSROWS = []; for (const s in STIMMUNG) { const [name, p, fps] = STIMMUNG[s]; for (const r of ['v', 'h', 's']) BASE[`g${r}_${s}`] = { name, p, fps, gs: s, vor: false }; for (const [r, d, t] of [['v', '', 'von vorn'], ['h', 'L', 'vorn links'], ['h', 'R', 'vorn rechts'], ['s', 'L', 'links'], ['s', 'R', 'rechts']]) GSROWS.push({ id: `g${r}_${s}${d}`, base: `g${r}_${s}`, dir: d, gs: s, name: `${name}: ${t}` }); }
+// Sechs Phasen: Schrittfolgen gleichmaessig (je Schritt drei Bilder), Schwingen mit beiden Umkehrpunkten, einmalige Ablaeufe
+// vom ersten bis zum letzten Bild. Alles andere behaelt die Posen der vier Phasen und fuellt die groessten Luecken.
+function sechs(b) {
+  const q = b.p[4]; if (q.join() === '0,2,4,6') return b.once ? [0, 1, 3, 4, 6, 7] : b.p[2].join() === '2,6' ? [0, 2, 3, 4, 6, 7] : [0, 1, 3, 4, 5, 7];
+  const l = q.slice(), gern = i => b.p[2].includes(i) || b.p[3].includes(i);
+  while (l.length < 6) { let best = -1, w = -1; for (let i = 0; i < 8; i++) { if (l.includes(i)) continue; let v = 1, h = 1; while (!l.includes((i - v + 8) % 8)) v++; while (!l.includes((i + h) % 8)) h++; const g = (v + h) * 10 - Math.abs(v - h) * 2 + (gern(i) ? 1 : 0); if (g > w) { w = g; best = i; } } l.push(best); l.sort((a, c) => a - c); }
+  return l;
+}
+for (const k in BASE) BASE[k].p[6] = sechs(BASE[k]);
 const phasesOf = (base, n) => n === 8 ? PICK[8] : BASE[base].p[n];
 // Reihenfolge beim Abspielen, bei drei Phasen wird Bild 2 zweimal gezeigt
-const PHASEN = [2, 3, 4, 8], playOf = (base, n) => n === 3 && !BASE[base].vor ? [0, 1, 2, 1] : Array.from({ length: n }, (_, i) => i);
+const PHASEN = [2, 3, 4, 6, 8], playOf = (base, n) => n === 3 && !BASE[base].vor ? [0, 1, 2, 1] : Array.from({ length: n }, (_, i) => i);
 
 /* ---------- Auswahllisten ---------- */
 const OPT = {
