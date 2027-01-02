@@ -22,9 +22,9 @@
   <div id="setup">
   <div class="seg" id="sheets" role="group" aria-label="Was gezeichnet wird"></div>
   <div class="seg" id="looks" role="group" aria-label="Stil der Figur"><span class="seg-label">Stil</span></div>
-  <div class="seg" id="modes" role="group" aria-label="Farbmodus"></div>
+  <div class="seg" id="modes" role="group" aria-label="Farbmodus"><select id="c64mode" aria-label="C64-Modus"></select></div>
   <div class="seg" id="res" role="group" aria-label="Größe der Figur"><span class="seg-label">Pixel</span></div>
-  <div class="seg" id="spr" role="group" aria-label="Sprites je Figur"><span class="seg-label">Figur aus</span></div>
+  <div class="seg" id="spr" role="group" aria-label="Sprites je Figur"><span class="seg-label">Sprites</span></div>
   <div class="seg" id="phases" role="group" aria-label="Bewegungsphasen"><span class="seg-label">Phasen</span></div>
       <label class="check" id="mcdlab"><input type="checkbox" id="mcdither"> Multicolor mit Dithering</label>
   </div>
@@ -114,13 +114,14 @@
     <h3>Gesichter</h3>
     <p>Oben links wechselst du zu den Gesichtern der aktuellen Figur, zum Beispiel für Dialoge. Es gibt fünf Blickrichtungen (von vorn, vorn links, vorn rechts, links, rechts) und sieben Stimmungen: ruhig mit Blinzeln, reden, lachen, wütend, traurig, erschrocken und Schmerz. Frisur, Hut, Brille, Bart, Kleidung und Tierköpfe kommen von der Figur. Die Gesichtsform (oval, rund, lang, eckig, Herz, Raute, Dreieck) wird automatisch gewählt oder von dir festgelegt. Farbmodi, Größen, Phasen, Editor und Exporte sind dieselben. Arten ohne Kopf, etwa Ufos und Geschütze, zeigen sich ganz.</p>
     <h3>Farbmodi</h3>
+    <p>1-Bit und die Modi mit 16, 32 und 64 Farben sind Knöpfe oben. Die fünf C64-Modi stehen daneben im Auswahlfeld.</p>
     <ul>
       <li><b>1-Bit</b> und <b>1-Bit Dithering</b>: weiß auf schwarz</li>
       <li><b>16 Farben</b>: durchsichtiger Hintergrund, Palette wählbar, flach (8-Bit) oder schattiert (16-Bit)</li>
       <li><b>Feste Palette für alle Figuren</b>: unter „Farben“ einschalten und eine von 84 Paletten mit genau 16, 32 oder 64 Farben wählen. Sie bleibt bei Vorlagen, Würfeln und Stilwechsel erhalten, jede Farbtiefe merkt sich ihre eigene. Ausschalten bringt die vorige Palette zurück.</li>
       <li><b>32 Farben</b> und <b>64 Farben</b>: feinere Schattierung mit bis zu 7 oder 13 Tönen je Teil. Paletten: passend zur Figur, Amiga (64 als Extra Halfbrite), NES (nur bei 64) oder eigene</li>
-      <li><b>C64 Hires</b> und <b>C64 Hires Dithering</b>: eine Farbe, Figur 20x20 in einem Sprite oder 42 Pixel hoch aus mehreren</li>
-      <li><b>C64 Multicolor</b>: drei Farben, jeder Bildpunkt ist zwei Pixel breit, Größen wie bei Hires</li>
+      <li><b>C64 Hires</b> und <b>C64 Hires Dithering</b>: eine Farbe, Figur 20x20 in einem Sprite oder 42 Pixel hoch aus mehreren. Beim Dithering bleiben Gesicht und helle Flächen voll, gerastert werden Schattenseite, dunkler Stoff und hintere Glieder.</li>
+      <li><b>C64 Multicolor</b>: drei Farben, jeder Bildpunkt ist zwei Pixel breit. Ein einzelnes Sprite wird mit 24x21 ganz genutzt. Die Farben kommen von Haut, Haaren und Kleidung, die dunkelste zeichnet auch Schatten und Trennlinien. Auch mit Dithering.</li>
       <li><b>C64 Multicolor+</b>: wie von Hand gesetzt, mit dunklen Trennlinien und klaren Gesichtern. Alle Sprites einer Figur teilen sich dieselben drei Farben. „Multicolor mit Dithering“ oben neben den Phasen rastert Schatten und Lichter, den dunklen Umriss schaltest du unter „Farben“ ein und aus.</li>
       <li><b>C64 Multicolor B/W</b>: weiße Figuren wie in 1-Bit, aber als Multicolor-Sprites für Spiele in Hires. Die Figur ist schwarz gefüllt und schwarz gerahmt, der Hintergrund schimmert nicht durch. Mit „Multicolor mit Dithering“ werden dunkle Stoffe gerastert. Rahmen, beide Farben und die Zuordnung der Teile findest du unter „Farben“.</li>
     </ul>
@@ -175,13 +176,14 @@
     <h3>Faces</h3>
     <p>Switch to the faces of the current character at the top left, for example for dialogs. There are five view directions (front, front left, front right, left, right) and seven moods: calm with blinking, talking, laughing, angry, sad, startled and pain. Hair, hat, glasses, beard, clothes and animal heads come from the character. The face shape (oval, round, long, square, heart, diamond, triangle) is picked automatically or set by you. Color modes, sizes, phases, editor and exports are the same. Kinds without a head, such as UFOs and turrets, are shown whole.</p>
     <h3>Color modes</h3>
+    <p>1-bit and the modes with 16, 32 and 64 colors are buttons at the top. The five C64 modes are in the drop-down next to them.</p>
     <ul>
       <li><b>1-bit</b> and <b>1-bit dithering</b>: white on black</li>
       <li><b>16 colors</b>: transparent background, choice of palette, flat (8-bit) or shaded (16-bit)</li>
       <li><b>Fixed palette for all characters</b>: turn it on under “Colors” and choose one of 84 palettes with exactly 16, 32 or 64 colors. It stays on for templates, random characters and style changes, and each color depth remembers its own. Turning it off restores the previous palette.</li>
       <li><b>32 colors</b> and <b>64 colors</b>: finer shading with up to 7 or 13 tones per part. Palettes: match character, Amiga (64 as Extra Halfbrite), NES (64 only) or your own</li>
-      <li><b>C64 hires</b> and <b>C64 hires dithering</b>: one color, 20x20 character in one sprite or 42 pixels tall from several</li>
-      <li><b>C64 multicolor</b>: three colors, every dot is two pixels wide, same sizes as hires</li>
+      <li><b>C64 hires</b> and <b>C64 hires dithering</b>: one color, 20x20 character in one sprite or 42 pixels tall from several. With dithering, the face and bright areas stay solid, the pattern covers the shadow side, dark fabric and the far limbs.</li>
+      <li><b>C64 multicolor</b>: three colors, every dot is two pixels wide. A single sprite is used in full, 24x21. The colors come from skin, hair and clothes, the darkest one also draws shadows and dividing lines. Dithering is available too.</li>
       <li><b>C64 Multicolor+</b>: drawn like by hand, with dark dividing lines and clear faces. All sprites of a character share the same three colors. “Multicolor with dithering” at the top next to the phases patterns shadows and highlights, the dark outline is switched on and off under “Colors”.</li>
       <li><b>C64 Multicolor B/W</b>: white characters as in 1-bit, but as multicolor sprites for hires games. The character is filled and framed in black, so the background does not show through. “Multicolor with dithering” patterns dark fabrics. Frame, both colors and the assignment of parts are under “Colors”.</li>
     </ul>

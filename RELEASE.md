@@ -1,3 +1,12 @@
+**Neu in 1.8.1**
+
+- Die fünf C64-Modi stehen in einem Auswahlfeld, das schafft Platz in der oberen Leiste
+- C64 Multicolor neu gezeichnet: kräftigere Figuren mit Schattenseite, Trennlinien zwischen Armen, Beinen und Körper und gesetzten Gesichtern. Die Farben kommen weiter von Haut, Haaren und Kleidung, Dithering gibt es jetzt auch bei 1 Sprite. Ein einzelnes Sprite wird ganz genutzt (24x21 statt 20x20)
+- C64 Multicolor+: hintere Arme und Beine liegen im Schatten, rote und braune Haare behalten ihre Farbe, das Raster liegt nur noch am Übergang zwischen Licht und Schatten
+- C64 Multicolor B/W mit Dithering: dunkle Stoffe sind nur noch auf der Schattenseite gerastert
+- C64 Hires Dithering: Gesichter und helle Flächen bleiben voll, gerastert werden Schattenseite, dunkler Stoff und hintere Glieder
+- Handarbeit aus dem Pixel-Editor an Figuren in C64 Multicolor aus älteren Projekten wird nicht mehr angezeigt, weil sie zu den neuen Bildern nicht passt. In der Projektdatei bleibt sie erhalten
+
 **Neu in 1.8**
 
 - 6 Phasen zusätzlich zu 2, 3, 4 und 8, für alle Bewegungen, Gesichter und Explosionen und in allen Farbmodi

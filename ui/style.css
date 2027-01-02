@@ -22,6 +22,7 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 12px;b
 .seg button:first-of-type{border-radius:4px 0 0 4px}
 .seg button:last-of-type{border-radius:0 4px 4px 0}
 .seg button[aria-pressed=true]{background:var(--ink);color:#1d2026;border-color:var(--ink)}
+.seg select{margin-left:8px}.seg select.an{background:var(--ink);color:#1d2026;border-color:var(--ink)}
 .seg-label{color:var(--dim);margin-right:7px}
 .small button{min-height:24px;padding:2px 7px}
 main{flex:1;min-height:0;display:grid;grid-template-columns:308px minmax(0,1fr) 316px}

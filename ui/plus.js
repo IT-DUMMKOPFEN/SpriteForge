@@ -19,11 +19,18 @@ const hexOf = (c, m) => F.matHex(c, m);
 const haarton = (h, no) => { const p = lab(h); let b = 0, d = 9; LAB.forEach((q, i) => { if (no.includes(i)) return; const e = Math.hypot((p[0] - q[0]) * .55, (p[1] - q[1]) * 2.2, (p[2] - q[2]) * 2.2); if (e < d) { d = e; b = i; } }); return b; };
 const glanz = c => c.kind === 'roboter' || VOLL.includes(c.top) && ['raumhelm', 'ritter'].includes(c.hat);
 const VOLL = ['ruestung', 'raumanzug'], memo = new Map();
+// Einfaches Multicolor: die Farben der Kleidung bleiben, die dunkelste der drei zeichnet zugleich Schatten und Trennlinien
+const schlicht = c => !c.plus && c.sheet !== 'gesicht' && !F.isCreature(c.kind);
 function palette(c) { // [MC1, Spritefarbe, MC2]
   if (F.istBw(c)) return [0, 1, 1]; // gezeichnet wird in Schwarz und Weiss, Farbnummer 2 faellt am Ende mit 1 zusammen
-  if (!c.mcAuto) return c.mc.slice(0, 3); const key = JSON.stringify([c.kind, c.top, c.bottom, c.hair, c.schuh, c.unten, c.kopf, c.face, c.colors, c.sheet, c.bein, c.hat]); if (memo.has(key)) return memo.get(key);
+  if (!c.mcAuto) return c.mc.slice(0, 3); const key = JSON.stringify([!!c.plus, c.kind, c.top, c.bottom, c.hair, c.schuh, c.unten, c.kopf, c.face, c.colors, c.sheet, c.bein, c.hat]); if (memo.has(key)) return memo.get(key);
   const N = (hex, no = [], skin) => match(hex, C64, (q, j) => !no.includes(j), skin), tier = F.isCreature(c.kind), voll = glanz(c); let d = 0, a, l;
   if (tier) { a = N(c.colors.skin, [0]); const z = N(c.colors.accent, [0, a]); l = hell(z) > hell(a) + .03 ? z : LICHT[a] === a ? DUNKEL[a] : LICHT[a]; if (hell(l) < hell(a)) [a, l] = [l, a]; d = hell(a) > .62 && c.colors.shoes && hell(N(c.colors.shoes)) < .5 ? N(c.colors.shoes) : 0; if (d === a || d === l) d = 0; }
+  else if (schlicht(c)) {
+    [d, a, l] = F.mcEigen(c); if (c.kopf === 'normal' && ['mensch', 'zwerg', 'elf', 'zombie', 'vampir'].includes(c.kind)) { l = N(c.colors.skin, [0], true); if (a === l) a = hell(l) > .5 ? DUNKEL[l] : LICHT[l]; if (d === l || d === a) d = 0; }
+    if (c.kopf === 'normal' && (F.HAT_ZU(c) || c.hair === 'glatze') && c.bottom !== 'keine') { const k = N(c.colors.bottom); if (k !== a && k !== l) d = k; } // verdeckte Haare zaehlen nicht, dann gibt die Hose den Ton an
+    if (hell(d) > hell(a)) [d, a] = [a, d]; if (hell(d) > .7) { const k = DUNKEL[d]; d = k === a || k === l || hell(k) > .7 ? 11 : k; } if (hell(d) > hell(l)) d = [9, 11, 0].find(k => k !== a && k !== l && hell(k) < hell(l)) ?? 0;
+  }
   else if (c.sheet === 'gesicht') { // Spritefarbe: Hut, sonst helle Haare, sonst Kleidung; dunkle Haare bekommen MC1
     const h = c.colors.hair, haar = c.kind === 'mensch' && c.kopf === 'normal' && c.hair !== 'glatze' && !F.HAT_ZU(c); l = c.kind === 'skelett' ? 1 : N(c.colors.skin, [0], true);
     a = F.HAT_ZU(c) ? N(c.colors.hat, [0]) : haar && lab(h)[0] > .5 ? haarton(h, [0, l]) : N(c.colors.top, [0]); if (haar && lab(h)[0] <= .5) { const k = N(h); if ([9, 11, 6, 2].includes(k) && k !== a && hell(k) < Math.min(hell(a), hell(l)) - .12 && lab(h)[0] > .3) d = k; }
@@ -33,11 +40,12 @@ function palette(c) { // [MC1, Spritefarbe, MC2]
     if (voll) { a = a === 1 ? 15 : a; l = LICHT[a] === a ? 1 : LICHT[a]; if (hell(l) - hell(a) < .1) l = 1; } else l = haut;
     if (c.top === 'frei' || a === l) a = c.top === 'frei' ? DUNKEL[l] : hell(l) > .5 ? DUNKEL[l] : LICHT[l];
     // blonde, rote und helle Haare: die obere Spritefarbe folgt den Haaren, wenn das Oberteil sie sonst verfaelschen wuerde
-    if (c.kind === 'mensch' && c.kopf === 'normal' && c.hair !== 'glatze' && !F.HAT_ZU(c) && !voll) { const h = lab(c.colors.hair), q = LAB[a]; if (h[0] > .5 && Math.hypot(h[0] - q[0], (h[1] - q[1]) * 1.5, (h[2] - q[2]) * 1.5) > .2) a = haarton(c.colors.hair, [0, l]); }
+    if (c.kind === 'mensch' && c.kopf === 'normal' && c.hair !== 'glatze' && !F.HAT_ZU(c) && !voll) { const h = lab(c.colors.hair), q = LAB[a]; if (h[0] > .5 && !([2, 9, 6].includes(N(c.colors.hair)) && hell(N(c.colors.hair)) < Math.min(hell(a), hell(l)) - .1) && Math.hypot(h[0] - q[0], (h[1] - q[1]) * 1.5, (h[2] - q[2]) * 1.5) > .2) a = haarton(c.colors.hair, [0, l]); }
     if (a === l) a = hell(l) > .5 ? DUNKEL[l] : LICHT[l];
     // die gemeinsame dunkle Farbe richtet sich nach Hose, Haaren oder Schuhen: braun, blau, dunkelgrau oder rot, sofern sie dunkler bleibt
     const passt = h => { const k = N(h); return [2, 6, 9, 11].includes(k) && !(k === 11 && lab(h)[0] < .36) && k !== a && k !== l && hell(k) < Math.min(hell(a), hell(l)) - .1 ? k : null; }, nackt = ['schurz', 'minirock', 'slip', 'badehose', 'hotpants', 'keine'].includes(c.bottom);
-    d = [!nackt && c.colors.bottom, c.hair !== 'glatze' && c.kind === 'mensch' && !F.HAT_ZU(c) && c.colors.hair, c.schuh !== 'barfuss' && c.colors.shoes].filter(Boolean).map(passt).find(k => k != null) ?? 0;
+    const rot = c.kind === 'mensch' && c.kopf === 'normal' && c.hair !== 'glatze' && !F.HAT_ZU(c) ? passt(c.colors.hair) : null; // dunkle Haare geben den Ton an, Hose und Schuhe folgen
+    d = rot ?? [!nackt && c.colors.bottom, c.hair !== 'glatze' && c.kind === 'mensch' && !F.HAT_ZU(c) && c.colors.hair, c.schuh !== 'barfuss' && c.colors.shoes].filter(Boolean).map(passt).find(k => k != null) ?? 0;
     if (a === d) a = LICHT[d];
   }
   if (a === 0) a = 11; if (l === d || l === 0) l = 15; const r = [d, a, l]; if (memo.size > 300) memo.clear(); memo.set(key, r); return r;
@@ -48,9 +56,12 @@ function rollen(c, pal) { // Material -> Farbnummer
   const tier = F.isCreature(c.kind), voll = glanz(c), t = {}, s = 1; const near = hex => { const z = [0, 1, 2]; return z.reduce((x, y) => { const p = lab(hex), e = i => { const q = LAB[pal[i]]; return Math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.5, (p[2] - q[2]) * 1.5); }; return e(y) < e(x) ? y : x; }); };
   for (let m = 1; m <= 17; m++) {
     let v = near(hexOf(c, m)); if (m === M.DARK || m === M.IRIS) v = 0; if (m === M.WHITE || m === M.GREY || m === M.FX) v = hell(pal[s]) > hell(pal[2]) + .02 ? s : 2; if (m === M.IRON) v = 0; if (m === M.WOOD && v === 2 && !voll && !tier) v = s;
-    if (tier) { if (m === M.SKIN) v = s; if (m === M.ACCENT) v = 2; } else { if (m === M.SKIN) v = 2; if (m === M.TOP && c.sheet !== 'gesicht') v = 1; if (m === M.HAIR && !voll && c.sheet === 'gesicht' && F.HAT_ZU(c) && v && lab(hexOf(c, m))[0] < .64 && match(hexOf(c, m), C64) !== pal[1]) v = 0; else if (m === M.HAIR && !voll) { const p = lab(hexOf(c, m))[0]; if (v === 2) v = p < .5 ? 0 : s; else if (v && p < .4 && hell(pal[v]) > .6) v = 0; } }
+    if (tier) { if (m === M.SKIN) v = s; if (m === M.ACCENT) v = 2; } else { if (m === M.SKIN) v = 2; if (m === M.TOP && c.sheet !== 'gesicht') v = 1; if (m === M.HAIR && !voll && c.sheet === 'gesicht' && F.HAT_ZU(c) && v && lab(hexOf(c, m))[0] < .64 && match(hexOf(c, m), C64) !== pal[1]) v = 0; else if (m === M.HAIR && !voll) { const p = lab(hexOf(c, m))[0]; if (v === 2) { const h = lab(hexOf(c, m)), e = i => { const q = LAB[pal[i]]; return Math.hypot(h[0] - q[0], (h[1] - q[1]) * 1.5, (h[2] - q[2]) * 1.5); }; v = e(0) < e(s) ? 0 : s; } else if (v && p < .4 && hell(pal[v]) > .6) v = 0; } }
     if (!tier && !voll && [2, 3, 4, 5, 6].includes(m) && v === 2 && match(hexOf(c, m), C64) !== pal[2]) { const p = lab(hexOf(c, m))[0]; v = Math.abs(p - hell(pal[s])) < Math.abs(p - hell(pal[0])) || hell(pal[s]) < .5 && p > .5 ? s : 0; } // Stoff wird nie hautfarben
     if (!tier && m === M.BOTTOM && v === s && c.sheet !== 'gesicht' && ['hose', 'leggings', 'schlag', 'cargo', 'sport', 'kurzhose'].includes(c.bottom)) { const p = lab(hexOf(c, m)), q = lab(hexOf(c, M.TOP)); if (p[0] < .52 && Math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.5, (p[2] - q[2]) * 1.5) > .12) v = 0; } // dunklere Hose hebt sich vom Oberteil ab
+    if (schlicht(c) && m <= 8 && !(voll && m === M.SKIN)) { // jedes Teil nimmt die naechste der drei Farben, Stoff und Haare nicht die der Haut
+      const e = i => { const p = lab(hexOf(c, m)), q = LAB[pal[i]]; return Math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.5, (p[2] - q[2]) * 1.5); }, mensch = c.kopf === 'normal', da = m === M.SKIN ? mensch ? [2] : [0, 1, 2] : mensch && m !== M.ACCENT && m !== M.WEAPON ? [0, 1] : [0, 1, 2]; v = da.reduce((x, y) => e(y) < e(x) ? y : x);
+    }
     const own = m <= 8 && c.mcMap ? c.mcMap[F.COLOR_KEYS[m - 1]] : null; if (own != null) v = own === 1 ? s : own; t[m] = v;
   } return t;
 }
@@ -68,11 +79,26 @@ function zeichne(c, base, i8, box, big) {
     if (on < tot * .46 && duenn < tot * .24) continue; const i = y * W + x, [k, e] = best; mt[i] = k >> 5; pt[i] = k & 31; vv[i] = e[1] / e[0]; fr[i] = e[2] * 2 > e[0] ? 1 : 0;
   }
   const at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? -1 : y * W + x, basis = i => rol[mt[i]], rel = verwandt(pal[2], pal[1]), rel0 = verwandt(pal[1], pal[0]), dit = c.mcDither, bw = F.istBw(c), ton = {};
+  const hinten = i => fr[i] || pt[i] === P.FARM || pt[i] === P.FLEG, ort = (x, y, i) => F.lage(x, y, (X, Y) => { const j = at(X, Y); return j >= 0 && mt[j] && pt[j] === pt[i] && (mt[j] === mt[i] || pt[i] !== P.HEAD && mt[j] !== M.DARK); }, 2), rand = c.plus && c.plusRand !== false && big;
+  // Plastik mit drei Farben: Schatten hinten und unten, Lichtkante vorn und oben, hintere Glieder eine Stufe dunkler.
+  // Dithering rastert nur den Uebergang zwischen Schatten und Flaeche.
+  const nahe = {}, nah = m => nahe[m] ?? (nahe[m] = (() => { const h = lab(hexOf(c, m)), q = LAB[pal[1]]; return Math.hypot(h[1] - q[1], h[2] - q[2]) < .06; })()); // Lichtkante nur in der eigenen Farbe des Stoffs
+  const plastik = (x, y, i, t, q) => {
+    const m = mt[i], kopf = pt[i] === P.HEAD, p = ort(x, y, i), fern = hinten(i), chk = (x + y) % 2, dick = p.n >= (p.quer ? 4 : 3) + (rand ? 1 : 0), b = Math.max(1, Math.round(p.n * (p.quer ? .22 : .24)));
+    const tief = t === 2 ? rel ? 1 : 0 : 0, licht = t === 1 && rel ? 2 : t === 0 && rel0 && !kopf && nah(m) ? 1 : t;
+    if (fern && !F.isCreature(c.kind)) { if (t === 0) return 0; if (t === 2 && !rel) return p.n > 1 && p.s < p.n - 1 ? 0 : 2; return p.n > 2 && p.l === 0 && !p.quer ? t : tief; }
+    if (fern) return dick && p.l === 0 ? t : t ? tief : 0;
+    if (dick && p.s < b && !(kopf && q > -.3) || q < (t === 2 ? rel ? -1 : -1.75 : -1.3)) return tief;
+    if (dit && dick && p.s < b + Math.max(1, Math.round(p.n * .3)) && chk) return tief;
+    if (licht !== t && dick && (p.l === 0 && q > -.15 || q > 1)) return licht; if (dit && licht !== t && dick && p.l <= Math.round(p.n * .2) && chk) return licht;
+    if (dit && chk && p.n > 1) { if (t && !dick && !p.s) return tief; if (!t && rel0 && p.l === 0 && p.n > 2) return 1; } return t; // schmale Teile im einzelnen Sprite und dunkler Stoff
+  };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x; if (!mt[i]) continue; let t = basis(i), q = vv[i]; const fest = mt[i] >= 9 && mt[i] <= 12 || mt[i] === M.IRIS, s = 1; if (c.look !== 'real') q *= .9;
     if (bw) { // wie 1-Bit: weiss mit schwarzen Schatten, gerastert richtet sich die Dichte nach der Helligkeit des Stoffs
-      const mm = mt[i], kopfhaut = pt[i] === P.HEAD && mm === M.SKIN; if (!fest && !kopfhaut) { const L = ton[mm] ?? (ton[mm] = lab(hexOf(c, mm))[0]); if (t && dit) { const h = L + q * .16; if (h < .1) t = (x + y) % 2 && y % 2 ? 1 : 0; else if (h < .34) t = (x + y) % 2 ? 1 : 0; else if (h < .58) t = ras(.3, .2, .6, x, y) ? 0 : 1; } else if (t) { if (q < (mm === M.HAIR ? -.45 : -1.15)) t = 0; } else if (q > .8) t = 1; } out[i] = t; continue; }
+      const mm = mt[i], kopfhaut = pt[i] === P.HEAD && mm === M.SKIN; if (!fest && !kopfhaut) { const L = ton[mm] ?? (ton[mm] = lab(hexOf(c, mm))[0]); if (t && dit) { const h = L + q * .16; const p = ort(x, y, i), r = (p.s + .5) / p.n; if (p.n > 2 && r < (h < .22 ? .62 : h < .45 ? .46 : h < .6 ? .34 : .24) + (hinten(i) ? .25 : 0)) t = (x + y) % 2 ? 1 : 0; } else if (t) { if (q < (mm === M.HAIR ? -.45 : -1.15)) t = 0; } else if (q > .8) t = 1; } out[i] = t; continue; }
     if (c.sheet === 'gesicht' && !big) { out[i] = !fest && t === 0 && mt[i] !== M.HAIR && mt[i] !== M.HAT ? basis(i) : t; if (mt[i] === M.SKIN) out[i] = 2; continue; }
+    if (!fest && c.sheet !== 'gesicht' && !(pt[i] === P.HEAD && mt[i] === M.SKIN) && pt[i] !== P.WEAPON && pt[i] !== P.FX) { out[i] = plastik(x, y, i, t, q); continue; }
     if (!fest) { if (t === 2) { if (rel ? q < -1 || fr[i] && q < -.35 : q < -1.75) t = rel ? s : 0; else if (dit && rel && ras(-q, .3, .75, x, y) && (big || pt[i] !== P.HEAD)) t = s; } else if (t) { if (q < -1.3) t = 0; else if (dit && ras(-q, .2, .62, x, y)) t = 0; else if (rel && q > .95) t = 2; else if (dit && rel && ras(q, .22, .6, x, y)) t = 2; } else if (rel0 && (mt[i] === M.HAIR && q > 1 || dit && [M.HAIR, M.BOTTOM, M.TOP, M.HAT, M.SHOES].includes(mt[i]) && ras(q, .35, .8, x, y))) t = 1; } out[i] = t;
   }
   // Trennlinien: das hintere Teil wird an der Kante dunkel, wenn beide gleich gefaerbt sind; duenne Teile bleiben heil

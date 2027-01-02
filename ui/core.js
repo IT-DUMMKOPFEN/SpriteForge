@@ -1279,9 +1279,9 @@ function mcSlots(c) { // Material -> 0 (MC1, dunkel), 1 (Spritefarbe), 2 (MC2, h
   COLOR_KEYS.forEach((k, i) => { if (c.mcMap && c.mcMap[k] != null) s[i + 1] = c.mcMap[k]; });
   return s;
 }
-function mcColors(c) {
+function mcColors(c, eigen) { // eigen: Kleiderfarben fuer das einfache Multicolor, ohne den Umweg ueber plus.js
   if (istBw(c)) return c.bwc.slice(0, 2);
-  if (istPlus(c) && c.sheet !== 'fx' && api.PLUS) return api.PLUS.palette(c);
+  if (!eigen && istPlus(c) && c.sheet !== 'fx' && api.PLUS) return api.PLUS.palette(c);
   if (!c.mcAuto) return c.mc.slice(0, 3);
   if (c.sheet === 'fx') return { original: [2, 8, 7], feuer: [2, 8, 7], plasma: [6, 14, 3], gift: [11, 5, 13], magie: [4, 10, 1], eis: [14, 3, 1], rauch: [11, 12, 15] }[c.fxcolor] || [2, 8, 7];
   const s = mcSlots(c), used = [], pick = (m) => { const i = match(c.colors[COLOR_KEYS[m - 1]], c64, (q, j) => j !== 0 && !used.includes(j), m === M.SKIN); used.push(i); return i; };
@@ -1340,6 +1340,10 @@ function render(c, b) {
       if (cut[i] && b.m[i] !== M.ACCENT && b.m[i] !== M.HAIR) continue;
       const em = (X, Y) => X < 0 || Y < 0 || X >= S || Y >= S || !b.m[Y * S + X]; // Umriss bleibt geschlossen, gerastert wird innen
       if (!b.f[i] && (em(x - 1, y) || em(x + 1, y) || em(x, y - 1) || em(x, y + 1))) { out[i] = on; continue; }
+      if (mode === 'hdither') { // im einzelnen Sprite nur dunkler Stoff und hintere Glieder gerastert, Gesicht und helle Flaechen bleiben voll
+        const P0 = b.p[i], g = lab(matHex(c, m))[0], q = lage(x, y, (X, Y) => X >= 0 && Y >= 0 && X < S && Y < S && b.m[Y * S + X] && b.p[Y * S + X] === P0 && (P0 !== P.HEAD || b.m[Y * S + X] === m), 1); if (P0 === P.HEAD && m === M.SKIN) { out[i] = on; continue; }
+        const r = (q.s + .5) / q.n, bd = (g < .24 ? .8 : g < .42 ? .6 : g < .6 ? .4 : .25) + (b.f[i] ? .4 : 0); out[i] = q.n > 2 && r < bd && (x + y) % 2 ? off : on; continue;
+      }
       const L = lab(matHex(c, m))[0] + sh[i] * .12, lv = b.f[i] ? 8 : L > .72 ? 16 : L > .5 ? 12 : 8;
       out[i] = BAY[(y & 3) * 4 + (x & 3)] < lv ? on : off;
     }
@@ -1435,6 +1439,12 @@ const tones5 = (hex, cols, skin) => { const a = ramp(hex, cols, skin), d = ramp(
 function renderHi(c, b, row, N, i) {
   const o = enlarge(b, N, ['idle', 'kneel', 'stance'].includes(row.base) && !isCreature(c.kind) ? LUNG[i] : 0); detail(o, b, c, row); lightUp(o, c, row); return finish(o, c);
 }
+// Lage eines Punktes in seinem Koerperteil, gemessen quer zur duenneren Richtung. Das Licht kommt von vorn oben:
+// s = Abstand zur Schattenseite (hinten oder unten), l = Abstand zur Lichtseite, n = Dicke. px = Breite eines Punktes zur Hoehe
+function lage(x, y, gleich, px) {
+  let a = 0, b = 0, u = 0, d = 0; while (a < 48 && gleich(x - a - 1, y)) a++; while (b < 48 && gleich(x + b + 1, y)) b++; while (u < 48 && gleich(x, y - u - 1)) u++; while (d < 48 && gleich(x, y + d + 1)) d++;
+  return (u + d + 1) < (a + b + 1) * px * .7 ? { s: d, l: u, n: u + d + 1, quer: true } : { s: a, l: b, n: a + b + 1, quer: false };
+}
 function finish(o, c) {
   const N = o.N, { m, p, f, v, sc } = o, n = N * N, out = new Int8Array(n), mode = c.mode, mask = new Int8Array(n);
   for (let i = 0; i < n; i++) mask[i] = m[i] ? 1 : 0;
@@ -1458,6 +1468,9 @@ function finish(o, c) {
     const cutBy = j => j >= 0 && m[j] && (p[j] !== p[i] || (o.real ? sc > 3.2 : sc > 2 || mode === 'bit') && m[j] !== M0 && m[j] !== M.WHITE && M0 !== M.WHITE) && !small(j); if (cutBy(l) || cutBy(u)) continue;
     if (M0 === M.WHITE || M0 === M.FX) { out[i] = 1; continue; }
     if (mode === 'bit') { if (M0 === M.ACCENT) { out[i] = 0; continue; } out[i] = M0 === M.HAIR ? v[i] < -.45 ? 0 : 1 : v[i] < -1.55 ? 0 : 1; }
+    else if (mode === 'hdither') { // klare Flaechen, Raster nur auf der Schattenseite; dunkler Stoff bekommt ein breiteres Band, sehr dunkler bleibt innen offen
+      const g = L[M0] || (L[M0] = lab(matHex(c, M0))[0]), P0 = p[i], kopf = P0 === P.HEAD, gleich = (X, Y) => { if (X < 0 || Y < 0 || X >= N || Y >= N) return false; const j = Y * N + X; return p[j] === P0 && m[j] && (m[j] === M0 || !kopf && !small(j)); }; if (kopf && M0 === M.SKIN) { out[i] = v[i] < -1.5 ? 0 : 1; continue; }
+      const q = lage(x, i / N | 0, gleich, 1), fern = P0 === P.FARM || P0 === P.FLEG || f[i], r = (q.s + .5) / q.n, chk = (x + (i / N | 0)) % 2, band = (g < .24 ? .78 : g < .42 ? .58 : g < .6 ? .42 : .3) + (fern ? .3 : 0) - v[i] * .06; out[i] = q.n < (N > 30 ? 4 : 3) ? fern && g < .5 ? chk : 1 : g < .24 && q.s && r < band - .4 ? 0 : r < band ? chk : 1; }
     else { const g = L[M0] || (L[M0] = lab(matHex(c, M0))[0]), t = Math.max(.22, (g + v[i] * .15 - .12) / .74); out[i] = t > (BAY[((i / N | 0) & 3) * 4 + (x & 3)] + .5) / 16 ? 1 : 0; }
   }
   return { px: out, mk: mask };
@@ -1480,8 +1493,8 @@ function bwNach(c, out, mask, F, b) {
   for (let y = b.y; y < b.y + b.r * 21; y++) for (let x = b.x; x < b.x + b.n * 24; x += 2) if (x === b.x || y === b.y || x + 2 >= b.x + b.n * 24 || y + 1 >= b.y + b.r * 21) go(x, y); while (l.length) { const [x, y] = l.pop(); go(x + 2, y); go(x - 2, y); go(x, y + 1); go(x, y - 1); }
   for (let y = b.y; y < b.y + b.r * 21 && y < H; y++) for (let x = b.x; x < b.x + b.n * 24 && x < W; x += 2) if (!g[y * W + x] && out[y * W + x] < 0) set(x, y);
 }
-const istPlus = c => c.mode === 'multi' && (!!c.plus || c.sheet === 'gesicht');
-const editKey = (c, rowId, f) => [(c.sheet !== 'fx' && (!byHand(c) || c.sheet === 'gesicht') ? c.look + (c.look === 'comic' ? '2-' : '-') : '') + c.mode + (c.plus && c.mode === 'multi' ? c.bw ? 'bw' : '+' : '') + (depthOf(c) > 16 ? depthOf(c) : '') + (resOf(c) !== 16 ? '@' + resOf(c) : bigC64(c) ? '@' + c.spr + 's' : ''), c.phases, rowId, f].join('/');
+const istPlus = c => c.mode === 'multi';
+const editKey = (c, rowId, f) => [(c.sheet !== 'fx' && (!byHand(c) || c.sheet === 'gesicht') ? c.look + (c.look === 'comic' ? '2-' : '-') : '') + c.mode + (c.mode === 'multi' && !c.plus && c.sheet === 'figur' ? '2' : '') + (c.plus && c.mode === 'multi' ? c.bw ? 'bw' : '+' : '') + (depthOf(c) > 16 ? depthOf(c) : '') + (resOf(c) !== 16 ? '@' + resOf(c) : bigC64(c) ? '@' + c.spr + 's' : ''), c.phases, rowId, f].join('/');
 // Bild im Ausgabefeld (16 x 16 oder 24 x 21), Handarbeit liegt in Feldkoordinaten
 let REAL = null, FXD = null; // realer Stil und Explosionen haengen sich hier ein
 let memo = new Map(), memoKey = ''; // gezeichnete Frames der aktuellen Figur, damit Malen und Vorschau fluessig bleiben
@@ -1553,7 +1566,7 @@ function plainBig(c, row, i8, real) {
   if (istPlus(c) && !row.fx && !BASE[row.base].obj) return plusBild(c, row, i8, boxesOf(c, row, real)[i8]);
   const F = field(c), n = F.w * F.h, box = boxesOf(c, row, real)[i8], out = new Int8Array(n).fill(-1), mask = new Uint8Array(n); let px, mk, W = GN, dx = F.ox, dy = 0;
   if (row.fx) { if (c.spr === 2) { W = 20; dx = 14; dy = 22; } ({ px, mk } = FXD(c, row.fx, i8, W)); if (c.mode === 'multi' && c.spr === 4) { const q = px.slice(), g = mk.slice(); for (let y = 0; y < W; y++) for (let x = -1; x < W; x += 2) { const i = y * W, v = x < 0 ? q[i] : q[i + x]; for (const X of [x, x + 1]) if (X >= 0 && X < W) { px[i + X] = v; mk[i + X] = x < 0 ? g[i] : g[i + x]; } } } }
-  else { const o = label(c, row, i8, real, box.xm || box.ym || box.e ? box : null); if (c.mode === 'multi') px = multiBig(o, c); else { px = finish(o, { ...c, mode: c.mode === 'hires' ? 'bit' : 'dither' }).px.map(v => v ? 0 : -1); } mk = o.m; }
+  else { const o = label(c, row, i8, real, box.xm || box.ym || box.e ? box : null); if (c.mode === 'multi') px = multiBig(o, c); else { px = finish(o, { ...c, mode: c.mode === 'hires' ? 'bit' : 'hdither' }).px.map(v => v ? 0 : -1); } mk = o.m; }
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const X = x + dx, Y = y + dy; if (X < box.x || X >= box.x + box.n * 24 || Y < box.y || Y >= box.y + box.r * 21) continue; const i = Y * F.w + X, j = y * W + x; out[i] = px[j]; mask[i] = mk[j] ? 1 : 0; }
   if (c.mode === 'multi') for (let i = 0; i < n; i += 2) if (out[i] !== out[i + 1]) { const v = Math.max(out[i], out[i + 1]); out[i] = out[i + 1] = v; }
   if (istBw(c)) bwNach(c, out, mask, F, box);
@@ -1889,6 +1902,6 @@ function team(c0) {
     return { name, c };
   });
 }
-const api = { istBw, HAT_ZU: c => c.hat !== 'keine' && !HAIR_HATS.includes(c.hat), lab, match, matHex, TEAM, team, GRUPPEN, FALLEN, REITER, passt, fires, hasFlash, FIXPAL, FIXGROUPS, fixedPal, setFixed: (l, g) => { Object.assign(FIXPAL, l); Object.assign(FIXGROUPS, g); memoKey = ''; }, hasBust, BOSSE, NEU, TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, PHASEN, playOf, resOf, field, isC64, bigC64, SPR, boxOf: (c, row, f) => plain(c, row, f).box || null, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, STIMMUNG, GSROWS, ROWS: ROWS.concat(FXROWS, GSROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
+const api = { istBw, lage, mcEigen: c => mcColors(c, true), HAT_ZU: c => c.hat !== 'keine' && !HAIR_HATS.includes(c.hat), lab, match, matHex, TEAM, team, GRUPPEN, FALLEN, REITER, passt, fires, hasFlash, FIXPAL, FIXGROUPS, fixedPal, setFixed: (l, g) => { Object.assign(FIXPAL, l); Object.assign(FIXGROUPS, g); memoKey = ''; }, hasBust, BOSSE, NEU, TOPS, PANTS, SHORTS, SKIRTS, GOWNS, BLADES, EYES, DEPTHS, depthOf, palFor, fine, dress, KNAPP, M, P, headUp, HAIR_HATS, isMono, BAY, mul, setReal: f => { REAL = f; memoKey = ''; }, setFx: f => { FXD = f; memoKey = ''; }, RES, PHASEN, playOf, resOf, field, isC64, bigC64, SPR, boxOf: (c, row, f) => plain(c, row, f).box || null, canShadow, hasShadow, shadow, shadowColor, sprites, asm, zip, ANIMALS, GLASS_KINDS, OPT, facesOf, isCreature, BASE, STIMMUNG, GSROWS, ROWS: ROWS.concat(FXROWS, GSROWS), FXROWS, FX, FIGHTS, rowsFor, PALETTES, C64_NAMES, MODES, COLOR_KEYS, MC_ROLES, PRESETS, RANDOM_GROUPS, DEF, FIG, clone, preset, randomize, frame, frameBuf, sheet, png, outColors, colorsOf, editKey, mcColors, mcSlots, hex2rgb, lab, nearest, match };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Forge = api;
 })(typeof window !== 'undefined' ? window : globalThis);
